@@ -1,6 +1,6 @@
-#janela-banco-joias, #botao-abrir-joias { font-family: sans-serif; }
+#janela-banco-joias, #botao-abrir-joias { font-family: "token(font-body)"; }
 body {
-	font-family: sans-serif;
+	font-family: "token(font-body)";
 	font-size: 13dp;
 	color: #e8dcc0;
 }
@@ -260,3 +260,17 @@ button.botao-grade.guardar { color: #39d353; }
 	font-weight: bold;
 }
 #botao-abrir-joias:hover { background-color: #57492e; color: #ffffff; }
+
+/* Fonte do tema redeclarada direto nos textos: sans-serif nao e fonte carregada
+   e o RmlUi nao desenha texto nenhum com ela (janela vazia no teste). */
+#titulo, .nome-joia, .saldo-joia, .saldo-joia span, .icone-joia,
+.botao-grade, #botao-fechar, #botao-pagina-seguinte, #botao-pagina-anterior,
+#rodape-deposito, #botao-guardar-tudo, #botao-atualizar, #mensagem,
+#indicador-pagina, #botao-abrir-joias {
+	font-family: "token(font-body)";
+}
+#titulo { font-size: 17dp; color: #d8b25c; }
+.nome-joia { font-size: 13dp; color: #d8c690; }
+.saldo-joia { font-size: 12dp; color: #b8a888; }
+.botao-grade { font-size: 12dp; color: #e8dcc0; }
+#botao-abrir-joias { font-size: 14dp; color: #ffe9a8; }

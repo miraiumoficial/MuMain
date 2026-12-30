@@ -1,0 +1,276 @@
+#janela-banco-joias, #botao-abrir-joias { font-family: "token(font-body)"; }
+body {
+	font-family: "token(font-body)";
+	font-size: 13dp;
+	color: #e8dcc0;
+}
+
+.oculta {
+	display: none;
+}
+
+#janela-banco-joias {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	pointer-events: auto;
+	width: 520dp;
+	padding: 8dp 14dp 10dp 14dp;
+	background-color: #141210;
+	border: 3dp #3d3830;
+	border-radius: 8dp;
+}
+
+/* Título centrado, como no print, com X dourado no canto. */
+#titulo-barra {
+	display: block;
+	padding: 2dp 0dp 8dp 0dp;
+	border-bottom: 1dp #4a4234;
+	text-align: center;
+}
+
+#titulo {
+	font-size: 17dp;
+	font-weight: bold;
+	color: #d8b25c;
+}
+
+#botao-fechar {
+	float: right;
+	width: 26dp;
+	height: 24dp;
+	background-color: #6b4d12;
+	border: 1dp #d8b25c;
+	border-radius: 12dp;
+	color: #ffe9a8;
+	font-weight: bold;
+}
+
+#botao-fechar:hover {
+	background-color: #8a6418;
+}
+
+#conteudo {
+	display: block;
+	padding-top: 8dp;
+}
+
+/* Uma joia por linha: coluna esquerda + grade de botões. */
+.linha-joia {
+	display: block;
+	padding: 6dp 34dp 6dp 6dp;
+	margin-bottom: 4dp;
+	background-color: #1d1a16;
+	border: 1dp #332e26;
+}
+
+.coluna-joia {
+	display: inline-block;
+	width: 190dp;
+	vertical-align: middle;
+}
+
+/* Placeholder do sprite da joia; cor aproxima a do print. */
+.icone-joia {
+	display: inline-block;
+	width: 30dp;
+	font-size: 24dp;
+	text-align: center;
+	vertical-align: middle;
+}
+
+.icone-joia.bless    { color: #b07fe8; }
+.icone-joia.soul     { color: #f28bb4; }
+.icone-joia.life     { color: #c98a4b; }
+.icone-joia.creation { color: #e86a8a; }
+.icone-joia.guardian { color: #6fc3df; }
+.icone-joia.chaos    { color: #9a7fe8; }
+.icone-joia.harmony  { color: #7affd4; }
+.icone-joia.gemstone  { color: #d8d8e8; }
+.icone-joia.lower     { color: #a8b8c8; }
+.icone-joia.higher    { color: #f2d06b; }
+
+.nome-joia {
+	display: inline-block;
+	width: 150dp;
+	font-weight: bold;
+	color: #d8c690;
+	vertical-align: middle;
+}
+
+.saldo-joia {
+	display: block;
+	margin-left: 34dp;
+	color: #b8a888;
+	font-size: 12dp;
+}
+
+.saldo-joia span {
+	color: #ffffff;
+	font-weight: bold;
+}
+
+/* Grade à direita: quantidades em cima, packs embaixo. */
+.grade-botoes {
+	display: inline-block;
+	vertical-align: middle;
+}
+
+.grade-linha {
+	display: block;
+	margin-bottom: 3dp;
+}
+
+.botao-grade {
+	display: inline-block;
+	width: 42dp;
+	height: 26dp;
+	margin-left: 3dp;
+	padding: 0dp;
+	background-color: #26221c;
+	border: 1dp #57492e;
+	border-radius: 3dp;
+	color: #e8dcc0;
+	font-size: 12dp;
+	font-weight: bold;
+	text-align: center;
+	vertical-align: middle;
+}
+
+button.botao-grade:hover {
+	background-color: #3d3423;
+	color: #ffffff;
+}
+
+button.botao-grade:active {
+	background-color: #57492e;
+}
+
+button.botao-grade:disabled {
+	background-color: #1d1a16;
+	color: #6b5d45;
+	border: 1dp #332e26;
+}
+
+button.botao-grade.pack {
+	color: #f2a541;
+}
+
+.botao-grade.vazio {
+	background-color: #191612;
+	border: 1dp #26221c;
+	color: #4a4234;
+	line-height: 26dp;
+}
+
+.linha-vazia {
+	min-height: 62dp;
+	color: #4a4234;
+	text-align: center;
+}
+
+/* Seta de página na lateral direita, no meio da janela, como no print. */
+#botao-pagina-seguinte,
+#botao-pagina-anterior {
+	float: right;
+	width: 28dp;
+	height: 64dp;
+	margin-top: -220dp;
+	background-color: #26221c;
+	border: 1dp #57492e;
+	border-radius: 4dp;
+	color: #d8b25c;
+	font-size: 22dp;
+	font-weight: bold;
+}
+
+#botao-pagina-seguinte:hover,
+#botao-pagina-anterior:hover {
+	background-color: #3d3423;
+	color: #ffffff;
+}
+
+/* Rodapé verde de depósito, como no print. */
+#rodape-deposito {
+	padding-top: 8dp;
+	text-align: center;
+	font-weight: bold;
+	color: #39d353;
+}
+
+#rodape {
+	display: block;
+	padding-top: 6dp;
+	text-align: center;
+}
+
+#botao-guardar-tudo,
+#botao-atualizar {
+	height: 24dp;
+	padding: 0dp 14dp;
+	margin: 0dp 4dp;
+	background-color: #26221c;
+	border: 1dp #57492e;
+	border-radius: 3dp;
+	color: #b8a888;
+	font-size: 12dp;
+}
+
+#botao-guardar-tudo:hover,
+#botao-atualizar:hover {
+	background-color: #3d3423;
+	color: #ffffff;
+}
+
+#mensagem {
+	min-height: 18dp;
+	padding-top: 6dp;
+	text-align: center;
+	font-weight: bold;
+	color: #f2c94c;
+}
+
+#mensagem.erro { color: #ff7a7a; }
+#mensagem.sucesso { color: #9fe870; }
+
+/* Indicador de página (1/2, 2/2), sob a seta lateral. */
+#indicador-pagina {
+	float: right;
+	width: 28dp;
+	margin-top: -150dp;
+	text-align: center;
+	font-size: 11dp;
+	font-weight: bold;
+	color: #b8a888;
+}
+
+button.botao-grade.guardar { color: #39d353; }
+#botao-abrir-joias {
+	position: absolute;
+	right: 12dp;
+	bottom: 170dp;
+	pointer-events: auto;
+	padding: 8dp 14dp;
+	background-color: #26221c;
+	border: 2dp #d8b25c;
+	border-radius: 6dp;
+	color: #ffe9a8;
+	font-size: 14dp;
+	font-weight: bold;
+}
+#botao-abrir-joias:hover { background-color: #57492e; color: #ffffff; }
+
+/* Fonte do tema redeclarada direto nos textos: sans-serif nao e fonte carregada
+   e o RmlUi nao desenha texto nenhum com ela (janela vazia no teste). */
+#titulo, .nome-joia, .saldo-joia, .saldo-joia span, .icone-joia,
+.botao-grade, #botao-fechar, #botao-pagina-seguinte, #botao-pagina-anterior,
+#rodape-deposito, #botao-guardar-tudo, #botao-atualizar, #mensagem,
+#indicador-pagina, #botao-abrir-joias {
+	font-family: "token(font-body)";
+}
+#titulo { font-size: 17dp; color: #d8b25c; }
+.nome-joia { font-size: 13dp; color: #d8c690; }
+.saldo-joia { font-size: 12dp; color: #b8a888; }
+.botao-grade { font-size: 12dp; color: #e8dcc0; }
+#botao-abrir-joias { font-size: 14dp; color: #ffe9a8; }

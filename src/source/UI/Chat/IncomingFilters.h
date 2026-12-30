@@ -16,6 +16,7 @@ enum class IncomingKind
     System,  // The server's line in the message log.
     Guild,   // The notice of the guild.
     Whisper, // A whisper of another player.
+    Public,  // A public chat line of a player (sender is who said it).
 };
 
 struct IncomingMessage

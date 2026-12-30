@@ -1994,6 +1994,11 @@ void ReceiveChat(const BYTE* ReceiveBuffer)
         CMultiLanguage::ConvertFromUtf8(Text, Data->ChatText);
         Text[MAX_CHAT_SIZE] = L'\0';
 
+        if (!UI::Chat::FilterIncoming(UI::Chat::IncomingKind::Public, ID, Text))
+        {
+            return;
+        }
+
         // The prefix the branches below consume is what says which channel
         // this line belongs to; it is read before they shift it away.
         const char* chatKind = Text[0] == L'~'                        ? "party"

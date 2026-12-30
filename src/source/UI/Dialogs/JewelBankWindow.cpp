@@ -261,11 +261,7 @@ void ParseBalances(std::string_view line)
 {
     // "[JB1] saldo bless=10 soul=0 chaos=3"
     size_t at = line.find("saldo");
-    if (at == std::string_view::npos)
-    {
-        return;
-    }
-    at += 5;
+    at = at == std::string_view::npos ? 0 : at + 5;
     while (at < line.size())
     {
         while (at < line.size() && std::isspace(static_cast<unsigned char>(line[at])))
@@ -320,8 +316,28 @@ std::string ErrorText(std::string_view code)
 bool HandleServerLine(UI::Chat::IncomingMessage& message)
 {
     const std::string line = Narrow(message.text);
+    // Eco do proprio comando no chat publico: esconde so o nosso /joias.
+    if (line.starts_with("/joias") && Hero != nullptr && message.sender == Hero->ID)
+    {
+        return false;
+    }
     if (!line.starts_with("[JB1]"))
     {
+        // Pedaco de saldo sem prefixo (linha quebrada): "harmony=0 ..." nao
+        // pode vazar no chat; aproveita e atualiza o saldo.
+        int known = 0;
+        for (const char* key : JewelKeys)
+        {
+            if (line.find(std::string(key) + "=") != std::string::npos)
+            {
+                ++known;
+            }
+        }
+        if (known >= 2)
+        {
+            ParseBalances(line);
+            return false;
+        }
         return true;
     }
     if (line.starts_with("[JB1] abrir"))
