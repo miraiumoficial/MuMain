@@ -250,7 +250,7 @@ button.botao-grade.guardar { color: #39d353; }
 #botao-abrir-joias {
 	position: absolute;
 	right: 158dp;
-	bottom: 170dp;
+	bottom: 62dp;
 	pointer-events: auto;
 	padding: 6dp 10dp;
 	background-color: #26221c;
