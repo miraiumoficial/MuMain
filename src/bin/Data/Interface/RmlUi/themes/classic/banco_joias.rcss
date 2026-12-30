@@ -11,12 +11,12 @@ body {
 
 #janela-banco-joias {
 	position: absolute;
-	left: 50%;
+	left: 40%;
 	top: 50%;
 	transform: translate(-50%, -50%);
 	pointer-events: auto;
-	width: 520dp;
-	padding: 8dp 14dp 10dp 14dp;
+	width: 400dp;
+	padding: 6dp 10dp 8dp 10dp;
 	background-color: #141210;
 	border: 3dp #3d3830;
 	border-radius: 8dp;
@@ -25,21 +25,21 @@ body {
 /* Título centrado, como no print, com X dourado no canto. */
 #titulo-barra {
 	display: block;
-	padding: 2dp 0dp 8dp 0dp;
+	padding: 0dp 0dp 5dp 0dp;
 	border-bottom: 1dp #4a4234;
 	text-align: center;
 }
 
 #titulo {
-	font-size: 17dp;
+	font-size: 15dp;
 	font-weight: bold;
 	color: #d8b25c;
 }
 
 #botao-fechar {
 	float: right;
-	width: 26dp;
-	height: 24dp;
+	width: 22dp;
+	height: 20dp;
 	background-color: #6b4d12;
 	border: 1dp #d8b25c;
 	border-radius: 12dp;
@@ -53,29 +53,29 @@ body {
 
 #conteudo {
 	display: block;
-	padding-top: 8dp;
+	padding-top: 5dp;
 }
 
 /* Uma joia por linha: coluna esquerda + grade de botões. */
 .linha-joia {
 	display: block;
-	padding: 6dp 34dp 6dp 6dp;
-	margin-bottom: 4dp;
+	padding: 4dp 26dp 4dp 4dp;
+	margin-bottom: 3dp;
 	background-color: #1d1a16;
 	border: 1dp #332e26;
 }
 
 .coluna-joia {
 	display: inline-block;
-	width: 190dp;
+	width: 132dp;
 	vertical-align: middle;
 }
 
 /* Placeholder do sprite da joia; cor aproxima a do print. */
 .icone-joia {
 	display: inline-block;
-	width: 30dp;
-	font-size: 24dp;
+	width: 22dp;
+	font-size: 17dp;
 	text-align: center;
 	vertical-align: middle;
 }
@@ -93,7 +93,7 @@ body {
 
 .nome-joia {
 	display: inline-block;
-	width: 150dp;
+	width: 106dp;
 	font-weight: bold;
 	color: #d8c690;
 	vertical-align: middle;
@@ -101,7 +101,7 @@ body {
 
 .saldo-joia {
 	display: block;
-	margin-left: 34dp;
+	margin-left: 24dp;
 	color: #b8a888;
 	font-size: 12dp;
 }
@@ -124,9 +124,9 @@ body {
 
 .botao-grade {
 	display: inline-block;
-	width: 42dp;
-	height: 26dp;
-	margin-left: 3dp;
+	width: 38dp;
+	height: 20dp;
+	margin-left: 2dp;
 	padding: 0dp;
 	background-color: #26221c;
 	border: 1dp #57492e;
@@ -161,7 +161,7 @@ button.botao-grade.pack {
 	background-color: #191612;
 	border: 1dp #26221c;
 	color: #4a4234;
-	line-height: 26dp;
+	line-height: 20dp;
 }
 
 .linha-vazia {
@@ -174,9 +174,9 @@ button.botao-grade.pack {
 #botao-pagina-seguinte,
 #botao-pagina-anterior {
 	float: right;
-	width: 28dp;
-	height: 64dp;
-	margin-top: -220dp;
+	width: 22dp;
+	height: 48dp;
+	margin-top: -168dp;
 	background-color: #26221c;
 	border: 1dp #57492e;
 	border-radius: 4dp;
@@ -193,22 +193,23 @@ button.botao-grade.pack {
 
 /* Rodapé verde de depósito, como no print. */
 #rodape-deposito {
-	padding-top: 8dp;
+	padding-top: 5dp;
 	text-align: center;
 	font-weight: bold;
+	font-size: 11dp;
 	color: #39d353;
 }
 
 #rodape {
 	display: block;
-	padding-top: 6dp;
+	padding-top: 4dp;
 	text-align: center;
 }
 
 #botao-guardar-tudo,
 #botao-atualizar {
-	height: 24dp;
-	padding: 0dp 14dp;
+	height: 21dp;
+	padding: 0dp 10dp;
 	margin: 0dp 4dp;
 	background-color: #26221c;
 	border: 1dp #57492e;
@@ -224,8 +225,8 @@ button.botao-grade.pack {
 }
 
 #mensagem {
-	min-height: 18dp;
-	padding-top: 6dp;
+	min-height: 14dp;
+	padding-top: 4dp;
 	text-align: center;
 	font-weight: bold;
 	color: #f2c94c;
@@ -237,8 +238,8 @@ button.botao-grade.pack {
 /* Indicador de página (1/2, 2/2), sob a seta lateral. */
 #indicador-pagina {
 	float: right;
-	width: 28dp;
-	margin-top: -150dp;
+	width: 22dp;
+	margin-top: -112dp;
 	text-align: center;
 	font-size: 11dp;
 	font-weight: bold;
@@ -248,10 +249,10 @@ button.botao-grade.pack {
 button.botao-grade.guardar { color: #39d353; }
 #botao-abrir-joias {
 	position: absolute;
-	right: 12dp;
+	right: 158dp;
 	bottom: 170dp;
 	pointer-events: auto;
-	padding: 8dp 14dp;
+	padding: 6dp 10dp;
 	background-color: #26221c;
 	border: 2dp #d8b25c;
 	border-radius: 6dp;
@@ -269,8 +270,8 @@ button.botao-grade.guardar { color: #39d353; }
 #indicador-pagina, #botao-abrir-joias {
 	font-family: "token(font-body)";
 }
-#titulo { font-size: 17dp; color: #d8b25c; }
-.nome-joia { font-size: 13dp; color: #d8c690; }
-.saldo-joia { font-size: 12dp; color: #b8a888; }
-.botao-grade { font-size: 12dp; color: #e8dcc0; }
-#botao-abrir-joias { font-size: 14dp; color: #ffe9a8; }
+#titulo { font-size: 15dp; color: #d8b25c; }
+.nome-joia { font-size: 12dp; color: #d8c690; }
+.saldo-joia { font-size: 11dp; color: #b8a888; }
+.botao-grade { font-size: 11dp; color: #e8dcc0; }
+#botao-abrir-joias { font-size: 13dp; color: #ffe9a8; }

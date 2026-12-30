@@ -1626,6 +1626,15 @@ const wchar_t* CMapManager::FindMapName(int iMap)
     case WD_80KARUTAN1:
     case WD_81KARUTAN2:
         return I18N::Game::Karutan;
+    // Mapas proprios do MU Antiga Forja (servidor OpenMU).
+    case 59:
+        return L"Castelo de Cinzas";
+    case 60:
+        return L"Forja";
+    case 75:
+        return L"Floresta de Cristal";
+    case 76:
+        return L"Ilha da Brasa";
     default:
         return nullptr;
     }
