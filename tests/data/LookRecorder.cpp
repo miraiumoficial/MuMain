@@ -2,7 +2,6 @@
 
 #include "LookRecorder.h"
 
-#include "ShippedContent.h"
 #include "TestModelSlots.h"
 
 #include "Core/Globals/_enum.h"
@@ -126,7 +125,7 @@ public:
 const Data::Items::ItemModelDataLoadResult& ShippedModels()
 {
     static const Data::Items::ItemModelDataLoadResult result =
-        ShippedContent::ItemModels();
+        Data::Items::LoadItemModelDataDirectory(DataDirectory / "Items" / "Models");
     return result;
 }
 

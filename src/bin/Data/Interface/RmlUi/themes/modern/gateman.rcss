@@ -31,18 +31,14 @@
 	position: absolute;
 	left: 13px;
 	top: 391px;
-	width: 18px;
-	height: 18px;
-	/* The 36x28 button, its icon in the middle 18x18. */
-	padding: 5px 9px;
+	width: 36px;
+	height: 28px;
 	background-color: token(surface-raised);
 	border: 1px token(border-frame);
 	border-radius: token(radius-sm)px;
 	pointer-events: auto;
-	decorator: image(icons/icon_close.tga contain) content-box;
-	image-color: token(text-secondary);
 }
-#btn_exit:hover { border-color: token(accent-steel-hover); image-color: token(text-primary); }
+#btn_exit:hover { border-color: token(accent-steel-hover); }
 
 /* The window's own text. Each line is named, so the theme decides where it sits, what colour it
    is and how it is aligned; only its font size stays bound. Its width is reference px times --root-scale. */
@@ -83,7 +79,7 @@
 .gk-line, .gk-note { color: token(text-secondary); }
 #fee_range, #fee_range_for, #fee_increment, #guest_pay_prompt, #guest_question { color: token(text-primary); }
 #guest_fee { color: token(accent-gold); }
-#guest_fee.unaffordable { color: token(text-danger); }
+#guest_fee.unaffordable { color: token(semantic-danger); }
 
 /* Lengths inside counter-scaled layers: reference px times the panel's --root-scale. */
 #heading { width: calc(160px * var(--root-scale)); }

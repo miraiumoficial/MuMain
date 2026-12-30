@@ -17,13 +17,11 @@
 #include "Engine/Object/PlayerBodyModels.h"
 #include "Engine/Object/ZzzOpenData.h"
 #include "Render/Sprites/GlobalBitmap.h"
-#include "Render/Textures/TextureForms.h"
 #include "World/GameMaps/GMBattleCastle.h"
 #include "World/GameMaps/GM_Kanturu_3rd.h"
 #include "World/MapInfra/MapManager.h"
 
 #include "json.hpp"
-#include "../data/SkillTableScope.h"
 
 #include <doctest.h>
 
@@ -159,59 +157,8 @@ std::optional<std::string> StoredName(const std::wstring& gameName)
     return found == StoredNames().end() ? std::nullopt : std::optional<std::string>(found->second);
 }
 
-// A shipped-whole folder's files as the game reads them: each file once, from the first mount that has it
-// (docs/content-access.md, "Mounts"), so an override ships in place of the file it replaces.
-Files WholeFolderFiles(std::string_view folder)
-{
-    const std::string prefix = Lower(std::string(folder) + "/");
-    // The stored path a mount would hold a logical path at, in lower case; nullopt when the mount is not over it.
-    const auto inMount = [](const Content::Mount& mount, const std::string& logical) -> std::optional<std::string>
-    {
-        const std::string at = Lower(mount.at);
-        if (at.empty())
-            return Lower(mount.folder) + "/" + logical;
-        if (logical.starts_with(at + "/"))
-            return Lower(mount.folder) + logical.substr(at.size());
-        return std::nullopt;
-    };
-    // The logical paths under the folder: the client's own files and those the mounts add.
-    std::set<std::string> logical;
-    for (const auto& [lower, stored] : StoredNames())
-    {
-        if (lower.starts_with(prefix))
-            logical.insert(lower);
-        for (const Content::Mount& mount : Content::Mounts())
-        {
-            const std::string root = Lower(mount.folder) + "/";
-            const std::string at = Lower(mount.at);
-            if (lower.starts_with(root))
-            {
-                const std::string name = at.empty() ? lower.substr(root.size()) : at + "/" + lower.substr(root.size());
-                if (name.starts_with(prefix))
-                    logical.insert(name);
-            }
-        }
-    }
-    Files files;
-    for (const std::string& name : logical)
-    {
-        std::optional<std::string> chosen;
-        for (const Content::Mount& mount : Content::Mounts())
-        {
-            const std::optional<std::string> stored = inMount(mount, name);
-            if (!chosen && stored && StoredNames().contains(*stored))
-                chosen = StoredNames().at(*stored);
-        }
-        if (!chosen && StoredNames().contains(name))
-            chosen = StoredNames().at(name);
-        if (chosen)
-            files.insert(*chosen);
-    }
-    return files;
-}
-
 // The images the interface documents and style sheets name outside their own folder (the login logos, the siege map),
-// as the game stores them.
+// as the game stores them: a .jpg as .OZJ, a .tga as .OZT.
 Files InterfaceReferences()
 {
     static const std::regex image(R"([^"'\s()]+\.(jpg|tga|png))", std::regex::icase);
@@ -226,33 +173,24 @@ Files InterfaceReferences()
              ++match)
         {
             const std::string reference = match->str();
-            // The files the image can be stored as (Render/Textures/TextureForms.h), the one the game reads first
-            // first.
-            std::vector<std::string> forms = Render::Textures::FormNamesOf(reference);
-            if (forms.empty())
-                forms.push_back(reference);
-            const auto stored = [&]() -> std::optional<std::string>
+            const std::string extension = Lower(reference.substr(reference.size() - 4));
+            const std::string storedExtension = extension == ".jpg" ? ".ozj" : extension == ".tga" ? ".ozt" : extension;
+            const std::string named = reference.substr(0, reference.size() - 4) + storedExtension;
+            // Relative to the document; a path that climbs out of the client folder is found from Data/ as the
+            // game finds it (siege_warfare.rml's World31 map).
+            std::string past = named;
+            while (past.starts_with("../"))
+                past.erase(0, 3);
+            for (const std::string& name : {(folder / named).lexically_normal().generic_string(), "Data/" + past, past})
             {
-                for (const std::string& named : forms)
+                const auto found = StoredNames().find(Lower(name));
+                if (found != StoredNames().end())
                 {
-                    // Relative to the document; a path that climbs out of the client folder is found from Data/ as
-                    // the game finds it (siege_warfare.rml's World31 map).
-                    std::string past = named;
-                    while (past.starts_with("../"))
-                        past.erase(0, 3);
-                    for (const std::string& name :
-                         {(folder / named).lexically_normal().generic_string(), "Data/" + past, past})
-                    {
-                        const auto found = StoredNames().find(Lower(name));
-                        if (found != StoredNames().end())
-                            return found->first.starts_with("data/interface/") ? std::nullopt
-                                                                               : std::optional(found->second);
-                    }
+                    if (!found->first.starts_with("data/interface/"))
+                        files.insert(found->second);
+                    break;
                 }
-                return std::nullopt;
-            }();
-            if (stored)
-                files.insert(*stored);
+            }
         }
     }
     return files;
@@ -267,13 +205,14 @@ bool IsLoaded(const BMD& model)
 struct GameGlobals
 {
     std::vector<GATE_ATTRIBUTE> gates = std::vector<GATE_ATTRIBUTE>(MAX_GATES);
-    SkillTableScope skills;
+    std::vector<SKILL_ATTRIBUTE> skills = std::vector<SKILL_ATTRIBUTE>(MAX_SKILLS);
     std::vector<ITEM_ATTRIBUTE> items = std::vector<ITEM_ATTRIBUTE>(MAX_ITEM);
     std::unique_ptr<CHARACTER_MACHINE> machine = std::make_unique<CHARACTER_MACHINE>();
 
     GameGlobals()
     {
         GateAttribute = gates.data();
+        SkillAttribute = skills.data();
         ItemAttribute = items.data();
         CharacterMachine = machine.get();
         CharacterAttribute = &machine->Character;
@@ -284,6 +223,7 @@ struct GameGlobals
     ~GameGlobals()
     {
         GateAttribute = nullptr;
+        SkillAttribute = nullptr;
         ItemAttribute = nullptr;
         CharacterMachine = nullptr;
         CharacterAttribute = nullptr;
@@ -453,15 +393,9 @@ Files RecordMap(Recorder& recorder, int map, const std::vector<int>& monsters, c
         state.apply(scope, false);
     }
     // The minimap document loads the map's picture itself (mini_map.rml).
-    const std::string picture = "Data/World" + std::to_string(gMapManager.GetFilesFolder(map)) + "/mini_map.tga";
-    for (const std::string& form : Render::Textures::FormNamesOf(picture))
-    {
-        if (const std::optional<std::string> name = StoredName(std::wstring(form.begin(), form.end())))
-        {
-            files.insert(*name);
-            break;
-        }
-    }
+    const std::wstring picture = L"Data/World" + std::to_wstring(gMapManager.GetFilesFolder(map)) + L"/mini_map.ozt";
+    if (const std::optional<std::string> name = StoredName(picture))
+        files.insert(*name);
     std::erase_if(files, [&](const std::string& file) { return shared.contains(file); });
     return files;
 }
@@ -504,7 +438,12 @@ Lists RecordLists()
     recorder.KeepAsShared();
     for (const std::string_view folder : WholeFolders)
     {
-        lists.shared.merge(WholeFolderFiles(folder));
+        const std::string prefix = Lower(std::string(folder) + "/");
+        for (const auto& [lower, stored] : StoredNames())
+        {
+            if (lower.starts_with(prefix))
+                lists.shared.insert(stored);
+        }
     }
     lists.shared.merge(InterfaceReferences());
 
@@ -622,13 +561,13 @@ TEST_CASE("the per-map file lists name what the game reads at start-up, on each 
     REQUIRE_FALSE(Core::Platform::QuitRequested());
 
     // Loaded from another map's folder at start-up: the shared set has it, no map list does.
-    CHECK(lists.shared.contains("Data/Object31/flag.png"));
+    CHECK(lists.shared.contains("Data/Object31/flag.OZT"));
     CHECK(lists.maps.at(0).contains("Data/World1/EncTerrain1.map"));
-    CHECK_FALSE(lists.maps.at(0).contains("Data/Object31/flag.png"));
+    CHECK_FALSE(lists.maps.at(0).contains("Data/Object31/flag.OZT"));
     // Named by a document of every map's interface (siege_warfare.rml).
-    CHECK(lists.shared.contains("Data/World31/map1.jpg"));
+    CHECK(lists.shared.contains("Data/World31/map1.OZJ"));
     // The monsters the server spawns on the map: Lorencia's Spider.
-    CHECK(lists.maps.at(0).contains("Data/Monster/Monster10.glb"));
+    CHECK(lists.maps.at(0).contains("Data/Monster/Monster10.bmd"));
     // A monster's files are listed wherever it spawns: the Golden Budge Dragon of the invasions (43).
     CHECK_FALSE(lists.monsters.at(43).empty());
     // Each event state adds its own terrain: the siege, Crywolf occupied and at war, Kanturu's tower won.
@@ -637,8 +576,8 @@ TEST_CASE("the per-map file lists name what the game reads at start-up, on each 
     CHECK(lists.maps.at(WD_34CRYWOLF_1ST).contains("Data/World35/EncTerrain352.att"));
     CHECK(lists.maps.at(WD_39KANTURU_3RD).contains("Data/World40/EncTerrain401.att"));
     // The flying creatures a later frame opens: the event dragons over any map, Kalima's Bahamut.
-    CHECK(lists.shared.contains("Data/Monster/Monster32.glb"));
-    CHECK(lists.maps.at(WD_24HELLAS).contains("Data/Monster/Monster34.glb"));
+    CHECK(lists.shared.contains("Data/Monster/Monster32.bmd"));
+    CHECK(lists.maps.at(WD_24HELLAS).contains("Data/Monster/Monster34.bmd"));
     // Every improved player model, whichever player models the saved settings choose.
     const auto improved = [](const std::string& file) { return file.starts_with("Data/Player/Updated/"); };
     CHECK(std::ranges::count_if(lists.shared, improved) ==
@@ -646,7 +585,7 @@ TEST_CASE("the per-map file lists name what the game reads at start-up, on each 
     CHECK(std::ranges::count_if(lists.shared, improved) > 0);
     // Every Blood Castle reads its shared folder's files, whichever was loaded before.
     CHECK(lists.firstBloodCastleAgain == lists.maps.at(WD_11BLOODCASTLE1));
-    CHECK(lists.maps.at(WD_11BLOODCASTLE1 + 1).contains("Data/World12/leaf02.jpg"));
+    CHECK(lists.maps.at(WD_11BLOODCASTLE1 + 1).contains("Data/World12/leaf02.OZJ"));
 
     const std::map<std::string, std::string> expected = ListFiles(lists);
     if (const char* write = std::getenv("MU_WRITE_MAP_FILE_LISTS"); write != nullptr && *write == '1')

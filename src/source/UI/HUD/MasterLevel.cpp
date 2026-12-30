@@ -1,4 +1,6 @@
 ﻿#include "stdafx.h"
+#include "Data/DataHandler/DataFileIO.h"
+#include "Core/Content/ContentStore.h"
 #include "App/Platform/Windows/Winmain.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "GameLogic/Items/CSItemOption.h"
@@ -24,12 +26,7 @@
 #include "UI/RmlBridge/RmlElementBox.h"
 #include "UI/RmlBridge/RmlTooltip.h"
 #include "UI/Tooltip/LegacyTextListTooltip.h"
-#include "Data/GameData/SkillData/MasterSkillDatabase.h"
-#include "Data/GameData/SkillData/SkillDatabase.h"
-#include "Data/GameData/SkillData/SkillNumber.h"
-#include "GameLogic/Skills/MasterSkillLevels.h"
 #include <RmlUi/Core/ElementDocument.h>
-#include "Core/Input/KeyBindings.h"
 
 // The class name and, per category column, the format of the points spent in that column.
 struct MasterTreeHeaderTexts
@@ -40,6 +37,9 @@ struct MasterTreeHeaderTexts
 
 namespace
 {
+    _MASTER_SKILLTREE_DATA m_stMasterSkillTreeData[MAX_MASTER_SKILL_DATA];
+    _MASTER_SKILL_TOOLTIP m_stMasterSkillTooltip[MAX_MASTER_SKILL_DATA];
+
     // Distinct Tooltip::Owner tokens: each hint hides only itself, so whichever of the three is
     // re-shown this frame is never clobbered by another's Hide().
     const int kNodeHintOwner = 0;
@@ -184,26 +184,104 @@ void mu::ui::window::CMasterLevel::Release()
     m_RmlBgView.Release();
 }
 
-// Every class's tree and tooltips: they load before the window exists.
-static std::vector<Data::Skills::MasterTreeNode> g_TreeNodes;
-static std::vector<Data::Skills::MasterSkillTooltip> g_Tooltips;
-
-// Formats a tooltip text of the data, whose conversions may not match the values passed: cut at the buffer's end.
-template <size_t N, typename... Args>
-static void FormatTooltipText(wchar_t (&buffer)[N], const std::wstring& format, Args... args)
+void mu::ui::window::CMasterLevel::OpenMasterSkillTreeData(const wchar_t* path)
 {
-#ifdef _MSC_VER
-    _snwprintf_s(buffer, N, _TRUNCATE, format.c_str(), args...);
-#else
-    std::swprintf(buffer, N, format.c_str(), args...);
-#endif
+    memset(m_stMasterSkillTreeData, 0, sizeof(m_stMasterSkillTreeData));
+
+    Content::Stream fp = Content::OpenIO(path);
+
+    if (!fp)
+    {
+        DataFileIO::ReportUnusableFile(path, L"File not exist.");
+        return;
+    }
+
+    constexpr int Size = sizeof(_MASTER_SKILLTREE_DATA);
+
+    std::vector<BYTE> content(Size * MAX_MASTER_SKILL_DATA);
+    BYTE* Buffer = content.data();
+
+    DWORD dwCheckSum;
+    const bool complete = DataFileIO::ReadExact(fp.get(), Buffer, Size * MAX_MASTER_SKILL_DATA) &&
+                          DataFileIO::ReadExact(fp.get(), &dwCheckSum, sizeof(DWORD));
+
+    fp.reset();
+
+    if (!complete || dwCheckSum != GenerateCheckSum2(Buffer, 12288, 0x2BC1))
+    {
+        DataFileIO::ReportUnusableFile(path, L"File corrupted.");
+        return;
+    }
+
+    BYTE* pSeek = Buffer;
+
+    for (int i = 0; i < MAX_MASTER_SKILL_DATA; i++)
+    {
+        BuxConvert(pSeek, Size);
+
+        memcpy(&m_stMasterSkillTreeData[i], pSeek, Size);
+
+        pSeek += Size;
+
+        if (pSeek == nullptr)
+        {
+            break;
+        }
+    }
 }
 
-void mu::ui::window::CMasterLevel::SetTreeData(std::vector<Data::Skills::MasterTreeNode> nodes,
-                                               std::vector<Data::Skills::MasterSkillTooltip> tooltips)
+void mu::ui::window::CMasterLevel::OpenMasterSkillTooltip(const wchar_t* path)
 {
-    g_TreeNodes = std::move(nodes);
-    g_Tooltips = std::move(tooltips);
+    memset(m_stMasterSkillTooltip, 0, sizeof(m_stMasterSkillTooltip));
+
+    Content::Stream fp = Content::OpenIO(path);
+
+    if (!fp)
+    {
+        DataFileIO::ReportUnusableFile(path, L"File not exist.");
+        return;
+    }
+
+    constexpr int record_size = sizeof(_MASTER_SKILL_TOOLTIP_FILE);
+    std::vector<BYTE> content(record_size * MAX_MASTER_SKILL_DATA);
+    BYTE* file_buffer = content.data();
+    DWORD dwCheckSum;
+    const bool complete = DataFileIO::ReadExact(fp.get(), file_buffer, record_size * MAX_MASTER_SKILL_DATA) &&
+                          DataFileIO::ReadExact(fp.get(), &dwCheckSum, sizeof(DWORD));
+    fp.reset();
+    if (!complete)
+    {
+        DataFileIO::ReportUnusableFile(path, L"File corrupted.");
+        return;
+    }
+
+    BYTE* pSeek = file_buffer;
+
+    for (int i = 0; i < MAX_MASTER_SKILL_DATA; i++)
+    {
+        BuxConvert(pSeek, record_size);
+
+        _MASTER_SKILL_TOOLTIP_FILE current{ };
+        memcpy(&current, pSeek, record_size);
+
+        const auto target = &m_stMasterSkillTooltip[i];
+        target->SkillNumber = static_cast<ActionSkillType>(current.SkillNumber);
+        target->ClassCode = static_cast<MASTER_SKILL_TREE_CLASS>(current.ClassCode);
+        CMultiLanguage::ConvertFromUtf8(target->Info1, current.Info1);
+        CMultiLanguage::ConvertFromUtf8(target->Info2, current.Info2);
+        CMultiLanguage::ConvertFromUtf8(target->Info3, current.Info3);
+        CMultiLanguage::ConvertFromUtf8(target->Info4, current.Info4);
+        CMultiLanguage::ConvertFromUtf8(target->Info5, current.Info5);
+        CMultiLanguage::ConvertFromUtf8(target->Info6, current.Info6);
+        CMultiLanguage::ConvertFromUtf8(target->Info7, current.Info7);
+
+        pSeek += record_size;
+
+        if (pSeek == nullptr)
+        {
+            break;
+        }
+    }
 }
 
 void mu::ui::window::CMasterLevel::InitMasterSkillPoint()
@@ -263,28 +341,22 @@ void mu::ui::window::CMasterLevel::SetMasterSkillTreeData()
 {
     this->ClearSkillTreeData();
 
-    for (const Data::Skills::MasterTreeNode& node : g_TreeNodes)
+    for (int i = 0; i < MAX_MASTER_SKILL_DATA; i++)
     {
-        if ((this->classCode & node.classes) == 0)
+        if (m_stMasterSkillTreeData[i].Index == 0)
+        {
+            break;
+        }
+
+        if ((this->classCode & m_stMasterSkillTreeData[i].ClassCode) == 0)
         {
             continue;
         }
 
-        _MASTER_SKILLTREE_DATA data{};
-        data.Index = static_cast<WORD>(node.index);
-        data.ClassCode = node.classes;
-        data.Group = static_cast<BYTE>(node.column);
-        data.RequiredPoints = static_cast<BYTE>(node.requiredPoints);
-        data.MaxLevel = static_cast<BYTE>(node.maxLevel);
-        data.ArrowDirection = static_cast<BYTE>(node.arrow);
-        for (int i = 0; i < MAX_MASTER_SKILL_REQUIRES; i++)
+        if (!this->map_masterData.insert(std::pair<BYTE, _MASTER_SKILLTREE_DATA>(m_stMasterSkillTreeData[i].Index, m_stMasterSkillTreeData[i])).second)
         {
-            data.RequireSkill[i] = static_cast<ActionSkillType>(node.requiredSkills[i]);
+            break;
         }
-        data.Skill = static_cast<ActionSkillType>(node.skill);
-        data.DefValue = node.defaultValue;
-
-        this->map_masterData.emplace(static_cast<BYTE>(node.index), data);
     }
 }
 
@@ -292,22 +364,22 @@ void mu::ui::window::CMasterLevel::SetMasterSkillToolTipData()
 {
     this->ClearSkillTooltipData();
 
-    const std::string locale = I18N::GetCurrentLocale();
-    for (const Data::Skills::MasterSkillTooltip& tooltip : g_Tooltips)
+    for (int i = 0; i < MAX_MASTER_SKILL_DATA; i++)
     {
-        if ((this->classCode & tooltip.classes) == 0)
+        if (m_stMasterSkillTooltip[i].SkillNumber == 0)
+        {
+            break;
+        }
+
+        if ((this->classCode & m_stMasterSkillTooltip[i].ClassCode) == 0)
         {
             continue;
         }
 
-        const auto text = [&](Data::Skills::MasterTooltipText which)
-        { return StringUtils::NarrowToWide(tooltip.Text(which).Get(locale)); };
-        using Text = Data::Skills::MasterTooltipText;
-        this->map_masterSkillToolTip.emplace(
-            static_cast<ActionSkillType>(tooltip.skill),
-            _MASTER_SKILL_TOOLTIP{text(Text::LevelLine), text(Text::Effect), text(Text::PointsLine),
-                                  text(Text::BrandRequirement), text(Text::RankRequirement),
-                                  text(Text::FirstSkillRequirement), text(Text::SecondSkillRequirement)});
+        if (!this->map_masterSkillToolTip.insert(std::pair(m_stMasterSkillTooltip[i].SkillNumber, m_stMasterSkillTooltip[i])).second)
+        {
+            break;
+        }
     }
 }
 
@@ -321,7 +393,7 @@ bool mu::ui::window::CMasterLevel::SetMasterSkillTreeInfo(int index, BYTE skillL
     }
 
     const CSkillTreeInfo skillInfo = { skillLevel, value, nextvalue };
-    g_MasterSkillLevels.Set(it->second.Skill, skillInfo);
+    CharacterAttribute->MasterSkillInfo[it->second.Skill] = skillInfo;
 
     this->CategoryPoint[it->second.Group] += skillLevel;
 
@@ -394,9 +466,7 @@ bool mu::ui::window::CMasterLevel::UpdateMouseEvent()
 
 bool mu::ui::window::CMasterLevel::UpdateKeyEvent()
 {
-    if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MASTER_LEVEL) == false ||
-        mu::ui::window::IsPress(VK_ESCAPE) == false &&
-            Core::Input::IsActionPressed(Core::Input::KeyAction::MasterSkillTree) == false)
+    if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MASTER_LEVEL) == false || mu::ui::window::IsPress(VK_ESCAPE) == false && mu::ui::window::IsPress('A') == false)
     {
         return true;
     }
@@ -593,18 +663,18 @@ void mu::ui::window::CMasterLevel::RebuildNodeModel()
         if (skillData.Group >= MAX_MASTER_SKILL_CATEGORY)
             continue;
 
-        const Data::Skills::MasterSkillDefinition& master = g_MasterSkillDatabase.Get(skillData.Skill);
+        const SKILL_ATTRIBUTE& skillAttribute = SkillAttribute[skillData.Skill];
         const bool usable = IsNodeUsable(skillData);
 
         MasterLevelNodeEntry entry;
         entry.id = treeIndex;
         entry.column = skillData.Group;
         entry.slot = UI::Skills::MasterTree::SlotInRank(skillData.Index);
-        entry.rank = master.rank;
-        entry.icon = "image(" + UI::Skills::MasterTree::IconSpriteName(master.magicIcon, usable) + ")";
+        entry.rank = skillAttribute.SkillRank;
+        entry.icon = "image(" + UI::Skills::MasterTree::IconSpriteName(skillAttribute.Magic_Icon, usable) + ")";
         entry.usable = usable;
         entry.arrow = skillData.ArrowDirection;
-        entry.levelText = std::to_string(g_MasterSkillLevels.Get(skillData.Skill).GetSkillLevel());
+        entry.levelText = std::to_string(CharacterAttribute->MasterSkillInfo[skillData.Skill].GetSkillLevel());
         nodes.push_back(std::move(entry));
     }
 
@@ -629,8 +699,8 @@ void mu::ui::window::CMasterLevel::RebuildNodeModel()
 bool mu::ui::window::CMasterLevel::IsNodeUsable(const _MASTER_SKILLTREE_DATA& skillData)
 {
     const auto skill = skillData.Skill;
-    const auto rank = static_cast<BYTE>(g_MasterSkillDatabase.Get(skill).rank);
-    const BYTE skillLevel = g_MasterSkillLevels.Get(skill).GetSkillLevel();
+    const BYTE rank = SkillAttribute[skill].SkillRank;
+    const BYTE skillLevel = CharacterAttribute->MasterSkillInfo[skill].GetSkillLevel();
 
     return this->CheckParentSkill(skillData) && this->CheckRankPoint(skillData.Group, rank, skillLevel) &&
            this->CheckBeforeSkill(skill, skillLevel) && g_csItemOption.IsNonWeaponSkillOrIsSkillEquipped(skill);
@@ -711,9 +781,9 @@ int mu::ui::window::CMasterLevel::BuildNodeHintLines(const _MASTER_SKILLTREE_DAT
                                                      const _MASTER_SKILL_TOOLTIP& tooltip)
 {
     const auto Skill = skillData.Skill;
-    const auto rank = static_cast<BYTE>(g_MasterSkillDatabase.Get(Skill).rank);
+    const SKILL_ATTRIBUTE* p = &SkillAttribute[Skill];
 
-    auto skillInfo = g_MasterSkillLevels.Get(Skill);
+    auto skillInfo = CharacterAttribute->MasterSkillInfo[Skill];
     const auto skillLevel = skillInfo.GetSkillLevel();
     auto skillValue = skillInfo.GetSkillValue();
     const auto skillNextValue = skillInfo.GetSkillNextValue();
@@ -732,13 +802,13 @@ int mu::ui::window::CMasterLevel::BuildNodeHintLines(const _MASTER_SKILLTREE_DAT
 
     int lineCount = 0;
 
-    mu_swprintf(TextList[lineCount], L"%ls", g_SkillDatabase.Get(Skill).Name);
+    mu_swprintf(TextList[lineCount], L"%ls", p->Name);
 
     TextBold[lineCount] = true;
 
     lineCount++;
 
-    FormatTooltipText(TextList[lineCount], tooltip.Info1, rank, skillLevel, skillData.MaxLevel);
+    mu_swprintf(TextList[lineCount], tooltip.Info1, p->SkillRank, skillLevel, skillData.MaxLevel);
 
     lineCount++;
 
@@ -746,11 +816,11 @@ int mu::ui::window::CMasterLevel::BuildNodeHintLines(const _MASTER_SKILLTREE_DAT
 
     if (skillData.DefValue == -1.0f)
     {
-        FormatTooltipText(buffer, tooltip.Info2);
+        mu_swprintf(buffer, tooltip.Info2);
     }
     else
     {
-        FormatTooltipText(buffer, tooltip.Info2, skillLevel != 0 ? skillValue : skillData.DefValue);
+        mu_swprintf(buffer, tooltip.Info2, skillLevel != 0 ? skillValue : skillData.DefValue);
     }
 
     lineCount = this->SetDivideString(buffer, 0, lineCount, 0, 0, true);
@@ -763,7 +833,7 @@ int mu::ui::window::CMasterLevel::BuildNodeHintLines(const _MASTER_SKILLTREE_DAT
 
         TextBold[lineCount] = 1;
 
-        FormatTooltipText(buffer, tooltip.Info2, skillNextValue);
+        mu_swprintf(buffer, tooltip.Info2, skillNextValue);
 
         lineCount = this->SetDivideString(buffer, 0, lineCount, 0, 0, true);
     }
@@ -776,7 +846,7 @@ int mu::ui::window::CMasterLevel::BuildNodeHintLines(const _MASTER_SKILLTREE_DAT
 
         TextBold[lineCount] = 1;
 
-        FormatTooltipText(buffer, tooltip.Info3, skillData.RequiredPoints);
+        mu_swprintf(buffer, tooltip.Info3, skillData.RequiredPoints);
 
         if (skillData.RequiredPoints <= Master_Level_Data.nMLevelUpMPoint)
         {
@@ -790,15 +860,15 @@ int mu::ui::window::CMasterLevel::BuildNodeHintLines(const _MASTER_SKILLTREE_DAT
 
     int iTextColor = this->CheckBeforeSkill(Skill, skillLevel) == true ? 0 : 2;
 
-    FormatTooltipText(buffer, tooltip.Info4);
+    mu_swprintf(buffer, tooltip.Info4);
 
     lineCount = this->SetDivideString(buffer, 0, lineCount, iTextColor, 0, true);
 
-    if (skillLevel < skillData.MaxLevel && rank != 1)
+    if (skillLevel < skillData.MaxLevel && p->SkillRank != 1)
     {
-        iTextColor = this->CheckRankPoint(skillData.Group, rank, skillLevel) == true ? 0 : 2;
+        iTextColor = this->CheckRankPoint(skillData.Group, p->SkillRank, skillLevel) == true ? 0 : 2;
 
-        FormatTooltipText(buffer, tooltip.Info5);
+        mu_swprintf(buffer, tooltip.Info5);
 
         lineCount = this->SetDivideString(buffer, 0, lineCount, iTextColor, 0, true);
 
@@ -806,10 +876,11 @@ int mu::ui::window::CMasterLevel::BuildNodeHintLines(const _MASTER_SKILLTREE_DAT
         {
             const auto RequireSkill = skillData.RequireSkill[i];
 
-            if (RequireSkill >= AT_SKILL_MASTER_BEGIN)
+            if (RequireSkill >= AT_SKILL_MASTER_BEGIN && RequireSkill <= AT_SKILL_MASTER_END)
             {
-                iTextColor = g_MasterSkillLevels.UnlocksNextRank(RequireSkill) ? 0 : 2;
-                FormatTooltipText(buffer, i == 0 ? tooltip.Info6 : tooltip.Info7);
+                auto requiredSkill = CharacterAttribute->MasterSkillInfo[RequireSkill];
+                iTextColor = requiredSkill.GetSkillValue() < 10 ? 2 : 0;
+                mu_swprintf(buffer, i == 0 ? tooltip.Info6 : tooltip.Info7);
                 lineCount = this->SetDivideString(buffer, 0, lineCount, iTextColor, 0, true);
             }
         }
@@ -834,14 +905,14 @@ bool mu::ui::window::CMasterLevel::CheckAttributeArea(const _MASTER_SKILLTREE_DA
         return false;
     }
 
-    const SKILL_ATTRIBUTE* lpskill = g_SkillDatabase.Find(skillData.Skill);
+    const auto lpskill = &SkillAttribute[skillData.Skill];
 
     if (lpskill == nullptr)
     {
         return false;
     }
 
-    const auto skillPoint = g_MasterSkillLevels.Get(skillData.Skill).GetSkillLevel();
+    const auto skillPoint = CharacterAttribute->MasterSkillInfo[skillData.Skill].GetSkillLevel();
 
     PlayBuffer(SOUND_CLICK01);
 
@@ -856,10 +927,9 @@ bool mu::ui::window::CMasterLevel::CheckAttributeArea(const _MASTER_SKILLTREE_DA
         return true;
     }
 
-    if (!this->CheckParentSkill(skillData) ||
-        !this->CheckRankPoint(skillData.Group, static_cast<BYTE>(g_MasterSkillDatabase.Get(skillData.Skill).rank),
-                              skillPoint) ||
-        !this->CheckBeforeSkill(skillData.Skill, skillPoint))
+    if (!this->CheckParentSkill(skillData)
+        || !this->CheckRankPoint(skillData.Group, lpskill->SkillRank, skillPoint)
+        || !this->CheckBeforeSkill(skillData.Skill, skillPoint))
     {
         mu::ui::window::CreateOkMessageBox(I18N::Game::YouMustMeetAllSkillRequirements);
 
@@ -935,12 +1005,13 @@ bool mu::ui::window::CMasterLevel::CheckParentSkill(const _MASTER_SKILLTREE_DATA
             return true;
         }
 
-        if (requiredSkill < AT_SKILL_MASTER_BEGIN)
+        if (requiredSkill < AT_SKILL_MASTER_BEGIN || requiredSkill > AT_SKILL_MASTER_END)
         {
             return true;
         }
 
-        if (!g_MasterSkillLevels.UnlocksNextRank(requiredSkill))
+        const auto reqSkillLevel = CharacterAttribute->MasterSkillInfo[requiredSkill].GetSkillLevel();
+        if (reqSkillLevel < MASTER_SKILL_LEVEL_REQ_FOR_NEXT_RANK)
         {
             return false;
         }
@@ -971,16 +1042,14 @@ bool mu::ui::window::CMasterLevel::CheckBeforeSkill(ActionSkillType skill, BYTE 
         return true;
     }
 
-    // The tree asks for the skill the character learned, e.g. Nova for Nova Cast Strengthener's Nova's charge.
-    const auto Index =
-        static_cast<ActionSkillType>(Data::Skills::GetLearnedSkill(g_MasterSkillDatabase.Get(skill).brand));
+    const auto Index = SkillAttribute[skill].SkillBrand;
 
     if (Index == 0)
     {
         return true;
     }
 
-    const SKILL_ATTRIBUTE* lpSkill = g_SkillDatabase.Find(Index);
+    const SKILL_ATTRIBUTE* lpSkill = &SkillAttribute[Index];
 
     if (lpSkill == nullptr)
     {
@@ -1012,10 +1081,10 @@ void mu::ui::window::CMasterLevel::SkillUpgrade(int index, BYTE skillLevel, floa
     }
 
     const auto realSkill = it->second.Skill;
-    const int oldLevel = g_MasterSkillLevels.Get(realSkill).GetSkillLevel();
+    const int oldLevel = CharacterAttribute->MasterSkillInfo[realSkill].GetSkillLevel();
 
     const CSkillTreeInfo skillTreeInfo = { skillLevel, value, nextValue };
-    g_MasterSkillLevels.Set(realSkill, skillTreeInfo);
+    CharacterAttribute->MasterSkillInfo[realSkill] = skillTreeInfo;
 
     // And update the category points
     const int addedPoints = skillLevel - oldLevel;

@@ -10,18 +10,19 @@
 #include "Core/Globals/_struct.h"
 #include "Core/Globals/_define.h"
 #include "imgui.h"
-#include "Data/GameData/SkillData/SkillDatabase.h"
 #include <algorithm>
 #include <sstream>
+
+extern SKILL_ATTRIBUTE* SkillAttribute;
 
 // ===== HELPER FUNCTIONS =====
 
 static std::string GetSkillNameUtf8(int skillIndex)
 {
     char nameBuf[256]{};
-    if (g_SkillDatabase.Find(skillIndex) != nullptr)
+    if (SkillAttribute && skillIndex >= 0 && skillIndex < MAX_SKILLS)
     {
-        WideCharToMultiByte(CP_UTF8, 0, g_SkillDatabase.Get(skillIndex).Name, -1, nameBuf, sizeof(nameBuf), NULL, NULL);
+        WideCharToMultiByte(CP_UTF8, 0, SkillAttribute[skillIndex].Name, -1, nameBuf, sizeof(nameBuf), NULL, NULL);
     }
     if (nameBuf[0] == '\0')
         return "<unnamed>";
@@ -194,15 +195,16 @@ void CSkillEditorColumns::RenderIndexColumn(int& colIdx, int skillIndex, bool& r
     bool wasActive = ImGui::IsItemActive();
     bool wasDeactivated = ImGui::IsItemDeactivatedAfterEdit();
 
-    if (wasDeactivated && g_SkillDatabase.Find(newIndex) != nullptr && newIndex != skillIndex)
+    if (wasDeactivated && newIndex >= 0 && newIndex < MAX_SKILLS && newIndex != skillIndex)
     {
         char targetName[128];
-        WideCharToMultiByte(CP_UTF8, 0, g_SkillDatabase.Get(newIndex).Name, -1, targetName, sizeof(targetName), NULL,
-                            NULL);
+        WideCharToMultiByte(CP_UTF8, 0, SkillAttribute[newIndex].Name, -1, targetName, sizeof(targetName), NULL, NULL);
 
         if (targetName[0] == '\0')
         {
-            g_SkillDatabase.Swap(skillIndex, newIndex);
+            SKILL_ATTRIBUTE temp = SkillAttribute[skillIndex];
+            SkillAttribute[skillIndex] = SkillAttribute[newIndex];
+            SkillAttribute[newIndex] = temp;
 
             g_MuEditorConsoleUI.LogEditor("Moved skill from index " + std::to_string(skillIndex) + " to " + std::to_string(newIndex));
 

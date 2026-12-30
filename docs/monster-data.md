@@ -210,7 +210,7 @@ any character.
 |---|---|
 | `scale` | Its size, or `"character"`: the size a player has with its equipment |
 | `outline` | The thickness of its outline when pointed at |
-| `subType` | Its skin, a number; or, for a player-shaped monster, the model it is drawn as, by the code's name (`"MODEL_SKELETON1"`, `"MODEL_PANDA"`, the Illusion Temple players `"MODEL_CURSEDTEMPLE_ALLIED_PLAYER"` and the other models `Data::Monsters::FindPlayerLookModel` lists). A model goes by its name because its number moves whenever a model range before it grows |
+| `subType` | Its skin |
 | `lookLevel` | Its render tier (the glow of higher levels), 0 to 65535 |
 | `renderStyle`, `effect` | The looks it is drawn with, in place of its model's ([Looks](#looks)): a render style of `Data/Effects/RenderStyles.json` and an effect of `Data/Effects/Effects.json` by name, or `"none"` for none where its model names one |
 | `glowMesh`, `glowLight` | The mesh that glows, and its light |
@@ -227,7 +227,7 @@ any character.
 | `gate` | It is a castle gate, opened and closed by its buff "gate is open" (the Castle Siege's gate rule, Q-MN38c): `{"closed": "stop1", "opening": "stop2", "open": "walk", "arrival": "opening"}` (Castle Gate 277), the animations by the attacks' names. The gate switch plays `opening` or `closed`; a gate that comes into view (0x13, the siege preview 0x68) plays `opening` when open (`"arrival": "open"`: it stands open at once) or `closed`; when one of its animations ends it stands `open` and cannot be clicked, or `closed`. The tiles under it, clicking it and the gate's sound stay the rule's code; the waves of a closed gate are looks |
 | `facing`, `facingStep`, `facingByTile` | How it faces when the server sends it (0x13, Q-MN38): `facing` a fixed angle, whatever the direction the server sends (the Little Santas' 90); else the server's direction (1 to 8, minus 1) times `facingStep` (45 when absent), or the step of the last of its `facingByTile` rows whose tile it stands on: `[{"tileY": 90, "facingStep": 0}, {"tileX": 62, "facingStep": -135}]` (the Ballista) |
 | `class`, `classStep` | A player-shaped monster's class, as the items name the classes (`darkWizard`, `darkKnight`, `fairyElf`, `magicGladiator`, `darkLord`, `summoner`, `rageFighter`), and its step: 0 the class, 1 its second class (the PK Dark Knight is a Blade Knight), 2 its third |
-| `equipment` | `weapons` (up to two, `null` for an empty hand), `helm`, `armor`, `pants`, `gloves`, `boots`, `wings` and `helper`, each an item `{"group", "number", "level", "excellent"}`, or a body that is no item, `{"part": "MODEL_MERCHANT_MAN_UPPER+1"}`: a part model of its own model or a player body (`"MODEL_BODY_HELM+SKIN_CLASS_DUELMASTER"`, the Doppelganger Magic Gladiator's bare head; a class form goes by its `SKIN_CLASS_*` name, because its slot number depends on the number of classes, and a plain number like `+15` still loads). A Dark Horse `helper` brings its horse; `"mountLook": "doppelganger"` gives it the Doppelganger look (Q-MN57). An item the item list does not have is an error in Data Checks, and the monster wears nothing there; the item tools list the monsters that wear an item, and a move can update them (D60, see [item-data.md](item-data.md)) |
+| `equipment` | `weapons` (up to two, `null` for an empty hand), `helm`, `armor`, `pants`, `gloves`, `boots`, `wings` and `helper`, each an item `{"group", "number", "level", "excellent"}`, or a body that is no item, `{"part": "MODEL_MERCHANT_MAN_UPPER+1"}`: a part model of its own model or a player body (`"MODEL_BODY_HELM+15"`, the Doppelganger Magic Gladiator's bare head). A Dark Horse `helper` brings its horse; `"mountLook": "doppelganger"` gives it the Doppelganger look (Q-MN57). An item the item list does not have is an error in Data Checks, and the monster wears nothing there; the item tools list the monsters that wear an item, and a move can update them (D60, see [item-data.md](item-data.md)) |
 | `spawnEffects` | What appears with it, in this order: `{"joint": "BITMAP_JOINT_ENERGY", "subType": 2, "scale": 30}` (a trail of light on it, by the code's joint names; `"color": [1.5, 0.01, 0]` gives it a colour, `key` the code's PKKey, Daesuler's four rings 0 to 3), `{"effect": "MODEL_AURORA", "key": 120}` (an effect on it, the Life Stone's aurora; `key` is the code's PKKey), `{"particle": "BITMAP_BLUE_BLUR", "subType": 1}` (a particle, by the code's particle names; `scale` its size), `{"object": "MODEL_BC_BOX"}` (an object beside it, Pamela's and Angela's supply box; `"angle": 90` faces it, else it faces as the monster) or `{"eyes": [16, 17]}` (its eyes put on bones: right, left and up to two more pairs, which the eye trails after it follow). A joint, effect or particle takes `"count": 5` (that many), `"color"` (an effect's or particle's light; else the monster's), `"offset": [20, 20, 0]` (beside the monster), a joint `"targetOffset": [0, 0, 120]` (its end beside its start), `"scaleRandom": 10` (a random 0 to 9 more scale, each one drawn as the code drew it) and `"bone": 27`: it is made at that bone, in the world rather than on the monster, at the monster's first frame on screen, when its bones have a pose (the Dark Elf 412's crater, blue blurs and red shock waves) |
 | `spawnBuffs` | Buffs it has from the start: `["poison"]` |
 | `spawnSound` | The sound it plays when it appears, by its `SOUND_` name: `"SOUND_BC_EROHIM_ENTER"` |
@@ -344,7 +344,7 @@ defaults):
 |---|---|
 | `model`, `scale` | Its body, as a monster's `model` names one, and its size. A model the list lacks is an Error, and the Ghost stays |
 | `glow` | The colour of its pulsing glow, and of its marks |
-| `marks` | X marks rising from it (`Data/Effect/UnknownMonsterMark.png`, a white X the glow's colour tints) |
+| `marks` | X marks rising from it (`Data/Effect/UnknownMonsterMark.OZT`, a white X the glow's colour tints) |
 | `messageSeconds` | It says "I am a bug: {number}" in a chat bubble when it first is on screen and again every so many seconds; 0: only the first time |
 | `for` | Who gets it: `noEntry` a number the list has no entry for (its name is "Unknown monster {number}"), `noModel` an entry that names no model (76, 252, 296, 585), `missingFile` a model whose file is missing (Molt 68). One left out keeps the Bull Fighter's body, and one with a missing file no body |
 
@@ -406,11 +406,10 @@ without a model (the glow, marks and message only in the game).
 | `file` | The `.bmd` file |
 | `textureFolders` | The folders below `Data/` its textures are searched in, in this order; at least one |
 | `mapTextureFolders` | Other folders on some maps: `[{"maps": [18, 19], "folders": ["NPC"]}]` (the Chaos Castle knights) |
-| `mapVariants` | The material variant of the model's GLB (`KHR_materials_variants`, [glb-models.md](glb-models.md)) drawn on some maps instead of its default materials: `[{"maps": [18, 19], "variant": "chaosCastle"}]`. The first entry that names the map wins; a name the file has no variant of is logged and the defaults are drawn |
 | `textureNames` | A texture name that replaces the file's, by mesh: `{"0": "xmassanta1.jpg"}` (the Little Santas share one file) |
 | `animations` | The speeds that differ from the range's defaults, in frames per game frame, by animation: `stop1`, `stop2`, `walk`, `attack1`, `attack2`, `shock`, `die`, `appear`, `attack3`, `attack4`, `run`, `attack5`, then the number (`"12"`). The monster range plays stop1 at 0.25, stop2 at 0.2, walk at 0.34, attack1 and attack2 at 0.33, shock at 0.5, die at 0.55 and the others at 0; the NPC range plays all at 0.25 |
 | `holdLastFrame` | The animations that stop at their last frame instead of starting again. Without it: die in the monster range, none in the NPC range |
-| `headBone` | The bone the head turns with; without it the file's `head` role, else as the file has it |
+| `headBone` | The bone the head turns with; without it as the file has it |
 | `streamMesh` | The mesh drawn as a stream; without it as the file has it |
 | `noneBlendMeshes` | Meshes drawn without blending |
 | `renderStyle`, `effect` | The looks every monster of the model is drawn with ([Looks](#looks)); a monster can name others |
@@ -420,7 +419,7 @@ without a model (the glow, marks and message only in the game).
 | `bitmaps` | Bitmaps loaded into fixed bitmap slots that the model's code draws with: `file` below `Data/`, `slot` (`BITMAP_MONSTER_SKIN`), `filter` (`linear` or `nearest`), `wrap` (`repeat` or `clamp`) |
 | `parts` | Models loaded with it: `slot` (an NPC slot) or `effect` (an effect type of the effect catalogue), `file`, `textureFolders`, `animations`, `holdLastFrame` (no range defaults), and `maps` for parts loaded with a map instead (the Kundun parts in Kalima, the Totem Golem's in Elbeland) |
 | `boundingBox` | `min` and `max` of a character's box; without one -60, -60, 0 to 50, 50, 150 |
-| `linkBones` | The bones the weapons hang on, right then left; without it the file's `weapon.right` and `weapon.left` roles, else 33 and 42. One bone sets the right hand's only |
+| `linkBones` | The bones the weapons hang on, right then left; without it 33 and 42. One bone sets the right hand's only |
 
 Maps are the numbers the server sends (`mapTextureFolders`, a sound set's
 `maps`, a part's `maps`, and a monster's map variants): Devil Square 1–4 is 9 and
@@ -1177,8 +1176,7 @@ item tools.
   picks it; below, **Empty**, **Item** (a search of the items of the
   slot's groups, the level and the excellent flags; the helper's **Horse
   look**, normal or doppelganger) or **Body** (a part model such as
-  `MODEL_BODY_HELM+SKIN_CLASS_DUELMASTER`, for helm, armor, pants, gloves
-  and boots). A slot
+  `MODEL_BODY_HELM+15`, for helm, armor, pants, gloves and boots). A slot
   naming an item the item list does not have is red ("No item at 7/2").
   On a monster model only the weapon slots take items (on its model's
   `linkBones`); its other slots take a body (the merchants' part models) or

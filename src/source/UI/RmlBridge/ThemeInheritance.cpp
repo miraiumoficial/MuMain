@@ -2,8 +2,6 @@
 #include "UI/RmlBridge/ThemeInheritance.h"
 #include "Core/Content/ContentStore.h"
 #include "Core/Text/Utf8Path.h"
-#include "Render/Sprites/TextureDecode.h"
-#include "Render/Textures/TextureForms.h"
 
 #include <algorithm>
 #include <cctype>
@@ -39,13 +37,14 @@ bool IsFile(const std::filesystem::path& path)
     return Content::Probe(path) == Content::Found::File;
 }
 
-// Whether a texture the game asks for by this name has a stored copy in any of its forms (a .jpg or .tga name:
-// Render/Textures/TextureForms.h); any other name is that file.
-bool IsTexture(const std::filesystem::path& path)
+std::filesystem::path TextureFile(std::filesystem::path path)
 {
-    if (Render::Textures::FormsOf(path.wstring()).empty())
-        return IsFile(path);
-    return Render::Sprites::TextureFileExists(path.wstring());
+    const auto extension = Lower(path.extension().string());
+    if (extension == ".tga")
+        path.replace_extension(".OZT");
+    else if (extension == ".jpg")
+        path.replace_extension(".OZJ");
+    return path;
 }
 } // namespace
 
@@ -157,7 +156,7 @@ std::optional<std::filesystem::path> ThemeInheritance::ResolveFile(const std::fi
     for (const auto& directory : m_Directories)
     {
         const auto candidate = directory / relative;
-        if (texture ? IsTexture(candidate) : IsFile(candidate))
+        if (IsFile(texture ? TextureFile(candidate) : candidate))
             return candidate;
     }
     return std::nullopt;

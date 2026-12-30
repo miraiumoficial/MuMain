@@ -27,10 +27,12 @@
 
 #include <RmlUi/Core/ElementDocument.h>
 
+#include <cstdio>
 #include <iterator>
 
 extern MARK_t		GuildMark[MAX_MARKS];
 extern int			SelectMarkColor;
+extern unsigned int MarkColor[16];
 
 namespace
 {
@@ -55,14 +57,18 @@ namespace
         return FALSE;
     }
 
-    // An editor cell shows the colour the mark draws (Guild::MarkPalette, the mark texture's own
-    // byte order), as the original did by drawing the cells from that texture. Index 0 is the black
-    // cell with a grey cross.
+    // The native editor's cell: RenderColorQuadARGB() read MarkColor[] (built for the mark
+    // texture, red in the low byte) as ARGB, so the editor shows red and blue swapped -- the
+    // original's own look, kept. Index 0 is the black cell with a grey cross.
     mu::ui::window::GuildMakeCellEntry EditorCell(int index)
     {
-        if (index <= 0 || index >= Guild::MarkPalette::ColorCount)
+        if (index <= 0 || static_cast<std::size_t>(index) >= std::size(MarkColor))
             return {"#000000ff", true};
-        return {Guild::MarkPalette::CellColor(index), false};
+        const unsigned int argb = MarkColor[static_cast<std::size_t>(index)];
+        char color[16] = {};
+        std::snprintf(color, sizeof(color), "#%02x%02x%02x%02x", (argb >> 16) & 0xFFu, (argb >> 8) & 0xFFu,
+                      argb & 0xFFu, (argb >> 24) & 0xFFu);
+        return {color, false};
     }
 
     // RenderText() shrinks a text wider than its box to fit it: the size it drew `text` at.
@@ -481,7 +487,7 @@ void CGuildMakeWindow::SyncContent()
     if (m_GuildMakeState == GUILDMAKE_INFO)
         return;
 
-    // The mark's texture, as the original refreshed it while editing.
+    // The mark: CreateGuildMark(MARK_EDIT) fills MarkColor[], which the editor's cells read.
     CreateGuildMark(MARK_EDIT);
     GuildMakeRmlModel& model = m_RmlView.GetModel();
     std::vector<GuildMakeCellEntry> cells;

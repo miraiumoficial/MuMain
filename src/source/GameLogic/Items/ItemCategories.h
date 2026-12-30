@@ -43,8 +43,6 @@ namespace GameLogic::Items
     bool IsSocketSphereModel(int modelType);
     bool IsSocketSeedSphere(const ITEM* pItem);
     bool IsSocketSeedSphereType(int itemType);
-    // Equipment with socket slots.
-    bool IsSocketableType(int itemType);
 
     // Consumables
     bool IsHealingPotion(const ITEM* pItem);

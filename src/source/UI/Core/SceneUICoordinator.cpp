@@ -173,12 +173,14 @@ void CSceneUICoordinator::RepositionCharacterWindows()
     constexpr int messageHeight = 113;
     constexpr int noticeMargin = 10;
     constexpr float noticeBaseline = 31.0f / 600.0f;
+    constexpr int creationWidth = 454;
+    constexpr int creationHeight = 406;
     const int width = static_cast<int>(WindowWidth);
     const int height = static_cast<int>(WindowHeight);
     g_MsgWin.SetPosition((width - messageWidth) / 2, (height - messageHeight) / 2);
     g_ServerMsgWin.SetPosition(noticeMargin, static_cast<int>(noticeBaseline * height) + noticeMargin);
     g_CharSelMainWin.RefreshLayout();
-    g_CharMakeWin.RefreshLayout();
+    g_CharMakeWin.SetPosition((width - creationWidth) / 2, (height - creationHeight) / 2);
 }
 
 void CSceneUICoordinator::Update(double dDeltaTick)

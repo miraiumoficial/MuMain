@@ -8,7 +8,6 @@
 #include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInterface.h"
-#include "Data/GameData/SkillData/SkillDatabase.h"
 
 #include <algorithm>
 
@@ -163,7 +162,7 @@ SkillResult CastSkill(ActionSkillType skill, bool targetRequired, int targetKey,
     }
 
     // Saved helper configurations reach here unchecked; the skill table is indexed below.
-    if (skill <= AT_SKILL_UNDEFINED || g_SkillDatabase.Find(skill) == nullptr)
+    if (skill <= AT_SKILL_UNDEFINED || skill >= MAX_SKILLS)
     {
         return SkillResult::Refused;
     }
@@ -205,14 +204,7 @@ SkillResult CastSkill(ActionSkillType skill, bool targetRequired, int targetKey,
     // The globals the execution reads are set only once the aim held: a
     // refused aim must leave the movement-skill state as it was rather than
     // switch it to a skill that was never cast.
-    // With m_bMagic the readers take m_iSkill as the hero's skill slot, not the skill number.
-    const int slot = gSkillManager.FindSkillIndex(skill);
-    // A skill the hero no longer has casts nothing, as ExecuteSkill would not.
-    if (slot < 0)
-    {
-        return SkillResult::NotReady;
-    }
-    g_MovementSkill.m_iSkill = slot;
+    g_MovementSkill.m_iSkill = skill;
     g_MovementSkill.m_bMagic = true;
 
     const int executed = GameLogic::Combat::ExecuteSkill(Hero, skill, skillDistance);

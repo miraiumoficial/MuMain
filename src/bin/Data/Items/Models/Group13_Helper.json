@@ -4,17 +4,16 @@
   "models": [
     {
       "number": 0,
-      "file": "Data/Player/Helper01.glb",
+      "file": "Data/Player/Helper01.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7]
       },
-      "effect": "glowingMesh",
-      "effectValues": {"glowMesh": "fairy2"}
+      "effect": "glowingMesh"
     },
     {
       "number": 1,
-      "file": "Data/Player/Helper02.glb",
+      "file": "Data/Player/Helper02.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7]
@@ -22,7 +21,7 @@
     },
     {
       "number": 2,
-      "file": "Data/Player/Helper03.glb",
+      "file": "Data/Player/Helper03.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7]
@@ -30,7 +29,7 @@
     },
     {
       "number": 3,
-      "file": "Data/Player/Helper04.glb",
+      "file": "Data/Player/Helper04.bmd",
       "textureFolders": ["Item", "Skill"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -42,7 +41,7 @@
     },
     {
       "number": 4,
-      "file": "Data/Item/DarkHorseHorn.glb",
+      "file": "Data/Item/DarkHorseHorn.bmd",
       "textureFolders": ["Item", "Skill"],
       "inventory": {
         "rotation": [-90, -90, 0],
@@ -52,7 +51,7 @@
     },
     {
       "number": 5,
-      "file": "Data/Item/spiritbill.glb",
+      "file": "Data/Item/spiritbill.bmd",
       "textureFolders": ["Item", "Skill"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -63,14 +62,13 @@
     },
     {
       "number": 7,
-      "file": "Data/Item/Covenant.glb",
+      "file": "Data/Item/Covenant.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.9]
       },
       "renderStyle": "contractSummon",
-      "effect": "hiddenMeshByLevel",
-      "effectValues": {"hiddenMeshAtLevel0": "Cove_bow", "hiddenMeshAtLevel1": "Cove_spear"}
+      "effect": "hiddenMeshByLevel"
     },
     {
       "number": 8,
@@ -81,7 +79,7 @@
     },
     {
       "number": 9,
-      "file": "Data/Item/Ring02.glb",
+      "file": "Data/Item/Ring02.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7]
@@ -99,18 +97,17 @@
     },
     {
       "number": 11,
-      "file": "Data/Item/SummonBook.glb",
+      "file": "Data/Item/SummonBook.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.8]
       },
       "renderStyle": "lifeStone",
-      "effect": "hideOnePart",
-      "effectValues": {"hiddenMesh": "Cove_bow"}
+      "effect": "hideMesh1"
     },
     {
       "number": 12,
-      "file": "Data/Item/Necklace01.glb",
+      "file": "Data/Item/Necklace01.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -119,7 +116,7 @@
     },
     {
       "number": 13,
-      "file": "Data/Item/Necklace02.glb",
+      "file": "Data/Item/Necklace02.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -128,7 +125,7 @@
     },
     {
       "number": 14,
-      "file": "Data/Item/Quest04.glb",
+      "file": "Data/Item/Quest04.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 1],
@@ -140,7 +137,7 @@
     },
     {
       "number": 15,
-      "file": "Data/Item/Quest05.glb",
+      "file": "Data/Item/Quest05.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 1],
@@ -150,7 +147,7 @@
     },
     {
       "number": 16,
-      "file": "Data/Item/EventBloodCastle00.glb",
+      "file": "Data/Item/EventBloodCastle00.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.9],
@@ -163,7 +160,7 @@
     },
     {
       "number": 17,
-      "file": "Data/Item/EventBloodCastle01.glb",
+      "file": "Data/Item/EventBloodCastle01.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.9],
@@ -177,7 +174,7 @@
     },
     {
       "number": 18,
-      "file": "Data/Item/EventBloodCastle02.glb",
+      "file": "Data/Item/EventBloodCastle02.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.75],
@@ -192,7 +189,7 @@
     },
     {
       "number": 21,
-      "file": "Data/Item/firering.glb",
+      "file": "Data/Item/firering.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -204,7 +201,7 @@
     },
     {
       "number": 22,
-      "file": "Data/Item/groundring.glb",
+      "file": "Data/Item/groundring.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -216,7 +213,7 @@
     },
     {
       "number": 23,
-      "file": "Data/Item/windring.glb",
+      "file": "Data/Item/windring.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -228,7 +225,7 @@
     },
     {
       "number": 24,
-      "file": "Data/Item/manaring.glb",
+      "file": "Data/Item/manaring.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -240,7 +237,7 @@
     },
     {
       "number": 25,
-      "file": "Data/Item/icenecklace.glb",
+      "file": "Data/Item/icenecklace.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -249,7 +246,7 @@
     },
     {
       "number": 26,
-      "file": "Data/Item/windnecklace.glb",
+      "file": "Data/Item/windnecklace.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -258,7 +255,7 @@
     },
     {
       "number": 27,
-      "file": "Data/Item/waternecklace.glb",
+      "file": "Data/Item/waternecklace.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -267,7 +264,7 @@
     },
     {
       "number": 28,
-      "file": "Data/Item/agnecklace.glb",
+      "file": "Data/Item/agnecklace.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -276,7 +273,7 @@
     },
     {
       "number": 29,
-      "file": "Data/Item/EventChaosCastle.glb",
+      "file": "Data/Item/EventChaosCastle.bmd",
       "textureFolders": ["NPC"],
       "inventory": {
         "anchor": [0.5, 0.5],
@@ -303,7 +300,7 @@
     },
     {
       "number": 31,
-      "file": "Data/Item/DarkHorseSoul.glb",
+      "file": "Data/Item/DarkHorseSoul.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.9],
@@ -313,7 +310,7 @@
     },
     {
       "number": 32,
-      "file": "Data/Item/FR_1.glb",
+      "file": "Data/Item/FR_1.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.5],
@@ -324,7 +321,7 @@
     },
     {
       "number": 33,
-      "file": "Data/Item/FR_2.glb",
+      "file": "Data/Item/FR_2.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -339,7 +336,7 @@
     },
     {
       "number": 34,
-      "file": "Data/Item/FR_3.glb",
+      "file": "Data/Item/FR_3.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -353,7 +350,7 @@
     },
     {
       "number": 35,
-      "file": "Data/Item/FR_4.glb",
+      "file": "Data/Item/FR_4.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -367,7 +364,7 @@
     },
     {
       "number": 36,
-      "file": "Data/Item/FR_5.glb",
+      "file": "Data/Item/FR_5.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -382,7 +379,7 @@
     },
     {
       "number": 37,
-      "file": "Data/Item/FR_6.glb",
+      "file": "Data/Item/FR_6.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -396,7 +393,7 @@
     },
     {
       "number": 38,
-      "file": "Data/Item/kanneck2.glb",
+      "file": "Data/Item/kanneck2.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -453,7 +450,7 @@
     },
     {
       "number": 43,
-      "file": "Data/Item/partCharge1/monmark01.glb",
+      "file": "Data/Item/partCharge1/monmark01.bmd",
       "textureFolders": ["Item/partCharge1"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -472,7 +469,7 @@
     },
     {
       "number": 44,
-      "file": "Data/Item/partCharge1/monmark02.glb",
+      "file": "Data/Item/partCharge1/monmark02.bmd",
       "textureFolders": ["Item/partCharge1"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -491,7 +488,7 @@
     },
     {
       "number": 45,
-      "file": "Data/Item/partCharge1/monmark03.glb",
+      "file": "Data/Item/partCharge1/monmark03.bmd",
       "textureFolders": ["Item/partCharge1"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -510,7 +507,7 @@
     },
     {
       "number": 46,
-      "file": "Data/Item/partCharge1/entrancegray.glb",
+      "file": "Data/Item/partCharge1/entrancegray.bmd",
       "textureFolders": ["Item/partCharge1"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -526,7 +523,7 @@
     },
     {
       "number": 47,
-      "file": "Data/Item/partCharge1/entrancered.glb",
+      "file": "Data/Item/partCharge1/entrancered.bmd",
       "textureFolders": ["Item/partCharge1"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -542,7 +539,7 @@
     },
     {
       "number": 48,
-      "file": "Data/Item/partCharge1/entrancebleu.glb",
+      "file": "Data/Item/partCharge1/entrancebleu.bmd",
       "textureFolders": ["Item/partCharge1"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -558,7 +555,7 @@
     },
     {
       "number": 49,
-      "file": "Data/Item/scrollpaper.glb",
+      "file": "Data/Item/scrollpaper.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -574,7 +571,7 @@
     },
     {
       "number": 50,
-      "file": "Data/Item/oath.glb",
+      "file": "Data/Item/oath.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -586,14 +583,14 @@
         "scale": 0.6
       },
       "glow": {
-        "shineHiddenMesh": "cap",
+        "shineHiddenMesh": 1,
         "shineBelowPlus3": "harmony"
       },
       "renderStyle": "illusionSorcererCovenant"
     },
     {
       "number": 51,
-      "file": "Data/Item/songbl.glb",
+      "file": "Data/Item/songbl.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -609,7 +606,7 @@
     },
     {
       "number": 52,
-      "file": "Data/Item/condolstone.glb",
+      "file": "Data/Item/condolstone.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -627,7 +624,7 @@
     },
     {
       "number": 53,
-      "file": "Data/Item/condolwing.glb",
+      "file": "Data/Item/condolwing.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -645,7 +642,7 @@
     },
     {
       "number": 54,
-      "file": "Data/Item/partCharge2/resetfruit_power.glb",
+      "file": "Data/Item/partCharge2/resetfruit_power.bmd",
       "textureFolders": ["Item/partCharge2"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -661,7 +658,7 @@
     },
     {
       "number": 55,
-      "file": "Data/Item/partCharge2/resetfruit_quick.glb",
+      "file": "Data/Item/partCharge2/resetfruit_quick.bmd",
       "textureFolders": ["Item/partCharge2"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -677,7 +674,7 @@
     },
     {
       "number": 56,
-      "file": "Data/Item/partCharge2/resetfruit_strenth.glb",
+      "file": "Data/Item/partCharge2/resetfruit_strenth.bmd",
       "textureFolders": ["Item/partCharge2"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -693,7 +690,7 @@
     },
     {
       "number": 57,
-      "file": "Data/Item/partCharge2/resetfruit_energe.glb",
+      "file": "Data/Item/partCharge2/resetfruit_energe.bmd",
       "textureFolders": ["Item/partCharge2"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -709,7 +706,7 @@
     },
     {
       "number": 58,
-      "file": "Data/Item/partCharge2/resetfruit_command.glb",
+      "file": "Data/Item/partCharge2/resetfruit_command.bmd",
       "textureFolders": ["Item/partCharge2"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -725,7 +722,7 @@
     },
     {
       "number": 59,
-      "file": "Data/Item/partCharge2/sealmove.glb",
+      "file": "Data/Item/partCharge2/sealmove.bmd",
       "textureFolders": ["Item/partCharge2"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -741,7 +738,7 @@
     },
     {
       "number": 60,
-      "file": "Data/Item/partCharge2/indulgence.glb",
+      "file": "Data/Item/partCharge2/indulgence.bmd",
       "textureFolders": ["Item/partCharge2"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -757,7 +754,7 @@
     },
     {
       "number": 61,
-      "file": "Data/Item/partCharge2/entrancepurple.glb",
+      "file": "Data/Item/partCharge2/entrancepurple.bmd",
       "textureFolders": ["Item/partCharge2"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -773,7 +770,7 @@
     },
     {
       "number": 62,
-      "file": "Data/Item/partcharge4/curemark.glb",
+      "file": "Data/Item/partcharge4/curemark.bmd",
       "textureFolders": ["Item/partcharge4", "Item/partCharge1"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -789,7 +786,7 @@
     },
     {
       "number": 63,
-      "file": "Data/Item/partcharge4/holinessmark.glb",
+      "file": "Data/Item/partcharge4/holinessmark.bmd",
       "textureFolders": ["Item/partcharge4"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -805,7 +802,7 @@
     },
     {
       "number": 64,
-      "file": "Data/Item/partcharge4/demon.glb",
+      "file": "Data/Item/partcharge4/demon.bmd",
       "textureFolders": ["Item/partcharge4"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -820,7 +817,7 @@
     },
     {
       "number": 65,
-      "file": "Data/Item/partcharge4/maria.glb",
+      "file": "Data/Item/partcharge4/maria.bmd",
       "textureFolders": ["Item/partcharge4"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -835,7 +832,7 @@
     },
     {
       "number": 66,
-      "file": "Data/Item/xmas/santa_village.glb",
+      "file": "Data/Item/xmas/santa_village.bmd",
       "textureFolders": ["Item/xmas"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -851,7 +848,7 @@
     },
     {
       "number": 67,
-      "file": "Data/Item/xmas/xmas_deer.glb",
+      "file": "Data/Item/xmas/xmas_deer.bmd",
       "textureFolders": ["Item/xmas"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -862,7 +859,7 @@
     },
     {
       "number": 68,
-      "file": "Data/Item/xmas/xmasring.glb",
+      "file": "Data/Item/xmas/xmasring.bmd",
       "textureFolders": ["Item/xmas"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -873,7 +870,7 @@
     },
     {
       "number": 69,
-      "file": "Data/Item/PartCharge5/ressurection.glb",
+      "file": "Data/Item/PartCharge5/ressurection.bmd",
       "textureFolders": ["Item/PartCharge5"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -885,7 +882,7 @@
     },
     {
       "number": 70,
-      "file": "Data/Item/PartCharge5/potalcharm.glb",
+      "file": "Data/Item/PartCharge5/potalcharm.bmd",
       "textureFolders": ["Item/PartCharge5"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -897,7 +894,7 @@
     },
     {
       "number": 71,
-      "file": "Data/Item/gamble_scyderx01.glb",
+      "file": "Data/Item/gamble_scyderx01.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -909,7 +906,7 @@
     },
     {
       "number": 72,
-      "file": "Data/Item/gamble_wand01.glb",
+      "file": "Data/Item/gamble_wand01.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -921,7 +918,7 @@
     },
     {
       "number": 73,
-      "file": "Data/Item/gamble_bowx01.glb",
+      "file": "Data/Item/gamble_bowx01.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -933,7 +930,7 @@
     },
     {
       "number": 74,
-      "file": "Data/Item/gamble_safterx01.glb",
+      "file": "Data/Item/gamble_safterx01.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -945,7 +942,7 @@
     },
     {
       "number": 75,
-      "file": "Data/Item/gamble_stickx01.glb",
+      "file": "Data/Item/gamble_stickx01.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -957,7 +954,7 @@
     },
     {
       "number": 76,
-      "file": "Data/Item/PandaPetRing.glb",
+      "file": "Data/Item/PandaPetRing.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -968,7 +965,7 @@
     },
     {
       "number": 80,
-      "file": "Data/Item/PandaPet.glb",
+      "file": "Data/Item/PandaPet.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -979,7 +976,7 @@
     },
     {
       "number": 81,
-      "file": "Data/Item/PartCharge6/suhocham01.glb",
+      "file": "Data/Item/PartCharge6/suhocham01.bmd",
       "textureFolders": ["Item/PartCharge6", "Effect"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -991,7 +988,7 @@
     },
     {
       "number": 82,
-      "file": "Data/Item/PartCharge6/imteam_protect.glb",
+      "file": "Data/Item/PartCharge6/imteam_protect.bmd",
       "textureFolders": ["Item/PartCharge6"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1003,7 +1000,7 @@
     },
     {
       "number": 83,
-      "file": "Data/Item/PartCharge6/amulet_satan.glb",
+      "file": "Data/Item/PartCharge6/amulet_satan.bmd",
       "textureFolders": ["Item/PartCharge6"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1019,7 +1016,7 @@
     },
     {
       "number": 84,
-      "file": "Data/Item/PartCharge6/amulet_sky.glb",
+      "file": "Data/Item/PartCharge6/amulet_sky.bmd",
       "textureFolders": ["Item/PartCharge6"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1035,7 +1032,7 @@
     },
     {
       "number": 85,
-      "file": "Data/Item/PartCharge6/amulet_elf.glb",
+      "file": "Data/Item/PartCharge6/amulet_elf.bmd",
       "textureFolders": ["Item/PartCharge6"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1051,7 +1048,7 @@
     },
     {
       "number": 86,
-      "file": "Data/Item/PartCharge6/amulet_disaster.glb",
+      "file": "Data/Item/PartCharge6/amulet_disaster.bmd",
       "textureFolders": ["Item/PartCharge6"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1067,7 +1064,7 @@
     },
     {
       "number": 87,
-      "file": "Data/Item/PartCharge6/amulet_cloak.glb",
+      "file": "Data/Item/PartCharge6/amulet_cloak.bmd",
       "textureFolders": ["Item/PartCharge6"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1083,7 +1080,7 @@
     },
     {
       "number": 88,
-      "file": "Data/Item/PartCharge6/amulet_dragon.glb",
+      "file": "Data/Item/PartCharge6/amulet_dragon.bmd",
       "textureFolders": ["Item/PartCharge6"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1099,7 +1096,7 @@
     },
     {
       "number": 89,
-      "file": "Data/Item/PartCharge6/amulet_soul.glb",
+      "file": "Data/Item/PartCharge6/amulet_soul.bmd",
       "textureFolders": ["Item/PartCharge6"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1115,7 +1112,7 @@
     },
     {
       "number": 90,
-      "file": "Data/Item/PartCharge6/amulet_spirit.glb",
+      "file": "Data/Item/PartCharge6/amulet_spirit.bmd",
       "textureFolders": ["Item/PartCharge6"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1131,7 +1128,7 @@
     },
     {
       "number": 91,
-      "file": "Data/Item/PartCharge6/amulet_despair.glb",
+      "file": "Data/Item/PartCharge6/amulet_despair.bmd",
       "textureFolders": ["Item/PartCharge6"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1147,7 +1144,7 @@
     },
     {
       "number": 92,
-      "file": "Data/Item/PartCharge6/amulet_dark.glb",
+      "file": "Data/Item/PartCharge6/amulet_dark.bmd",
       "textureFolders": ["Item/PartCharge6"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1163,7 +1160,7 @@
     },
     {
       "number": 93,
-      "file": "Data/Item/PartCharge6/MasterSealA.glb",
+      "file": "Data/Item/PartCharge6/MasterSealA.bmd",
       "textureFolders": ["Item/PartCharge6"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1182,7 +1179,7 @@
     },
     {
       "number": 94,
-      "file": "Data/Item/PartCharge6/MasterSealB.glb",
+      "file": "Data/Item/PartCharge6/MasterSealB.bmd",
       "textureFolders": ["Item/PartCharge6"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1229,7 +1226,7 @@
     },
     {
       "number": 103,
-      "file": "Data/Item/partcharge7/EXPscroll.glb",
+      "file": "Data/Item/partcharge7/EXPscroll.bmd",
       "textureFolders": ["Item/partcharge7"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1242,7 +1239,7 @@
     },
     {
       "number": 104,
-      "file": "Data/Item/partcharge7/injang_AG.glb",
+      "file": "Data/Item/partcharge7/injang_AG.bmd",
       "textureFolders": ["Item/partcharge7"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1257,7 +1254,7 @@
     },
     {
       "number": 105,
-      "file": "Data/Item/partcharge7/injang_SD.glb",
+      "file": "Data/Item/partcharge7/injang_SD.bmd",
       "textureFolders": ["Item/partcharge7"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1273,7 +1270,7 @@
     },
     {
       "number": 106,
-      "file": "Data/Item/partcharge7/pet_unicorn.glb",
+      "file": "Data/Item/partcharge7/pet_unicorn.bmd",
       "textureFolders": ["Item/partcharge7"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1284,7 +1281,7 @@
     },
     {
       "number": 107,
-      "file": "Data/Item/partcharge7/FatalRing.glb",
+      "file": "Data/Item/partcharge7/FatalRing.bmd",
       "textureFolders": ["Item/partcharge7"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1299,7 +1296,7 @@
     },
     {
       "number": 109,
-      "file": "Data/Item/Ingameshop/PeriodRingBlue.glb",
+      "file": "Data/Item/Ingameshop/PeriodRingBlue.bmd",
       "textureFolders": ["Item/Ingameshop"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1315,7 +1312,7 @@
     },
     {
       "number": 110,
-      "file": "Data/Item/Ingameshop/PeriodRingRed.glb",
+      "file": "Data/Item/Ingameshop/PeriodRingRed.bmd",
       "textureFolders": ["Item/Ingameshop"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1331,7 +1328,7 @@
     },
     {
       "number": 111,
-      "file": "Data/Item/Ingameshop/PeriodRingYellow.glb",
+      "file": "Data/Item/Ingameshop/PeriodRingYellow.bmd",
       "textureFolders": ["Item/Ingameshop"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1347,7 +1344,7 @@
     },
     {
       "number": 112,
-      "file": "Data/Item/Ingameshop/PeriodRingViolet.glb",
+      "file": "Data/Item/Ingameshop/PeriodRingViolet.bmd",
       "textureFolders": ["Item/Ingameshop"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1363,7 +1360,7 @@
     },
     {
       "number": 113,
-      "file": "Data/Item/Ingameshop/necklace_red.glb",
+      "file": "Data/Item/Ingameshop/necklace_red.bmd",
       "textureFolders": ["Item/Ingameshop"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1379,7 +1376,7 @@
     },
     {
       "number": 114,
-      "file": "Data/Item/Ingameshop/necklace_blue.glb",
+      "file": "Data/Item/Ingameshop/necklace_blue.bmd",
       "textureFolders": ["Item/Ingameshop"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1395,7 +1392,7 @@
     },
     {
       "number": 115,
-      "file": "Data/Item/Ingameshop/necklace_green.glb",
+      "file": "Data/Item/Ingameshop/necklace_green.bmd",
       "textureFolders": ["Item/Ingameshop"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1411,7 +1408,7 @@
     },
     {
       "number": 116,
-      "file": "Data/Item/monmark02.glb",
+      "file": "Data/Item/monmark02.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1430,7 +1427,7 @@
     },
     {
       "number": 121,
-      "file": "Data/Item/Ingameshop/entrancegreen.glb",
+      "file": "Data/Item/Ingameshop/entrancegreen.bmd",
       "textureFolders": ["Item/Ingameshop"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1446,7 +1443,7 @@
     },
     {
       "number": 122,
-      "file": "Data/Item/SkeletonRing.glb",
+      "file": "Data/Item/SkeletonRing.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1458,7 +1455,7 @@
     },
     {
       "number": 123,
-      "file": "Data/Item/skeletonpet.glb",
+      "file": "Data/Item/skeletonpet.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1473,7 +1470,7 @@
     },
     {
       "number": 124,
-      "file": "Data/Item/PartCharge6/ChannelCard.glb",
+      "file": "Data/Item/PartCharge6/ChannelCard.bmd",
       "textureFolders": ["Item/PartCharge6"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1484,7 +1481,7 @@
     },
     {
       "number": 125,
-      "file": "Data/Item/partCharge8/DoppelCard.glb",
+      "file": "Data/Item/partCharge8/DoppelCard.bmd",
       "textureFolders": ["Item/partCharge8"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1500,7 +1497,7 @@
     },
     {
       "number": 126,
-      "file": "Data/Item/partCharge8/BarcaCard.glb",
+      "file": "Data/Item/partCharge8/BarcaCard.bmd",
       "textureFolders": ["Item/partCharge8"],
       "inventory": {
         "anchor": [0.5, 0.7],
@@ -1516,7 +1513,7 @@
     },
     {
       "number": 127,
-      "file": "Data/Item/partCharge8/Barca7Card.glb",
+      "file": "Data/Item/partCharge8/Barca7Card.bmd",
       "textureFolders": ["Item/partCharge8"],
       "inventory": {
         "anchor": [0.5, 0.7],

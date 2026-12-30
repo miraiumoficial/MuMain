@@ -4,7 +4,7 @@
   "models": [
     {
       "number": 0,
-      "file": "Data/Item/Sword01.glb",
+      "file": "Data/Item/Sword01.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -17,7 +17,7 @@
     },
     {
       "number": 1,
-      "file": "Data/Item/Sword02.glb",
+      "file": "Data/Item/Sword02.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -29,7 +29,7 @@
     },
     {
       "number": 2,
-      "file": "Data/Item/Sword03.glb",
+      "file": "Data/Item/Sword03.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -41,7 +41,7 @@
     },
     {
       "number": 3,
-      "file": "Data/Item/Sword04.glb",
+      "file": "Data/Item/Sword04.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -53,7 +53,7 @@
     },
     {
       "number": 4,
-      "file": "Data/Item/Sword05.glb",
+      "file": "Data/Item/Sword05.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -65,7 +65,7 @@
     },
     {
       "number": 5,
-      "file": "Data/Item/Sword06.glb",
+      "file": "Data/Item/Sword06.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -74,12 +74,11 @@
       "ground": {
         "rotation": [60, 0, -45]
       },
-      "effect": "glowingMesh",
-      "effectValues": {"glowMesh": "sword07_2"}
+      "effect": "glowingMesh"
     },
     {
       "number": 6,
-      "file": "Data/Item/Sword07.glb",
+      "file": "Data/Item/Sword07.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -91,7 +90,7 @@
     },
     {
       "number": 7,
-      "file": "Data/Item/Sword08.glb",
+      "file": "Data/Item/Sword08.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -103,7 +102,7 @@
     },
     {
       "number": 8,
-      "file": "Data/Item/Sword09.glb",
+      "file": "Data/Item/Sword09.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -115,7 +114,7 @@
     },
     {
       "number": 9,
-      "file": "Data/Item/Sword10.glb",
+      "file": "Data/Item/Sword10.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -127,9 +126,9 @@
     },
     {
       "number": 10,
-      "file": "Data/Item/Sword11.glb",
+      "file": "Data/Item/Sword11.bmd",
       "textureFolders": ["Item"],
-      "noneBlendMeshes": ["sword12_2"],
+      "noneBlendMeshes": [1],
       "inventory": {
         "anchor": [0.8, 0.85],
         "rotation": [180, 270, 25]
@@ -137,12 +136,11 @@
       "ground": {
         "rotation": [60, 0, -45]
       },
-      "effect": "pulsingGlow",
-      "effectValues": {"glowMesh": "sword12_2"}
+      "effect": "pulsingGlow"
     },
     {
       "number": 11,
-      "file": "Data/Item/Sword12.glb",
+      "file": "Data/Item/Sword12.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -154,7 +152,7 @@
     },
     {
       "number": 12,
-      "file": "Data/Item/Sword13.glb",
+      "file": "Data/Item/Sword13.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -166,7 +164,7 @@
     },
     {
       "number": 13,
-      "file": "Data/Item/Sword14.glb",
+      "file": "Data/Item/Sword14.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -175,12 +173,11 @@
       "ground": {
         "rotation": [60, 0, -45]
       },
-      "effect": "glowingMesh",
-      "effectValues": {"glowMesh": "sword015_2"}
+      "effect": "glowingMesh"
     },
     {
       "number": 14,
-      "file": "Data/Item/Sword15.glb",
+      "file": "Data/Item/Sword15.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -197,7 +194,7 @@
     },
     {
       "number": 15,
-      "file": "Data/Item/Sword16.glb",
+      "file": "Data/Item/Sword16.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -209,7 +206,7 @@
     },
     {
       "number": 16,
-      "file": "Data/Item/Sword17.glb",
+      "file": "Data/Item/Sword17.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -221,7 +218,7 @@
     },
     {
       "number": 17,
-      "file": "Data/Item/Sword18.glb",
+      "file": "Data/Item/Sword18.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -233,7 +230,7 @@
     },
     {
       "number": 18,
-      "file": "Data/Item/Sword19.glb",
+      "file": "Data/Item/Sword19.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -245,7 +242,7 @@
     },
     {
       "number": 19,
-      "file": "Data/Item/Sword20.glb",
+      "file": "Data/Item/Sword20.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -259,7 +256,7 @@
     },
     {
       "number": 20,
-      "file": "Data/Item/sword21.glb",
+      "file": "Data/Item/sword21.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -270,14 +267,14 @@
       },
       "glow": {
         "color": "sand",
-        "hiddenMesh": "nks03",
-        "shineHiddenMesh": "nks03"
+        "hiddenMesh": 1,
+        "shineHiddenMesh": 1
       },
       "renderStyle": "knightBlade"
     },
     {
       "number": 21,
-      "file": "Data/Item/sword22.glb",
+      "file": "Data/Item/sword22.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -288,14 +285,14 @@
       },
       "glow": {
         "color": "white",
-        "hiddenMesh": "nds01",
-        "shineHiddenMesh": "nds01"
+        "hiddenMesh": 0,
+        "shineHiddenMesh": 0
       },
       "renderStyle": "darkReignBlade"
     },
     {
       "number": 22,
-      "file": "Data/Item/HDK_Sword.glb",
+      "file": "Data/Item/HDK_Sword.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -312,7 +309,7 @@
     },
     {
       "number": 23,
-      "file": "Data/Item/HDK_Sword2.glb",
+      "file": "Data/Item/HDK_Sword2.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -328,7 +325,7 @@
     },
     {
       "number": 24,
-      "file": "Data/Item/CW_Sword.glb",
+      "file": "Data/Item/CW_Sword.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -345,7 +342,7 @@
     },
     {
       "number": 25,
-      "file": "Data/Item/CW_Sword2.glb",
+      "file": "Data/Item/CW_Sword2.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -361,7 +358,7 @@
     },
     {
       "number": 26,
-      "file": "Data/Item/Sword_27.glb",
+      "file": "Data/Item/Sword_27.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -372,14 +369,14 @@
         "rotation": [60, 0, -45]
       },
       "glow": {
-        "hiddenMesh": "flamestani",
-        "shineHiddenMesh": "flamestani"
+        "hiddenMesh": 5,
+        "shineHiddenMesh": 5
       },
       "renderStyle": "flamberge"
     },
     {
       "number": 27,
-      "file": "Data/Item/Sword_28.glb",
+      "file": "Data/Item/Sword_28.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -389,13 +386,13 @@
         "rotation": [60, 0, -45]
       },
       "glow": {
-        "meshes": ["soketnight_sword01"]
+        "meshes": [0]
       },
       "renderStyle": "swordBreaker"
     },
     {
       "number": 28,
-      "file": "Data/Item/Sword_29.glb",
+      "file": "Data/Item/Sword_29.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -407,13 +404,13 @@
       },
       "glow": {
         "color": "paleBlue",
-        "meshes": ["gra"]
+        "meshes": [2]
       },
       "renderStyle": "runeBastardSword"
     },
     {
       "number": 31,
-      "file": "Data/Item/Sword32.glb",
+      "file": "Data/Item/Sword32.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.85],
@@ -424,15 +421,14 @@
       },
       "glow": {
         "color": "sand",
-        "hiddenMesh": "MMsSs_r"
+        "hiddenMesh": 2
       },
       "renderStyle": "runeBlade",
-      "effect": "hideOnePart",
-      "effectValues": {"hiddenMesh": "MMsSs_r"}
+      "effect": "hideMesh2"
     },
     {
       "number": 32,
-      "file": "Data/Item/Sword33.glb",
+      "file": "Data/Item/Sword33.bmd",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.55, 0.6],
@@ -450,7 +446,7 @@
     },
     {
       "number": 33,
-      "file": "Data/Item/Sword34.glb",
+      "file": "Data/Item/Sword34.bmd",
       "textureFolders": ["Item", "Player"],
       "inventory": {
         "anchor": [0.55, 0.6],
@@ -468,7 +464,7 @@
     },
     {
       "number": 34,
-      "file": "Data/Item/Sword35.glb",
+      "file": "Data/Item/Sword35.bmd",
       "textureFolders": ["Player"],
       "inventory": {
         "anchor": [0.55, 0.6],
@@ -486,7 +482,7 @@
     },
     {
       "number": 35,
-      "file": "Data/Item/Sword36.glb",
+      "file": "Data/Item/Sword36.bmd",
       "textureFolders": ["Player", "Effect"],
       "inventory": {
         "anchor": [0.55, 0.6],

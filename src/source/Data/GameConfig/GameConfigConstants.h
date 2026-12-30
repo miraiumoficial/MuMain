@@ -10,7 +10,6 @@ namespace CfgSections
     inline constexpr wchar_t CfgSectionConnectionSettings[] = L"CONNECTION SETTINGS";
     inline constexpr wchar_t CfgSectionCamera[] = L"Camera";
     inline constexpr wchar_t CfgSectionRender[] = L"Render";
-    inline constexpr wchar_t CfgSectionContent[] = L"Content";
 }
 
 namespace CfgKeys
@@ -38,7 +37,6 @@ namespace CfgKeys
     inline constexpr wchar_t CfgKeyServerIP[]   = L"ServerIP";
     inline constexpr wchar_t CfgKeyServerPort[] = L"ServerPort";
     inline constexpr wchar_t CfgKeyRelay[] = L"Relay";
-    inline constexpr wchar_t CfgKeyChatServerPort[] = L"ChatServerPort";
 
     // UI
     inline constexpr wchar_t CfgKeyUILocale[] = L"Locale";
@@ -52,15 +50,9 @@ namespace CfgKeys
     // Rml::Context::SetDensityIndependentPixelRatio(). Only RCSS authored in `dp` units responds
     // to this; existing `px`-authored windows are unaffected until retrofitted.
     inline constexpr wchar_t CfgKeyUIScalePercent[] = L"UIScalePercent";
-    // Size of the game's text against what the display's scale gives it, as a percentage; the
-    // windows keep their size. For a dense display, where the text outgrows window rows, or a
-    // player who wants smaller or larger text. The options window's Display tab sets it.
-    inline constexpr wchar_t CfgKeyTextScalePercent[] = L"TextScalePercent";
     // Animates characters on worker threads when many are in view. Off unless set here or
     // started with --enable-taskpool; manual config.ini edit only.
     inline constexpr wchar_t CfgKeyEnableAnimationTaskPool[] = L"EnableAnimationTaskPool";
-    // Under how many seconds left a buff icon shows its seconds (buffs design B6, B14); 0 shows none.
-    inline constexpr wchar_t CfgKeyBuffCountdownSeconds[] = L"BuffCountdownSeconds";
 
     // Camera
     inline constexpr wchar_t CfgKeyZoom[] = L"Zoom";
@@ -90,13 +82,6 @@ namespace CfgKeys
     inline constexpr wchar_t CfgKeySunlight[] = L"Sunlight";
     inline constexpr wchar_t CfgKeyLightMood[] = L"LightMood";
     inline constexpr wchar_t CfgKeyPostProcessing[] = L"PostProcessing";
-    // Quality switches inside post-processing: off removes the pass whatever the look's strength.
-    inline constexpr wchar_t CfgKeyBloom[] = L"Bloom";
-    inline constexpr wchar_t CfgKeyAmbientOcclusion[] = L"AmbientOcclusion";
-    // The player's style choices (Render/PostProcessing/PlayerStyle.h), in steps; 0 leaves the look as it is.
-    inline constexpr wchar_t CfgKeyStyleBrightness[] = L"StyleBrightness";
-    inline constexpr wchar_t CfgKeyStyleWarmth[] = L"StyleWarmth";
-    inline constexpr wchar_t CfgKeyStyleContrast[] = L"StyleContrast";
     // The character realism features (smooth turning, look-at, flight feel, mount lean, foot
     // placement and the like); off moves and draws characters as before them. Both looks.
     inline constexpr wchar_t CfgKeyEnhancedMovement[] = L"EnhancedMovement";
@@ -120,13 +105,6 @@ namespace CfgKeys
     // at startup -- see Render::Textures::TexturePack.
     inline constexpr wchar_t CfgKeyTexturePack[] = L"TexturePack";
     inline constexpr wchar_t CfgKeyUseS6PlayerModels[] = L"UseS6PlayerModels";
-    // The content folders read before the game's own files, the first one first: "folder" for the whole content,
-    // "folder@at" for one folder of it (Content::MountsFromText). Read once at startup and never written back, so a
-    // client's default reaches every player; the texture pack is mounted above them.
-    inline constexpr wchar_t CfgKeyContentMounts[] = L"Mounts";
-    // The mount folder the editors save content to (Data::SetSaveLayer): a fork or mod's own, such as "Override",
-    // which then holds only what it changes; empty for the game's own files. Read once at startup.
-    inline constexpr wchar_t CfgKeyContentSaveTo[] = L"SaveTo";
 }
 
 namespace CfgDefaults
@@ -147,9 +125,6 @@ namespace CfgDefaults
     inline constexpr wchar_t CfgDefaultServerIP[] = L"localhost";
     inline constexpr int CfgDefaultServerPort = 44406;
     inline constexpr wchar_t CfgDefaultRelay[] = L"";
-    // OpenMU's chat server port; the original server's is 55980 (#853). The chat room packet (0xCA) carries only
-    // the chat server's address, so the port comes from config.ini.
-    inline constexpr int CfgDefaultChatServerPort = 45980;
 
     inline constexpr int CfgDefaultZoom = 1735;  // OrbitalCamera DEFAULT_RADIUS — matches Default-cam camera-to-Hero distance
 
@@ -176,19 +151,7 @@ namespace CfgDefaults
     inline constexpr int CfgMinUIScalePercent = 75;
     inline constexpr int CfgMaxUIScalePercent = 150;
 
-    // 100% = the text size the display's scale gives. Clamped on load and on set: below 60% the
-    // text is unreadable even on a dense display, above 130% it no longer fits its window rows.
-    // The options row offers a part of this range (UI::Options::TextScalePercentChoices()).
-    inline constexpr int CfgDefaultTextScalePercent = 100;
-    inline constexpr int CfgMinTextScalePercent = 60;
-    inline constexpr int CfgMaxTextScalePercent = 130;
-
     inline constexpr bool CfgDefaultEnableAnimationTaskPool = false;
-
-    // The buff countdown (B14): 10 s by default, 0 (off) to 30 s, clamped on load and on set.
-    inline constexpr int CfgDefaultBuffCountdownSeconds = 10;
-    inline constexpr int CfgMinBuffCountdownSeconds = 0;
-    inline constexpr int CfgMaxBuffCountdownSeconds = 30;
 
     // Opt-in until real effects have been visually checked on target hardware.
     inline constexpr bool CfgDefaultSortParticleDraws = false;
@@ -212,9 +175,6 @@ namespace CfgDefaults
     inline constexpr bool CfgDefaultSunlight = true;
     inline constexpr bool CfgDefaultLightMood = true;
     inline constexpr bool CfgDefaultPostProcessing = true;
-    inline constexpr bool CfgDefaultBloom = true;
-    inline constexpr bool CfgDefaultAmbientOcclusion = true;
-    inline constexpr int CfgDefaultStyleStep = 0;
     inline constexpr bool CfgDefaultEnhancedMovement = false;
 
     inline constexpr bool CfgDefaultDisableEffects = false;
@@ -226,8 +186,6 @@ namespace CfgDefaults
     inline constexpr int CfgDefaultFpsCap = -1;  // Uncapped
     inline constexpr wchar_t CfgDefaultTexturePack[] = L""; // The original textures
     inline constexpr bool CfgDefaultUseS6PlayerModels = true;
-    inline constexpr wchar_t CfgDefaultContentMounts[] = L"Override";
-    inline constexpr wchar_t CfgDefaultContentSaveTo[] = L""; // The game's own files
 
     // "default" = the target's pick (its GPU device adapter: Vulkan on Windows to avoid
     // D3D12's vsync-cap bug; SDL's own auto-pick elsewhere). Other accepted values:

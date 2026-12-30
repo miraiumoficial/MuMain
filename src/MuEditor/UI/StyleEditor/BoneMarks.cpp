@@ -137,23 +137,18 @@ std::optional<std::size_t> NearestWithin(const std::vector<ImVec2>& points, cons
     return nearest;
 }
 
-bool PickBone(Data::Looks::BonePlaces& places, bool between, std::optional<int>& from, int bone, const BoneRefOf& refOf)
+bool PickBone(Data::Looks::BonePlaces& places, bool between, std::optional<int>& from, int bone)
 {
-    const auto written = [&refOf](int number) { return refOf ? refOf(number) : Data::BoneRef(number); };
-    const auto same = [&written](const Data::BoneRef& placed, int number)
-    { return placed == Data::BoneRef(number) || placed == written(number); };
     if (!between)
     {
         from.reset();
-        if (const auto at =
-                std::ranges::find_if(places.bones, [&](const Data::BoneRef& placed) { return same(placed, bone); });
-            at != places.bones.end())
+        if (const auto at = std::ranges::find(places.bones, bone); at != places.bones.end())
         {
             places.bones.erase(at);
         }
         else
         {
-            places.bones.push_back(written(bone));
+            places.bones.push_back(bone);
         }
         return true;
     }
@@ -168,26 +163,24 @@ bool PickBone(Data::Looks::BonePlaces& places, bool between, std::optional<int>&
     {
         return false;
     }
-    const auto samePair = [&](const std::pair<Data::BoneRef, Data::BoneRef>& placed)
-    { return same(placed.first, start) && same(placed.second, bone); };
-    if (const auto at = std::ranges::find_if(places.between, samePair); at != places.between.end())
+    const std::pair<int, int> pair{start, bone};
+    if (const auto at = std::ranges::find(places.between, pair); at != places.between.end())
     {
         places.between.erase(at);
     }
     else
     {
-        places.between.emplace_back(written(start), written(bone));
+        places.between.push_back(pair);
     }
     return true;
 }
 
-bool PickTakeBack::Pick(Data::Looks::BonePlaces& places, bool between, std::optional<int>& from, int bone, double time,
-                        const BoneRefOf& refOf)
+bool PickTakeBack::Pick(Data::Looks::BonePlaces& places, bool between, std::optional<int>& from, int bone, double time)
 {
     m_places = places;
     m_from = from;
     m_time = time;
-    return PickBone(places, between, from, bone, refOf);
+    return PickBone(places, between, from, bone);
 }
 
 bool PickTakeBack::TakeBack(Data::Looks::BonePlaces& places, std::optional<int>& from, double time,

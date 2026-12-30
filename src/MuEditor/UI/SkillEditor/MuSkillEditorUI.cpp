@@ -6,7 +6,6 @@
 #include "SkillEditorTable.h"
 #include "SkillEditorActions.h"
 #include "SkillEditorPopups.h"
-#include "Data/GameData/SkillData/SkillDatabase.h"
 #include "Data/GameData/SkillData/SkillFieldMetadata.h"
 #include "../MuEditor/Core/MuEditorCore.h"
 #include "../MuEditor/UI/Common/MuEditorWindowIds.h"
@@ -75,7 +74,8 @@ CMuSkillEditorUI& CMuSkillEditorUI::GetInstance()
 void CMuSkillEditorUI::Render(bool& showEditor)
 {
     // Access external skill data
-    if (g_SkillDatabase.Count() == 0)
+    extern SKILL_ATTRIBUTE* SkillAttribute;
+    if (!SkillAttribute)
         return;
 
     // The size it first floats at; once docked (as a tool window always is,

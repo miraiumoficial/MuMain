@@ -3,7 +3,6 @@
 
 #include "stdafx.h"
 #include "Core/Utilities/Random.h"
-#include "Render/Effects/Systems/GameSystems.h"
 #include "Render/Effects/EffectDraw.h"
 #include "Core/Utilities/DrawSpawnCheck.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
@@ -17,7 +16,6 @@
 #include "ZzzEffect.h"
 #include "Render/Effects/EffectRegistry.h"
 #include "Render/Effects/Behaviors/MoveHandlers.h"
-#include "Data/GameData/EffectData/EffectTypeCatalogue.h"
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 #include "Audio/DSPlaySound.h"
 #include "Audio/SoundPlaces.h"
@@ -27,11 +25,9 @@
 #include "GameLogic/Skills/SkillEffectMgr.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "Character/CharacterManager.h"
-#include "Camera/CameraState.h"
 #include "UI/Core/WindowSystem.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "Scenes/MainScene.h"
-#include "Render/Effects/EffectClock.h"
 #include "Render/Effects/PreviewSlots.h"
 
 PARTICLE  Particles[MAX_PARTICLES];
@@ -248,7 +244,7 @@ void DeleteEffect(int efftype)
 
 bool DeleteParticle(int iType)
 {
-    if (!FullEffectsEnabled())
+    if (!g_pOption->GetRenderAllEffects())
     {
         return false;
     }
@@ -395,22 +391,6 @@ void CreateEffectFpsChecked(int Type, vec3_t Position, vec3_t Angle, vec3_t Ligh
 void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int SubType, OBJECT* Owner, short PKKey, WORD SkillIndex, WORD Skill, WORD SkillSerialNum, float Scale, short int sTargetIndex)
 {
     Diagnostics::DrawSpawnCheck::Note("effect");
-    // A type moved to data plays its effect system instead (EffectTypes.json "system").
-    if (const std::string_view system = g_EffectTypeCatalogue.SystemOf(Type, SubType); !system.empty())
-    {
-        Render::Effects::Systems::EffectCall call;
-        call.position = {Position[0], Position[1], Position[2]};
-        call.angle = {Angle[0], Angle[1], Angle[2]};
-        if (Light != nullptr)
-        {
-            call.light = {Light[0], Light[1], Light[2]};
-        }
-        call.subType = SubType;
-        call.owner = Owner;
-        call.scale = Scale;
-        Render::Effects::Systems::PlayForEffectCall(system, call);
-        return;
-    }
     for (int icntEffect = 0; icntEffect < MAX_EFFECTS; icntEffect++)
     {
         OBJECT* o = &Effects[icntEffect];
@@ -2568,6 +2548,31 @@ void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int Sub
                 }
             }
             break;
+            case MODEL_GATE:
+            case MODEL_GATE + 1:
+                Vector(0.f, (float)(Random::Rand() % 128 + 64) * 0.1f, 0.f, p1);
+                o->Position[2] += 50.f;
+                o->LifeTime = Random::Rand() % 16 + 32;
+                o->Scale = (float)(Random::Rand() % 4 + 8) * 0.1f;
+                o->Angle[2] = (float)(Random::Rand() % 360);
+                AngleMatrix(o->Angle, Matrix);
+                VectorRotate(p1, Matrix, o->Direction);
+                o->Gravity = (float)(Random::Rand() % 5 + 2);
+                if (o->Type == MODEL_GATE && o->SubType == 0)
+                {
+                    o->SubType = 1;
+                    o->Gravity += (float)(Random::Rand() % 5);
+                }
+                else if (o->SubType == 2)
+                {
+                    o->Scale *= 0.6f;
+                }
+
+                o->Angle[0] = (float)(Random::Rand() % 360);
+                o->Angle[1] = (float)(Random::Rand() % 360);
+                o->Angle[2] = (float)(Random::Rand() % 360);
+                break;
+
             case MODEL_STONE_COFFIN:
             case MODEL_STONE_COFFIN + 1:
                 Vector(0.f, (float)(Random::Rand() % 128 + 32) * 0.1f, 0.f, p1);
@@ -3770,7 +3775,7 @@ void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int Sub
                 VectorCopy(Position, o->Position);
                 VectorCopy(Light, o->Light);
                 o->Alpha = 1.0f;
-                o->m_dwTime = Render::Effects::Clock::Now();
+                o->m_dwTime = timeGetTime();
                 o->Position[2] = 0.0f;
                 break;
             case MODEL_TWINTAIL_EFFECT:
@@ -3782,7 +3787,7 @@ void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int Sub
                     VectorCopy(Light, o->Light);
                     o->Alpha = 1.0f;
                     o->Position[2] = 0.0f;
-                    o->m_dwTime = Render::Effects::Clock::Now();
+                    o->m_dwTime = timeGetTime();
                     o->m_iAnimation = 0;
                 }
                 else if (o->SubType == 1 || o->SubType == 2)
@@ -4178,7 +4183,7 @@ void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int Sub
                 VectorCopy(Light, o->Light);
                 o->Alpha = 1.0f;
                 o->Position[2] = 0.0f;
-                o->m_dwTime = Render::Effects::Clock::Now();
+                o->m_dwTime = timeGetTime();
                 o->Scale = o->Scale;
             }
             break;
@@ -7143,6 +7148,35 @@ void MoveEffect(OBJECT* o, int iIndex)
         break;
 
 
+    case MODEL_GATE:
+    case MODEL_GATE + 1:
+        VectorAddScaled(o->Position, o->Direction, o->Position, FPS_ANIMATION_FACTOR);
+        VectorScale(o->Direction, powf(0.9f, FPS_ANIMATION_FACTOR), o->Direction);
+        o->Position[2] += (o->Gravity) * FPS_ANIMATION_FACTOR;
+
+        if (o->SubType == 1)
+        {
+            VectorScale(o->Direction, powf(1.1f, FPS_ANIMATION_FACTOR), o->Direction);
+        }
+
+        o->Gravity -= (4.f) * FPS_ANIMATION_FACTOR;
+        Height = RequestTerrainHeight(o->Position[0], o->Position[1]);
+        if (o->Position[2] < Height)
+        {
+            o->Position[2] = Height;
+            o->Gravity = -o->Gravity * 0.5f;
+            o->LifeTime -= (5) * FPS_ANIMATION_FACTOR;
+            o->Angle[0] -= (o->Scale * 128.f) * FPS_ANIMATION_FACTOR;
+        }
+        else
+            o->Angle[0] -= (o->Scale * 16.f) * FPS_ANIMATION_FACTOR;
+
+        if (rand_fps_check(10))
+        {
+            CreateParticle(BITMAP_SMOKE + 1, Position, o->Angle, Light);
+        }
+        break;
+
     case MODEL_STONE_COFFIN:
     case MODEL_STONE_COFFIN + 1:
         VectorAddScaled(o->Position, o->Direction, o->Position, FPS_ANIMATION_FACTOR);
@@ -7169,7 +7203,7 @@ void MoveEffect(OBJECT* o, int iIndex)
         o->Alpha = o->LifeTime / 10.f;
         if (rand_fps_check(10))
         {
-            CreateParticle(BITMAP_SMOKE + 1, o->Position, o->Angle, Light);
+            CreateParticle(BITMAP_SMOKE + 1, Position, o->Angle, Light);
         }
         break;
 
@@ -7703,7 +7737,7 @@ void MoveEffects()
 {
     if (SceneFlag == MAIN_SCENE)
     {
-        g_Camera.ClearFocusOverride();
+        g_pCatapultWindow->SetCameraPos();
     }
 
     for (int i = 0; i < MAX_EFFECTS; i++)
@@ -7721,7 +7755,6 @@ void MoveEffects()
         }
     }
     g_SkillEffects.MoveEffects();
-    Render::Effects::Systems::UpdateGameSystems();
 }
 
 // An effect drawn as its owner's weapon draws a copy that takes the weapon item's attributes.
@@ -7796,11 +7829,6 @@ void RenderSkillSpear(const OBJECT* o)
 }
 
 static unsigned int s_effectCullFrame = 0;
-
-unsigned int EffectCullFrame()
-{
-    return s_effectCullFrame;
-}
 
 void CullEffects()
 {
@@ -8083,6 +8111,8 @@ void RenderEffects(bool bRenderBlendMesh)
                 }
                 break;
 
+                case MODEL_GATE:
+                case MODEL_GATE + 1:
                 case MODEL_STONE_COFFIN:
                 case MODEL_STONE_COFFIN + 1:
                 case MODEL_STAFF_OF_DESTRUCTION:
@@ -8507,10 +8537,6 @@ void RenderEffects(bool bRenderBlendMesh)
             }
         }
     }
-    if (!bRenderBlendMesh)
-    {
-        Render::Effects::Systems::DrawGameSystems();
-    }
 }
 
 // The jewel and edge lights of Gaion's swords, on the bones their draw poses them with.
@@ -8875,7 +8901,7 @@ static void UpdateDrawnEffectSprites(OBJECT* o)
 // The steps and spawns of the ground marks RenderEffectShadows draws, where the main scene draws them.
 static void UpdateDrawnEffectShadowState(OBJECT* o)
 {
-    if (SceneFlag != MAIN_SCENE || !FullEffectsEnabled())
+    if (SceneFlag != MAIN_SCENE || g_pOption == nullptr || !g_pOption->GetRenderAllEffects())
         return;
 
     if (o->Type == BITMAP_LIGHTNING + 1)
@@ -8990,9 +9016,7 @@ void DescribeEffectShadow(const OBJECT& effect, Render::EffectDrawing::EffectDra
 {
     using namespace Render::EffectDrawing;
     const OBJECT* o = &effect;
-    // Black until a case colours it: a SubType no case colours (BITMAP_MAGIC+1 SubType 14 and up) lays a mark that
-    // adds no light.
-    vec3_t Light{};
+    vec3_t Light;
     float Luminosity = (float)(Random::DrawRand(o, 1) % 4 + 8) * 0.1f;
     float Rotation, Scale;
     out.SetState({.blend = Blend::Glow});
@@ -9375,7 +9399,7 @@ void DescribeEffectShadow(const OBJECT& effect, Render::EffectDrawing::EffectDra
 
 void RenderEffectShadows()
 {
-    if (!FullEffectsEnabled())
+    if (!g_pOption->GetRenderAllEffects())
     {
         return;
     }

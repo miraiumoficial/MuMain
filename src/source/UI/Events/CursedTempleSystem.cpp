@@ -38,7 +38,6 @@
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "Render/Text/CUIRenderText.h"
-#include "Data/GameData/SkillData/SkillDatabase.h"
 
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/StringUtilities.h>
@@ -821,7 +820,7 @@ void mu::ui::window::CCursedTempleSystem::BuildRmlUi()
 void mu::ui::window::CCursedTempleSystem::SyncSkill()
 {
     const int CursedTempleCurSkillType = Hero->m_CursedTempleCurSkill;
-    const int MaxKillCount = g_SkillDatabase.Get(CursedTempleCurSkillType).KillCount;
+    const int MaxKillCount = SkillAttribute[CursedTempleCurSkillType].KillCount;
 
     // The icon's own place is the theme's; which sheet and cell it shows is the current skill and
     // whether the hero has the kill points for it.
@@ -854,7 +853,7 @@ void mu::ui::window::CCursedTempleSystem::SyncSkill()
         TextNum = 0;
         ClearTooltipRows();
 
-        const SKILL_ATTRIBUTE* p = &g_SkillDatabase.Get(CursedTempleCurSkillType);
+        SKILL_ATTRIBUTE* p = &SkillAttribute[CursedTempleCurSkillType];
         mu_swprintf(TextList[TextNum], L"%ls", p->Name);
         TextListColor[TextNum] = TEXT_COLOR_BLUE;
         TextNum++;
@@ -1100,7 +1099,7 @@ void mu::ui::window::CCursedTempleSystem::SetCursedTempleSkill(CHARACTER* c, OBJ
     // 스킬 사용 거리
     int CursedTempleCurSkillType = c->m_CursedTempleCurSkill;
 
-    int MaxKillCount = g_SkillDatabase.Get(CursedTempleCurSkillType).KillCount;
+    int MaxKillCount = SkillAttribute[CursedTempleCurSkillType].KillCount;
 
     if (m_SkillPoint < MaxKillCount)
     {

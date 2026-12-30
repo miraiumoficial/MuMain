@@ -2,8 +2,6 @@
 
 #include "doctest.h"
 
-#include "ShippedContent.h"
-
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Data/DataHandler/ItemData/ItemJsonStorage.h"
 #include "Data/GameData/ItemData/ItemDatabase.h"
@@ -44,7 +42,7 @@ private:
         static const Data::Items::ItemDataLoadResult items = []
         {
             mu::log::Init();
-            return ShippedContent::Items();
+            return Data::Items::LoadItemDataDirectory(std::filesystem::path(MU_TEST_DATA_DIR) / "Items");
         }();
         return items;
     }

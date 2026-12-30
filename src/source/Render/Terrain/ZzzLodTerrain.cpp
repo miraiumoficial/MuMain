@@ -15,7 +15,6 @@
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "Render/Models/ZzzBMD.h"
 #include "ZzzLodTerrain.h"
-#include "Render/Textures/TextureForms.h"
 #include "Engine/Pathing/ZzzPath.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "Engine/Object/ZzzInfomation.h"
@@ -671,11 +670,11 @@ std::wstring DataFileWithExtension(const wchar_t* name, const wchar_t* extension
     return L"Data\\" + path + L"." + extension;
 }
 
-// Later seasons' maps ship their light map as a bitmap .OZB and no JPEG. False when the world has its JPEG (a .jpg or
-// an .OZJ) or no readable .OZB, so the JPEG is read as before.
+// Later seasons' maps ship their light map as a bitmap .OZB and no .OZJ. False when the world has an .OZJ or no
+// readable .OZB, so the JPEG is read as before.
 bool OpenTerrainLightBitmap(const wchar_t* FileName)
 {
-    if (!Render::Textures::StoredCopies(DataFileWithExtension(FileName, L"jpg")).empty())
+    if (Content::OpenIO(DataFileWithExtension(FileName, L"OZJ")))
         return false;
     Content::Stream file = Content::OpenIO(DataFileWithExtension(FileName, L"OZB"));
     if (!file)
@@ -1803,9 +1802,9 @@ void RenderTerrainFace(float xf, float yf, int xi, int yi, float lodf)
             CurrentLayer == 0 && (gMapManager.InBloodCastle() == false)
             )
         {
-            const int Texture = MapGrassTexture(TerrainMappingLayer1[TerrainIndex1]);
+            int Texture = BITMAP_MAPGRASS + TerrainMappingLayer1[TerrainIndex1];
 
-            BITMAP_t* pBitmap = Texture >= 0 ? Bitmaps.FindTexture(Texture) : nullptr;
+            BITMAP_t* pBitmap = Bitmaps.FindTexture(Texture);
             if (pBitmap)
             {
                 float Height = pBitmap->Height * 2.f;

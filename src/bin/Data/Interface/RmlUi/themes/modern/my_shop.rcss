@@ -15,30 +15,27 @@
 
 /* Shop-name field: placement/size only -- the forged-metal fill, border and focus/error/disabled
    states all come from base.rcss's shared .text-field. Same 169x26 @ (12,49) box the #edit_bg strip
-   occupied before the field itself became RmlUi. The original's text began at x 50, behind the
-   chest on #edit_bg; without that art the whole field is the name's. The size keeps a name of the
-   full length (25 characters) in the field at the largest text size; the top padding centres it. */
+   occupied before the field itself became RmlUi; padding-left keeps the first glyph where the native
+   CUITextInputBox drew it (SetPosition(m_Pos.x + 50, ...)). */
 .my-shop-title-field {
 	position: absolute;
 	left: 12px;
 	top: 49px;
 	width: 169px;
 	height: 26px;
-	padding: calc(12px - 5px * var(--text-scale, 1)) 6px 0 6px;
-	font-size: calc(8.5px * var(--text-scale, 1));
+	padding: 6px 6px 0 38px;
+	font-size: 12px;
 }
 
 /* Buttons: base.rcss's shared .modern-icon-btn-px family at its default 37x26/top:392 geometry --
    only left offsets differ (13/53/93, this window's own native spacing). */
 .shop-btn-exit  { left: 13px; color: #d59b79; border-color: #5c382b; }
-/* The warm-red exit tints its icon the way it tints its border. */
-.shop-btn-exit .modern-icon-btn-icon-px { image-color: #d59b79; }
 .shop-btn-open  { left: 53px; }
 .shop-btn-close { left: 93px; }
 
 /* Former RenderTextInfo()'s colours; shop_notice.rcss lays the notice out. */
 .myshop-line-still-opening { color: token(text-warm); }
-.myshop-line-warning { color: token(text-danger); }
+.myshop-line-warning { color: token(semantic-danger); }
 .myshop-line-info { color: token(text-warm); }
 
 /* Native item grid: the first cell's top-left, in #panel's units. */

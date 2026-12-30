@@ -45,7 +45,6 @@ mu::DynamicLightsUniform FinalizeDynamicLights(mu::DynamicLightsUniform lights, 
     {
         extension->AdjustDynamicLights(frame, lights);
     }
-    mu::FillDynamicLightGrid(lights);
     return lights;
 }
 

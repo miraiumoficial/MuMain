@@ -15,9 +15,9 @@
 #include "MapSoundsTab.h"
 #include "ObjectThumbnail.h"
 
-#include "Render/Textures/ZzzOpenglUtil.h" // CollisionPosition (world hit point)
-#include "Engine/Object/w_ObjectInfo.h"    // class OBJECT (transform fields)
-#include "Camera/CameraManager.h"          // top-down minimap view
+#include "Render/Textures/ZzzOpenglUtil.h"  // CollisionPosition (world hit point)
+#include "Engine/Object/w_ObjectInfo.h"      // class OBJECT (transform fields)
+#include "Camera/CameraManager.h"            // top-down minimap view
 #include "Camera/CameraMode.h"
 #include "Camera/CameraState.h"
 #include "Camera/FreeFlyCamera.h"
@@ -25,17 +25,16 @@
 
 #include "imgui.h"
 #include "I18N/All.h"
-#include "Core/Globals/_define.h"           // EDIT_MAPPING / EDIT_NONE
-#include "Core/Globals/_TextureIndex.h"     // BITMAP_MAPTILE
-#include "Render/Sprites/GlobalBitmap.h"    // Bitmaps[]
-#include "Render/Renderer/MuRenderer.h"     // mu::GetRenderer().GetTexturePointer
-#include "Render/RmlUi/RmlUiRuntime.h"      // a game text field being typed in
-#include "Render/Terrain/ZzzLodTerrain.h"   // CurrentLayer
-#include "World/MapInfra/MapManager.h"      // gMapManager.WorldActive
-#include "Data/GameData/MapData/MapTable.h" // a map's ExtTiles
-#include "Core/MuEditorCore.h"              // hover flag for input blocking
+#include "Core/Globals/_define.h"          // EDIT_MAPPING / EDIT_NONE
+#include "Core/Globals/_TextureIndex.h"    // BITMAP_MAPTILE
+#include "Render/Sprites/GlobalBitmap.h"   // Bitmaps[]
+#include "Render/Renderer/MuRenderer.h"    // mu::GetRenderer().GetTexturePointer
+#include "Render/RmlUi/RmlUiRuntime.h"     // a game text field being typed in
+#include "Render/Terrain/ZzzLodTerrain.h"  // CurrentLayer
+#include "World/MapInfra/MapManager.h"     // gMapManager.WorldActive
+#include "Core/MuEditorCore.h"             // hover flag for input blocking
 #include "UI/Console/MuEditorConsoleUI.h"
-#include "Core/Utilities/StringUtils.h" // WideToNarrow (UTF-8 safe, unlike raw truncation)
+#include "Core/Utilities/StringUtils.h"    // WideToNarrow (UTF-8 safe, unlike raw truncation)
 #include "../MuEditor/UI/Common/KeyboardSelection.h"
 
 #include <cstring>
@@ -51,8 +50,8 @@ extern int BrushSize;
 // under the cursor).
 extern unsigned char TerrainMappingLayer1[];
 extern unsigned char TerrainMappingLayer2[];
-extern float TerrainMappingAlpha[];
-extern float BackTerrainHeight[];
+extern float         TerrainMappingAlpha[];
+extern float         BackTerrainHeight[];
 extern bool SelectFlag;
 
 // Tints tiles by their TerrainWall attribute while the Attribute tab is showing.
@@ -61,8 +60,8 @@ extern bool g_bMapEditorAttrOverlay;
 // Highlights the texture brush's tile footprint on the ground before/while
 // painting (ZzzLodTerrain.cpp). Bounds are inclusive tile coordinates.
 extern bool g_bMapEditorBrushHighlight;
-extern int g_MapEditorBrushMinX, g_MapEditorBrushMinY;
-extern int g_MapEditorBrushMaxX, g_MapEditorBrushMaxY;
+extern int  g_MapEditorBrushMinX, g_MapEditorBrushMinY;
+extern int  g_MapEditorBrushMaxX, g_MapEditorBrushMaxY;
 
 // Outlines the selected object in the 3D view (ZzzObject.cpp), reusing the
 // engine's existing debug bounding-box wireframe renderer.
@@ -71,8 +70,8 @@ extern OBJECT* g_MapEditorSelectedObject;
 extern OBJECT* g_MapEditorHoveredObject;
 // Place-new-mode placement preview (ZzzObject.cpp) - kept in sync every frame
 // by PlaceObjects() below, drawn by RenderPlacementPreview().
-extern bool g_MapEditorPlacementPreviewActive;
-extern int g_MapEditorPlacementPreviewType;
+extern bool  g_MapEditorPlacementPreviewActive;
+extern int   g_MapEditorPlacementPreviewType;
 extern vec3_t g_MapEditorPlacementPreviewPos;
 extern float g_MapEditorPlacementPreviewYaw;
 extern float g_MapEditorPlacementPreviewScale;
@@ -90,47 +89,41 @@ extern bool MouseRButton, MouseRButtonPop, MouseRButtonPush;
 
 namespace
 {
-// Number of terrain tile slots the loader fills for the current map: 14 base
-// Tile* slots, AlphaTile01 when the map's tile layout puts it first, then its
-// ExtTiles (Data/Maps/Maps.json). Index N in a mapping layer selects
-// BITMAP_MAPTILE + N.
-int TileSlotCount()
-{
-    const Data::Maps::MapTiles tiles = Data::Maps::g_MapTable.FindTiles(gMapManager.WorldActive);
-    return Data::Maps::ExtTileId(tiles.layout, tiles.extTiles) + 1;
+    // Number of terrain tile slots the loader fills (BITMAP_MAPTILE + 0..29):
+    // 14 base Tile* slots followed by 16 ExtTile slots. Index N in a mapping
+    // layer selects BITMAP_MAPTILE + N.
+    constexpr int TILE_SLOT_COUNT = 30;
+
+    // Human labels for the fixed base slots; the rest are ExtTile01..16.
+    // Mirrors the slot->filename chain in MapManager::CreateTerrain.
+    const char* TileSlotName(int slot)
+    {
+        static const char* kBase[] = {
+            "TileGrass01", "TileGrass02", "TileGround01", "TileGround02",
+            "TileGround03", "TileWater01", "TileWood01",  "TileRock01",
+            "TileRock02",   "TileRock03",  "TileRock04",  "TileRock05",
+            "TileRock06",   "TileRock07",
+        };
+        if (slot >= 0 && slot < (int)(sizeof(kBase) / sizeof(kBase[0])))
+            return kBase[slot];
+        static char ext[16];
+        snprintf(ext, sizeof(ext), "ExtTile%02d", slot - 13);  // slot 14 -> ExtTile01
+        return ext;
+    }
+
+    // Palette thumbnail size (pixels) and grid width (columns).
+    constexpr float TILE_THUMB_SIZE = 56.0f;
+    constexpr int   TILE_COLUMNS    = 5;
+
+    // Brush half-size clamp. The painted square is (BrushSize*2 + 1) tiles wide.
+    constexpr int MAX_BRUSH_HALF = 10;
+
+    // Layer-2 sentinel meaning "no overlay tile here" (matches InitTerrainMappingLayer).
+    constexpr unsigned char NO_OVERLAY_TILE = 255;
+
+    // Total terrain cells (256x256), used for undo snapshots.
+    constexpr int CELLS = TERRAIN_SIZE * TERRAIN_SIZE;
 }
-
-// Human labels for the fixed base slots; the rest are AlphaTile01 and the
-// ExtTiles. Mirrors the slot->filename chain in MapManager::LoadWorldTextures.
-const char* TileSlotName(int slot)
-{
-    static const char* kBase[] = {
-        "TileGrass01", "TileGrass02", "TileGround01", "TileGround02", "TileGround03", "TileWater01", "TileWood01",
-        "TileRock01",  "TileRock02",  "TileRock03",   "TileRock04",   "TileRock05",   "TileRock06",  "TileRock07",
-    };
-    if (slot >= 0 && slot < (int)(sizeof(kBase) / sizeof(kBase[0])))
-        return kBase[slot];
-    const Data::Maps::TileLayout layout = Data::Maps::g_MapTable.FindTiles(gMapManager.WorldActive).layout;
-    if (layout == Data::Maps::TileLayout::AlphaTileFirst && slot == 14)
-        return "AlphaTile01";
-    static char ext[16];
-    snprintf(ext, sizeof(ext), "ExtTile%02d", slot - Data::Maps::ExtTileId(layout, 1) + 1);
-    return ext;
-}
-
-// Palette thumbnail size (pixels) and grid width (columns).
-constexpr float TILE_THUMB_SIZE = 56.0f;
-constexpr int TILE_COLUMNS = 5;
-
-// Brush half-size clamp. The painted square is (BrushSize*2 + 1) tiles wide.
-constexpr int MAX_BRUSH_HALF = 10;
-
-// Layer-2 sentinel meaning "no overlay tile here" (matches InitTerrainMappingLayer).
-constexpr unsigned char NO_OVERLAY_TILE = 255;
-
-// Total terrain cells (256x256), used for undo snapshots.
-constexpr int CELLS = TERRAIN_SIZE * TERRAIN_SIZE;
-} // namespace
 
 bool CMapEditorUI::Shortcut(ImGuiKeyChord keyChord)
 {
@@ -230,7 +223,8 @@ void CMapEditorUI::Render(bool* p_open)
             EndMinimapMode();
         }
 
-        const bool topdown = m_bMinimapMode && (CameraManager::Instance().GetCurrentMode() == CameraMode::FreeFly);
+        const bool topdown = m_bMinimapMode &&
+                             (CameraManager::Instance().GetCurrentMode() == CameraMode::FreeFly);
         if (topdown)
         {
             g_bMapEditorFullTerrain = true;
@@ -295,7 +289,8 @@ void CMapEditorUI::Render(bool* p_open)
     // Count hovering the scrollable child regions (e.g. the texture browser grid)
     // as hovering the panel, so the game cursor stays hidden and clicks don't leak
     // to the world while the mouse is over editor content.
-    if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows | ImGuiHoveredFlags_AllowWhenBlockedByActiveItem))
+    if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows |
+                               ImGuiHoveredFlags_AllowWhenBlockedByActiveItem))
         g_MuEditorCore.SetHoveringUI(true);
 
     // Each tab decides what edit mode / overlay it needs this frame; default to none.
@@ -353,9 +348,9 @@ void CMapEditorUI::Render(bool* p_open)
             if (imported >= 0)
             {
                 m_selectedModelType = imported;
-                m_objMode = 0; // Place mode
+                m_objMode = 0;              // Place mode
                 m_bObjEditEnabled = true;
-                m_modelsWorld = -1; // force the Objects model list to rebuild
+                m_modelsWorld = -1;         // force the Objects model list to rebuild
             }
             ImGui::EndTabItem();
         }
@@ -426,7 +421,8 @@ void CMapEditorUI::RenderTextureTab()
         ImGui::TextColored(ImVec4(0.7f, 0.7f, 0.7f, 1.0f), "off (walk freely)");
     }
 
-    ImGui::TextColored(ImVec4(0.7f, 0.9f, 1.0f, 1.0f), "Left-click terrain to paint. Right-click clears layer 2.");
+    ImGui::TextColored(ImVec4(0.7f, 0.9f, 1.0f, 1.0f),
+                       "Left-click terrain to paint. Right-click clears layer 2.");
     ImGui::Separator();
 
     // Target world / file the Save button writes to.
@@ -439,8 +435,7 @@ void CMapEditorUI::RenderTextureTab()
         ImGui::SameLine();
         ImGui::SetNextItemWidth(80.0f);
         ImGui::InputInt("##world", &m_TargetWorldOverride);
-        if (m_TargetWorldOverride < 0)
-            m_TargetWorldOverride = 0;
+        if (m_TargetWorldOverride < 0) m_TargetWorldOverride = 0;
     }
     ImGui::Text("Saves to: Data\\World%d\\EncTerrain%d.map", ResolveWorldNumber(), ResolveWorldNumber());
 
@@ -474,8 +469,7 @@ void CMapEditorUI::RenderTextureTab()
 
     // Palette of the current world's loaded tile textures. Each cell is the
     // actual GPU texture the terrain samples, so it always matches this map.
-    const int tileSlots = TileSlotCount();
-    for (int slot = 0; slot < tileSlots; ++slot)
+    for (int slot = 0; slot < TILE_SLOT_COUNT; ++slot)
     {
         if (slot % TILE_COLUMNS != 0)
             ImGui::SameLine();
@@ -490,7 +484,8 @@ void CMapEditorUI::RenderTextureTab()
         bool clicked = false;
         if (tex != nullptr)
         {
-            clicked = ImGui::ImageButton("t", (ImTextureID)(intptr_t)tex, ImVec2(TILE_THUMB_SIZE, TILE_THUMB_SIZE));
+            clicked = ImGui::ImageButton("t", (ImTextureID)(intptr_t)tex,
+                                         ImVec2(TILE_THUMB_SIZE, TILE_THUMB_SIZE));
         }
         else
         {
@@ -526,7 +521,8 @@ void CMapEditorUI::RenderTextureTab()
         Editor::MapSave::SaveMappingEncrypted(world, world);
     }
     ImGui::PopStyleColor(2);
-    ImGui::TextColored(ImVec4(0.9f, 0.7f, 0.3f, 1.0f), "Overwrites the live map file (no backup).");
+    ImGui::TextColored(ImVec4(0.9f, 0.7f, 0.3f, 1.0f),
+                       "Overwrites the live map file (no backup).");
 
     // Apply the brush this frame (after the UI, so hover state is known).
     PaintMapping();
@@ -563,7 +559,8 @@ void CMapEditorUI::PaintMapping()
     {
         if (m_PaintLDown)
         {
-            const unsigned char picked = (CurrentLayer == 0) ? TerrainMappingLayer1[idx0] : TerrainMappingLayer2[idx0];
+            const unsigned char picked =
+                (CurrentLayer == 0) ? TerrainMappingLayer1[idx0] : TerrainMappingLayer2[idx0];
             if (!(CurrentLayer == 1 && picked == NO_OVERLAY_TILE))
                 SelectMapping = picked;
         }
@@ -576,7 +573,7 @@ void CMapEditorUI::PaintMapping()
     if (CurrentLayer == 0 && Bitmaps[BITMAP_MAPTILE + SelectMapping].Components == 4)
         return;
 
-    const bool leftPaint = m_PaintLDown;
+    const bool leftPaint  = m_PaintLDown;
     const bool rightErase = m_PaintRDown && CurrentLayer == 1;
     if (!leftPaint && !rightErase)
     {
@@ -600,12 +597,12 @@ void CMapEditorUI::PaintMapping()
             {
                 TerrainMappingLayer1[idx] = tile;
             }
-            else if (leftPaint) // overlay paint
+            else if (leftPaint)  // overlay paint
             {
                 TerrainMappingLayer2[idx] = tile;
                 TerrainMappingAlpha[idx] = m_OverlayAlpha;
             }
-            else // overlay erase (right-click)
+            else                 // overlay erase (right-click)
             {
                 TerrainMappingLayer2[idx] = NO_OVERLAY_TILE;
                 TerrainMappingAlpha[idx] = 0.0f;
@@ -646,7 +643,7 @@ void CMapEditorUI::RenderObjectsTab()
         m_models = Editor::ObjectPlace::EnumerateModels(world);
         m_modelsWorld = world;
         m_pSelected = nullptr;
-        g_ObjectThumbnail.Invalidate(); // model slots differ per map
+        g_ObjectThumbnail.Invalidate();  // model slots differ per map
         if (!m_models.empty())
             m_selectedModelType = m_models.front().type;
         else
@@ -676,7 +673,8 @@ void CMapEditorUI::RenderObjectsTab()
         ImGui::Text("Loaded object models on this map: %d", (int)m_models.size());
         if (m_models.empty())
         {
-            ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.6f, 1.0f), "No world-object models are loaded on this map.");
+            ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.6f, 1.0f),
+                               "No world-object models are loaded on this map.");
         }
         else
         {
@@ -686,8 +684,7 @@ void CMapEditorUI::RenderObjectsTab()
             ImGui::SameLine();
             ImGui::SetNextItemWidth(120.0f);
             ImGui::InputFloat("Scale", &m_objScale, 0.05f, 0.25f, "%.2f");
-            if (m_objScale < 0.05f)
-                m_objScale = 0.05f;
+            if (m_objScale < 0.05f) m_objScale = 0.05f;
             ImGui::Checkbox("Snap to tile centre", &m_bObjSnap);
 
             // Model palette: a grid of live 3D thumbnails of the loaded models.
@@ -706,8 +703,7 @@ void CMapEditorUI::RenderObjectsTab()
             // Fill the remaining window height, leaving room for the Undo/Save
             // buttons and status text below (~110px).
             float paletteH = ImGui::GetContentRegionAvail().y - 110.0f;
-            if (paletteH < 140.0f)
-                paletteH = 140.0f;
+            if (paletteH < 140.0f) paletteH = 140.0f;
             ImGui::BeginChild("ObjPalette", ImVec2(0, paletteH), true);
             int col = 0;
             for (const auto& m : m_models)
@@ -722,12 +718,13 @@ void CMapEditorUI::RenderObjectsTab()
                     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.2f, 0.6f, 1.0f, 1.0f));
 
                 const unsigned int tex = g_ObjectThumbnail.Get(m.type);
-                SDL_GPUTexture* const texPtr =
-                    (tex != 0) ? static_cast<SDL_GPUTexture*>(mu::GetRenderer().GetTexturePointer(tex)) : nullptr;
+                SDL_GPUTexture* const texPtr = (tex != 0)
+                    ? static_cast<SDL_GPUTexture*>(mu::GetRenderer().GetTexturePointer(tex))
+                    : nullptr;
                 bool clicked = false;
                 if (texPtr != nullptr)
                     clicked = ImGui::ImageButton("t", (ImTextureID)(intptr_t)texPtr, ImVec2(thumb, thumb));
-                else // still rendering this frame - show a placeholder button
+                else  // still rendering this frame - show a placeholder button
                     clicked = ImGui::Button("...", ImVec2(thumb, thumb));
 
                 if (selected)
@@ -743,7 +740,8 @@ void CMapEditorUI::RenderObjectsTab()
     }
     else
     {
-        ImGui::TextColored(ImVec4(0.7f, 0.9f, 1.0f, 1.0f), "Left-click an object to select. Drag to move it.");
+        ImGui::TextColored(ImVec4(0.7f, 0.9f, 1.0f, 1.0f),
+                           "Left-click an object to select. Drag to move it.");
         RenderSelectedObjectPanel();
     }
 
@@ -756,9 +754,11 @@ void CMapEditorUI::RenderObjectsTab()
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.2f, 0.6f, 0.2f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.3f, 0.7f, 0.3f, 1.0f));
     if (ImGui::Button("Save objects", ImVec2(-1.0f, 0.0f)))
-        m_objStatus = Editor::ObjectPlace::Save(world) ? "Saved objects (EncTerrain.obj)." : "Save failed.";
+        m_objStatus = Editor::ObjectPlace::Save(world) ? "Saved objects (EncTerrain.obj)."
+                                                       : "Save failed.";
     ImGui::PopStyleColor(2);
-    ImGui::TextColored(ImVec4(0.9f, 0.7f, 0.3f, 1.0f), "Overwrites the live map objects file (no backup).");
+    ImGui::TextColored(ImVec4(0.9f, 0.7f, 0.3f, 1.0f),
+                       "Overwrites the live map objects file (no backup).");
     if (!m_objStatus.empty())
         ImGui::TextColored(ImVec4(0.6f, 1.0f, 0.6f, 1.0f), "%s", m_objStatus.c_str());
 
@@ -780,11 +780,10 @@ void CMapEditorUI::RenderSelectedObjectPanel()
     ImGui::Text("Selected: type %d", o->Type);
 
     // Position: editing may cross an object-grid block, so route through Reposition.
-    float pos[3] = {o->Position[0], o->Position[1], o->Position[2]};
+    float pos[3] = { o->Position[0], o->Position[1], o->Position[2] };
     ImGui::SetNextItemWidth(280.0f);
     const bool posEdited = ImGui::InputFloat3("Pos", pos, "%.0f");
-    if (ImGui::IsItemActivated())
-        TakeObjectUndoSnapshot();
+    if (ImGui::IsItemActivated()) TakeObjectUndoSnapshot();
     if (posEdited)
     {
         // Reposition() may delete and re-create `o` when the move crosses an
@@ -802,14 +801,11 @@ void CMapEditorUI::RenderSelectedObjectPanel()
     // Angle + scale edit safely in place. Snapshot when a field is first grabbed.
     ImGui::SetNextItemWidth(280.0f);
     ImGui::InputFloat3("Angle", o->Angle, "%.0f");
-    if (ImGui::IsItemActivated())
-        TakeObjectUndoSnapshot();
+    if (ImGui::IsItemActivated()) TakeObjectUndoSnapshot();
     ImGui::SetNextItemWidth(200.0f);
     ImGui::InputFloat("Scale ", &o->Scale, 0.05f, 0.25f, "%.2f");
-    if (ImGui::IsItemActivated())
-        TakeObjectUndoSnapshot();
-    if (o->Scale < 0.05f)
-        o->Scale = 0.05f;
+    if (ImGui::IsItemActivated()) TakeObjectUndoSnapshot();
+    if (o->Scale < 0.05f) o->Scale = 0.05f;
 
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.8f, 0.2f, 0.2f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.9f, 0.3f, 0.3f, 1.0f));
@@ -885,10 +881,10 @@ void CMapEditorUI::RenderAttributeTab()
     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.2f, 0.6f, 0.2f, 1.0f));
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.3f, 0.7f, 0.3f, 1.0f));
     if (ImGui::Button("Save client .att", ImVec2(-1.0f, 0.0f)))
-        m_attrStatus =
-            Editor::AttrSave::SaveClientAtt(world, world)
-                ? "Saved Data\\World" + std::to_string(world) + "\\EncTerrain" + std::to_string(world) + ".att"
-                : "Client save failed.";
+        m_attrStatus = Editor::AttrSave::SaveClientAtt(world, world)
+                     ? "Saved Data\\World" + std::to_string(world) + "\\EncTerrain" +
+                       std::to_string(world) + ".att"
+                     : "Client save failed.";
     ImGui::PopStyleColor(2);
 
     ImGui::Spacing();
@@ -904,8 +900,7 @@ void CMapEditorUI::RenderAttributeTab()
         ImGui::SameLine();
         ImGui::SetNextItemWidth(80.0f);
         ImGui::InputInt("##servermap", &m_serverMapOverride);
-        if (m_serverMapOverride < 0)
-            m_serverMapOverride = 0;
+        if (m_serverMapOverride < 0) m_serverMapOverride = 0;
     }
     ImGui::Text("Server \"Number\" = %d   (client folder = World%d)", serverMap, world);
 
@@ -970,8 +965,7 @@ void CMapEditorUI::RenderAttributeTab()
         {
             char buf[192];
             snprintf(buf, sizeof(buf),
-                     "Wrote %ls (+ HOWTO) next to Main.exe - %d tile(s) changed, the rest of the server's map is "
-                     "untouched. Upload it in the Admin Panel, then restart the server.",
+                     "Wrote %ls (+ HOWTO) next to Main.exe - %d tile(s) changed, the rest of the server's map is untouched. Upload it in the Admin Panel, then restart the server.",
                      path.c_str(), changed);
             m_attrStatus = buf;
         }
@@ -982,8 +976,7 @@ void CMapEditorUI::RenderAttributeTab()
     }
     ImGui::PopStyleColor(2);
     ImGui::EndDisabled();
-    ImGui::TextDisabled("Upload the result in the Admin Panel's \"Terrain Data\" field.\nNever upload the client .att "
-                        "there - it is encrypted and would corrupt the map.");
+    ImGui::TextDisabled("Upload the result in the Admin Panel's \"Terrain Data\" field.\nNever upload the client .att there - it is encrypted and would corrupt the map.");
 
     ImGui::TextColored(ImVec4(0.9f, 0.7f, 0.3f, 1.0f),
                        "Client + server must match, or players will desync (walk through walls / get pushed back).");
@@ -1020,7 +1013,7 @@ void CMapEditorUI::PaintAttribute()
     }
 
     const bool paint = m_PaintLDown;
-    const bool clear = m_PaintRDown; // right-click = back to walkable
+    const bool clear = m_PaintRDown;   // right-click = back to walkable
     if (!paint && !clear)
     {
         m_attrStrokeActive = false;
@@ -1088,7 +1081,7 @@ void CMapEditorUI::RenderMinimapTab()
         ICamera* cam = mgr.GetActiveCamera();
         if (cam && strcmp(cam->GetName(), "FreeFly") == 0)
             static_cast<FreeFlyCamera*>(cam)->SnapTopDown();
-        m_bMinimapMode = true; // render the whole terrain for the shot
+        m_bMinimapMode = true;   // render the whole terrain for the shot
     }
     ImGui::PopStyleColor(2);
 
@@ -1115,7 +1108,11 @@ void CMapEditorUI::RenderMinimapTab()
         Editor::Minimap::GenerateFromTiles(ResolveWorldNumber(), m_minimapStatus);
     ImGui::PopStyleColor(2);
 
-    ImGui::TextDisabled("Touch up mini_map.png in any image editor.");
+    // Wrap an externally-edited .tga (e.g. the generated one with a screenshot painted
+    // over it) into the game's mini_map.OZT.
+    if (ImGui::Button("Convert a .tga to mini_map.OZT...", ImVec2(-1.0f, 0.0f)))
+        Editor::Minimap::WrapTgaToOzt(ResolveWorldNumber(), m_minimapStatus);
+    ImGui::TextDisabled("Use this after editing the .tga in an image editor.");
 
     if (!m_minimapStatus.empty())
         ImGui::TextColored(ImVec4(0.6f, 1.0f, 0.6f, 1.0f), "%s", m_minimapStatus.c_str());
@@ -1131,8 +1128,8 @@ void CMapEditorUI::RenderMinimapTab()
 
     ImGui::Separator();
     ImGui::TextColored(ImVec4(0.7f, 0.9f, 1.0f, 1.0f), "Tips:");
-    ImGui::BulletText("\"Generate minimap from tiles\" builds mini_map.png from");
-    ImGui::BulletText("the terrain - the position marker will");
+    ImGui::BulletText("\"Generate minimap from tiles\" builds mini_map.OZT (+ an");
+    ImGui::BulletText("editable .tga) from the terrain - the position marker will");
     ImGui::BulletText("line up exactly. It works from anywhere; no top-down needed.");
     ImGui::BulletText("The top-down view + arrows/wheel are just for looking around.");
 }
@@ -1154,11 +1151,11 @@ void CMapEditorUI::RenderHeightTab()
 
     ImGui::Checkbox("Fixed height (flatten to a value)", &m_bHeightFixedMode);
     if (m_bHeightFixedMode)
-        ImGui::TextColored(
-            ImVec4(0.7f, 0.9f, 1.0f, 1.0f),
-            "Left-click flattens tiles to the value below.\nRight-click samples the height under the cursor into it.");
+        ImGui::TextColored(ImVec4(0.7f, 0.9f, 1.0f, 1.0f),
+                           "Left-click flattens tiles to the value below.\nRight-click samples the height under the cursor into it.");
     else
-        ImGui::TextColored(ImVec4(0.7f, 0.9f, 1.0f, 1.0f), "Left-click raises the ground, right-click lowers it.");
+        ImGui::TextColored(ImVec4(0.7f, 0.9f, 1.0f, 1.0f),
+                           "Left-click raises the ground, right-click lowers it.");
     ImGui::Separator();
 
     ImGui::SetNextItemWidth(200.0f);
@@ -1203,7 +1200,8 @@ void CMapEditorUI::RenderHeightTab()
         }
     }
     ImGui::PopStyleColor(2);
-    ImGui::TextColored(ImVec4(0.9f, 0.7f, 0.3f, 1.0f), "Overwrites the live map height file (no backup).");
+    ImGui::TextColored(ImVec4(0.9f, 0.7f, 0.3f, 1.0f),
+                       "Overwrites the live map height file (no backup).");
     if (!m_heightStatus.empty())
         ImGui::TextColored(ImVec4(0.6f, 1.0f, 0.6f, 1.0f), "%s", m_heightStatus.c_str());
 
@@ -1218,7 +1216,7 @@ void CMapEditorUI::SculptHeight()
         return;
     }
 
-    const bool leftDown = m_PaintLDown;
+    const bool leftDown  = m_PaintLDown;
     const bool rightDown = m_PaintRDown;
     if (!leftDown && !rightDown)
     {
@@ -1319,8 +1317,8 @@ void CMapEditorUI::UndoObjects()
     if (!m_bObjHasUndo)
         return;
     Editor::ObjectPlace::RestoreAll(m_objUndo);
-    m_pSelected = nullptr; // pointers are invalid after a full rebuild
-    m_bObjHasUndo = false; // single-level undo
+    m_pSelected = nullptr;          // pointers are invalid after a full rebuild
+    m_bObjHasUndo = false;          // single-level undo
     m_objStatus = "Undo: reverted last object edit.";
     g_MuEditorConsoleUI.LogEditor("[MapEditor] Undo objects");
 }
@@ -1339,7 +1337,7 @@ void CMapEditorUI::PlaceObjects(int world)
         return;
     }
 
-    const bool down = m_PaintLDown; // captured left button (game click suppressed)
+    const bool down = m_PaintLDown;   // captured left button (game click suppressed)
 
     // Placement preview: show the selected model, translucent, at the exact
     // spot a click would place it - every frame, before any click, so hovering
@@ -1348,7 +1346,7 @@ void CMapEditorUI::PlaceObjects(int world)
     if (g_MapEditorPlacementPreviewActive)
     {
         Editor::ObjectPlace::ComputePlacementPosition(CollisionPosition[0], CollisionPosition[1], m_bObjSnap,
-                                                      g_MapEditorPlacementPreviewPos);
+                                                       g_MapEditorPlacementPreviewPos);
         g_MapEditorPlacementPreviewType = m_selectedModelType;
         g_MapEditorPlacementPreviewYaw = m_objYaw;
         g_MapEditorPlacementPreviewScale = m_objScale;
@@ -1359,10 +1357,12 @@ void CMapEditorUI::PlaceObjects(int world)
     if (down && !m_objWasDown && SelectFlag && !g_MuEditorCore.IsHoveringUI())
     {
         TakeObjectUndoSnapshot();
-        const bool ok = Editor::ObjectPlace::Place(m_selectedModelType, CollisionPosition[0], CollisionPosition[1],
-                                                   m_objYaw, m_objScale, m_bObjSnap);
+        const bool ok = Editor::ObjectPlace::Place(
+            m_selectedModelType, CollisionPosition[0], CollisionPosition[1],
+            m_objYaw, m_objScale, m_bObjSnap);
         char s[64];
-        snprintf(s, sizeof(s), ok ? "Placed object type %d." : "Place failed (type %d).", m_selectedModelType);
+        snprintf(s, sizeof(s), ok ? "Placed object type %d." : "Place failed (type %d).",
+                 m_selectedModelType);
         m_objStatus = s;
     }
     m_objWasDown = down;
@@ -1403,7 +1403,8 @@ void CMapEditorUI::HandleObjectSelect()
 
     // While held, move the selected object so the grabbed point stays under the
     // cursor. Height is left unchanged (only X/Y follow the ground cursor).
-    if (down && m_objDragging && m_pSelected != nullptr && SelectFlag && !g_MuEditorCore.IsHoveringUI())
+    if (down && m_objDragging && m_pSelected != nullptr && SelectFlag &&
+        !g_MuEditorCore.IsHoveringUI())
     {
         const float nx = CollisionPosition[0] + m_grabOffsetX;
         const float ny = CollisionPosition[1] + m_grabOffsetY;
@@ -1430,7 +1431,7 @@ void CMapEditorUI::Undo()
     std::memcpy(TerrainMappingLayer1, m_UndoLayer1.data(), CELLS);
     std::memcpy(TerrainMappingLayer2, m_UndoLayer2.data(), CELLS);
     std::memcpy(TerrainMappingAlpha, m_UndoAlpha.data(), CELLS * sizeof(float));
-    m_bHasUndo = false; // single-level undo
+    m_bHasUndo = false;  // single-level undo
     g_MuEditorConsoleUI.LogEditor("[MapEditor] Undo: reverted last paint stroke");
 }
 

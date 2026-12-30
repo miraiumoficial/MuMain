@@ -181,11 +181,6 @@ namespace GameLogic::Items
         return HasTag(itemType, ItemTag::SocketSeedSphere);
     }
 
-    bool IsSocketableType(int itemType)
-    {
-        return g_ItemDatabase.GetMaximumSockets(itemType) > 0;
-    }
-
     bool IsHealingPotion(const ITEM* pItem)
     {
         return HasTag(pItem, ItemTag::HealingPotion);

@@ -3,7 +3,6 @@
 #include "doctest.h"
 
 #include "Data/GameData/MapData/LookProfile.h"
-#include "Render/Lighting/AmbientOcclusion.h"
 #include "Render/Lighting/DynamicLightHistory.h"
 #include "Render/Lighting/DynamicLightSelection.h"
 #include "Render/Lighting/LightMoodScales.h"
@@ -67,7 +66,7 @@ TEST_CASE("the look profile's built-in values are the renderer's values before i
     CHECK(BuiltIn(LookValue::GradingStrength) == 1.0);
     // Ambient occlusion: off, at the renderer's default reach.
     CHECK(BuiltIn(LookValue::AmbientOcclusionStrength) == 0.0);
-    CHECK(BuiltInFloat(LookValue::AmbientOcclusionRadius) == Render::Lighting::AmbientOcclusion::Look{}.radius);
+    CHECK(BuiltInFloat(LookValue::AmbientOcclusionRadius) == mu::PostProcessingLook{}.ambientOcclusionRadius);
     // Sun shadows: off.
     CHECK(BuiltIn(LookValue::SunShadowStrength) == 0.0);
 }
@@ -102,9 +101,7 @@ TEST_CASE("dynamic.wrap rides in the dynamic lights block after the light count 
     CHECK(offsetof(mu::DynamicLightsUniform, lightCount) == 0);
     CHECK(offsetof(mu::DynamicLightsUniform, wrap) == 4);
     CHECK(offsetof(mu::DynamicLightsUniform, positionAndRadius) == 16);
-    CHECK(offsetof(mu::DynamicLightsUniform, grid) == 16 * (1 + 2 * mu::kMaxDynamicLights));
-    CHECK(sizeof(mu::DynamicLightsUniform) ==
-          16 * (2 + 2 * mu::kMaxDynamicLights + mu::kDynamicLightGridSize * mu::kDynamicLightGridSize / 4));
+    CHECK(sizeof(mu::DynamicLightsUniform) == 16 * (1 + 2 * mu::kMaxDynamicLights));
 
     // A selection carries the built-in wrap until the scene sets the profile's value.
     const std::vector<Render::Lighting::DynamicLight> none;
@@ -235,8 +232,7 @@ TEST_CASE(
     CHECK(offsetof(mu::SdlGpuCompositeUniform, bloomScale) == 8);
     CHECK(offsetof(mu::SdlGpuCompositeUniform, gradingStrength) == 12);
     CHECK(offsetof(mu::SdlGpuCompositeUniform, toneMapParameters) == 32);
-    CHECK(offsetof(mu::SdlGpuCompositeUniform, styleParameters) == 48);
-    CHECK(sizeof(mu::SdlGpuCompositeUniform) == 64);
+    CHECK(sizeof(mu::SdlGpuCompositeUniform) == 48);
 }
 
 TEST_CASE("the developer tuning commands name their look values [render][look]")

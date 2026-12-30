@@ -1,8 +1,6 @@
 #include "stdafx.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Utilities/Random.h"
-#include "UI/Core/UiExtension.h"
-#include "GameLogic/Buffs/PartyBuffs.h"
 #include "App/Control/ControlTaps.h"
 #include "Audio/SoundPlaces.h"
 #include "Core/Utilities/Log/MuLogger.h"
@@ -73,13 +71,10 @@
 #include "GameLogic/Pets/w_PetProcess.h"
 #include "Network/Server/CSMapServer.h"
 #include "Network/Server/IllusionTempleResult.h"
-#include "Network/Server/MasterSkillList.h"
-#include "Network/Server/MixPreviewPacket.h"
 #include "Network/Server/TransformViewportEntry.h"
 #include "GameLogic/NPCs/npcGateSwitch.h"
 #include "GameLogic/Items/CComGem.h"
 #include "GameLogic/Items/InventoryUtils.h"
-#include "GameLogic/Items/ItemSounds.h"
 #include "GameLogic/Items/PendingItemUses.h"
 #include "UI/Inventory/InventoryContents.h"
 #include "GameLogic/Commands/ChatCommandCatalog.h"
@@ -105,8 +100,6 @@
 #include "GameLogic/Events/w_CursedTemple.h"
 #include "GameLogic/Skills/SummonSystem.h"
 #include "GameLogic/Skills/SkillManager.h"
-#include "GameLogic/Skills/MasterSkillLevels.h"
-#include "Data/GameData/SkillData/SkillDatabase.h"
 
 #include "Character/CharacterManager.h"
 
@@ -151,7 +144,6 @@ using namespace mu::ui::window;
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 #include "GameLogic/Skills/SkillHotkeyConfiguration.h"
 #include "Network/RoundTripMeter.h"
-#include "Render/Effects/Systems/GameSystems.h"
 
 #define MAX_DEBUG_MAX 10
 
@@ -723,7 +715,6 @@ void ReceiveJoinServer(const BYTE* ReceiveBuffer)
     }
 
     g_GuildCache.Reset();
-    g_MixRecipeMgr.GetPreview().ForgetServer();
 
     // Last, once the join is handled: a login the login screen's reconnect waits to
     // send goes out only to a server that let the client in, and not while the
@@ -1091,7 +1082,6 @@ BOOL ReceiveLogOut(const BYTE* ReceiveBuffer, BOOL bEncrypted)
     {
     case 0:
         g_GuildCache.Reset();
-        g_MixRecipeMgr.GetPreview().ForgetServer();
         memset(GuildMark[MARK_EDIT].Mark, 0, sizeof(GuildMark[MARK_EDIT].Mark));
         memset(GuildMark[MARK_EDIT].GuildName, 0, sizeof(GuildMark[MARK_EDIT].GuildName));
         SelectMarkColor = 0;
@@ -1107,7 +1097,6 @@ BOOL ReceiveLogOut(const BYTE* ReceiveBuffer, BOOL bEncrypted)
         MUHelper::g_MuHelper.EndSession();
         ReleaseMainData();
         CryWolfMVPInit();
-        g_MixRecipeMgr.GetPreview().ForgetServer();
 
         SceneFlag = CHARACTER_SCENE;
         CurrentProtocolState = REQUEST_CHARACTERS_LIST;
@@ -1129,7 +1118,6 @@ BOOL ReceiveLogOut(const BYTE* ReceiveBuffer, BOOL bEncrypted)
         }
 
         g_GuildCache.Reset();
-        g_MixRecipeMgr.GetPreview().ForgetServer();
         memset(GuildMark[MARK_EDIT].Mark, 0, sizeof(GuildMark[MARK_EDIT].Mark));
         memset(GuildMark[MARK_EDIT].GuildName, 0, sizeof(GuildMark[MARK_EDIT].GuildName));
         SelectMarkColor = 0;
@@ -1180,7 +1168,6 @@ void ResetClientToLoginScene()
     ReleaseMainData();
 
     g_GuildCache.Reset();
-    g_MixRecipeMgr.GetPreview().ForgetServer();
     memset(GuildMark[MARK_EDIT].Mark, 0, sizeof(GuildMark[MARK_EDIT].Mark));
     memset(GuildMark[MARK_EDIT].GuildName, 0, sizeof(GuildMark[MARK_EDIT].GuildName));
     SelectMarkColor = 0;
@@ -1427,7 +1414,6 @@ static void FinishJoinMapServer(CHARACTER* c, const PRECEIVE_JOIN_MAP_SERVER_EXT
     // the queue while the map loaded), so its settings are saved a moment after
     // this, too.
     SetJoinedMapServer();
-    UI::Options::ReportKeysMovedAtLoad();
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x03 [ReceiveJoinMapServer]");
 }
@@ -1649,7 +1635,6 @@ void ReceiveMagicList(const BYTE* ReceiveBuffer)
         auto Data2 = (LPPRECEIVE_MAGIC_LIST)(ReceiveBuffer + Offset);
         CharacterAttribute->Skill[Data2->Index] = (ActionSkillType)Data2->Type;
         CharacterAttribute->SkillLevel[Data2->Index] = Data2->Level;
-        mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::SkillAdded});
     }
     else if (Data->ListType == 0x02)
     {
@@ -1664,8 +1649,8 @@ void ReceiveMagicList(const BYTE* ReceiveBuffer)
     {
         if (Data->ListType == 0x00)
         {
-            ZeroMemory(CharacterAttribute->Skill, sizeof(CharacterAttribute->Skill));
-            ZeroMemory(CharacterAttribute->SkillLevel, sizeof(CharacterAttribute->SkillLevel));
+            ZeroMemory(CharacterAttribute->Skill, MAX_SKILLS * sizeof(WORD));
+            ZeroMemory(CharacterAttribute->SkillLevel, MAX_SKILLS * sizeof(BYTE));
         }
         for (int i = 0; i < Data->Value; i++)
         {
@@ -1694,7 +1679,7 @@ void ReceiveMagicList(const BYTE* ReceiveBuffer)
         if (SkillType != 0)
         {
             CharacterAttribute->SkillNumber++;
-            BYTE SkillUseType = g_SkillDatabase.Get(SkillType).SkillUseType;
+            BYTE SkillUseType = SkillAttribute[SkillType].SkillUseType;
             if (SkillUseType == SKILL_USE_TYPE_MASTER)
             {
                 CharacterAttribute->SkillMasterNumber++;
@@ -1709,7 +1694,7 @@ void ReceiveMagicList(const BYTE* ReceiveBuffer)
         Hero->CurrentSkill = 0;
     auto Skill = AT_SKILL_UNDEFINED;
 
-    for (int i = 0; i < MAX_SKILL_SLOTS; i++)
+    for (int i = 0; i < MAX_SKILLS; i++)
     {
         Skill = CharacterAttribute->Skill[Hero->CurrentSkill];
         if (Skill >= AT_SKILL_STUN && Skill <= AT_SKILL_REMOVAL_BUFF)
@@ -1718,7 +1703,7 @@ void ReceiveMagicList(const BYTE* ReceiveBuffer)
             break;
     }
 
-    for (int i = 0; i < MAX_SKILL_SLOTS; i++)
+    for (int i = 0; i < MAX_SKILLS; i++)
     {
         Skill = CharacterAttribute->Skill[i];
         if (AT_SKILL_POWER_SLASH_STR == Skill || AT_SKILL_TRIPLE_SHOT_STR == Skill ||
@@ -1741,26 +1726,18 @@ void ReceiveMagicList(const BYTE* ReceiveBuffer)
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x11 [ReceiveMagicList]");
 }
 
-static_assert(sizeof(PMSG_MASTER_SKILL_LIST_SEND) == Network::Packets::MasterSkillListHeaderSize);
-static_assert(sizeof(PMSG_MASTER_SKILL_LIST) == Network::Packets::MasterSkillListRow::Size);
-
-void Receive_Master_SetSkillList(std::span<const BYTE> ReceiveBuffer)
+void Receive_Master_SetSkillList(const PMSG_MASTER_SKILL_LIST_SEND* lpMsg)
 {
-    const auto rows = Network::Packets::ParseMasterSkillList(ReceiveBuffer);
-    if (!rows)
-    {
-        LogSafeCastSizeMismatch("PMSG_MASTER_SKILL_LIST_SEND", ReceiveBuffer.size(),
-                                Network::Packets::MasterSkillListHeaderSize);
-        return;
-    }
-
-    g_MasterSkillLevels.Clear();
+    memset(CharacterAttribute->MasterSkillInfo, 0, sizeof(CharacterAttribute->MasterSkillInfo));
 
     std::vector<UI::Hud::MasterSkill> skills;
-    skills.reserve(rows->size());
-    for (const auto& row : *rows)
+    skills.reserve(lpMsg->count);
+    for (DWORD n = 0; n < lpMsg->count; n++)
     {
-        skills.push_back({row.index, row.level, row.value, row.nextValue});
+        const auto* lpInfo = reinterpret_cast<const PMSG_MASTER_SKILL_LIST*>(reinterpret_cast<const BYTE*>(lpMsg) +
+                                                                             sizeof(PMSG_MASTER_SKILL_LIST_SEND) +
+                                                                             (sizeof(PMSG_MASTER_SKILL_LIST) * n));
+        skills.push_back({ lpInfo->SkillIndex, lpInfo->SkillLevel, lpInfo->MainValue, lpInfo->NextValue });
     }
     UI::Hud::ReplaceMasterSkills(Hero->Class, skills);
 
@@ -1898,8 +1875,7 @@ BOOL ReceiveInventoryExtended(std::span<const BYTE> ReceiveBuffer)
     DeleteMount(&Hero->Object);
     giPetManager::DeletePet(Hero);
 
-    // The list equips every worn pet again, and the slots were emptied above without removing any.
-    ThePetProcess().DeletePet(Hero, -1, true);
+    ThePetProcess().DeletePet(Hero);
 
     for (int i = 0; i < Data->Value; i++)
     {
@@ -2278,14 +2254,6 @@ void ReceiveMoveCharacter(std::span<const BYTE> ReceiveBuffer)
     if (IsMonster(c))
     {
         MUHelper::g_MuHelper.AddTarget(Key, false);
-    }
-
-    // The walk comes back to the walking player too. While the hero glides to a tile the server set, the glide keeps
-    // heading there: written into TargetX/TargetY, the echo turned it towards the walk's end, and the hero stood there
-    // ahead of the server, which pulled it back again.
-    if (Key == HeroKey && c->JumpTime > 0)
-    {
-        return;
     }
 
     c->TargetX = Data->TargetX;
@@ -3201,11 +3169,7 @@ void ReceiveCreateMonsterViewport(const BYTE* ReceiveBuffer)
             c->Movement = false;
         }
 
-        const std::size_t entryLength =
-            sizeof(PCREATE_MONSTER) - (sizeof(BYTE) * (MAX_BUFF_SLOT_INDEX - Data2->s_BuffCount));
-        RespawnFromEntry<PCREATE_MONSTER>(Key, ReceiveBuffer, Offset, entryLength, [](const std::vector<BYTE>& packet)
-                                          { ReceiveCreateMonsterViewport(packet.data()); });
-        Offset += static_cast<int>(entryLength);
+        Offset += (sizeof(PCREATE_MONSTER) - (sizeof(BYTE) * (MAX_BUFF_SLOT_INDEX - Data2->s_BuffCount)));
     }
 }
 
@@ -4224,12 +4188,13 @@ void ReceiveMagicFinish(const BYTE* ReceiveBuffer)
     case AT_SKILL_ATT_UP_OURFORCES:
         UnRegisterBuff(eBuff_Att_up_Ourforces, o);
         break;
-    // Only the base skills: their master versions never add the base buff (ReceiveMagic), and the server ends the
-    // master buffs (153, 154, 155) itself.
     case AT_SKILL_HP_UP_OURFORCES:
+    case AT_SKILL_HP_UP_OURFORCES_STR:
         UnRegisterBuff(eBuff_Hp_up_Ourforces, o);
         break;
     case AT_SKILL_DEF_UP_OURFORCES:
+    case AT_SKILL_DEF_UP_OURFORCES_STR:
+    case AT_SKILL_DEF_UP_OURFORCES_MASTERY:
         UnRegisterBuff(eBuff_Def_up_Ourforces, o);
         break;
     case AT_SKILL_ALICE_THORNS:
@@ -4242,7 +4207,6 @@ void ReceiveMagicFinish(const BYTE* ReceiveBuffer)
         break;
     case AT_SKILL_ALICE_BERSERKER:
     case AT_SKILL_ALICE_BERSERKER_STR:
-    case AT_SKILL_BerserkerProficiency:
         UnRegisterBuff(eBuff_Berserker, o);
         break;
     default:
@@ -4443,7 +4407,6 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
 
         sc->SkillSuccess = (Success != 0);
         sc->Skill = MagicNumber;
-        Render::Effects::Systems::PlaySkillCue(MagicNumber, Data::Effects::Cues::CuePhase::Cast, so, to);
     }
     switch (MagicNumber)
     {
@@ -5212,7 +5175,6 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         break;
     case AT_SKILL_ALICE_BERSERKER:
     case AT_SKILL_ALICE_BERSERKER_STR:
-    case AT_SKILL_BerserkerProficiency:
         sc->AttackTime = 1; // todo: what is this?
 
         SetAttackSpeed();
@@ -5366,18 +5328,18 @@ BOOL ReceiveMagic(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
             CreateEffect(BITMAP_LIGHT_RED, _pObj->Position, _pObj->Angle, _pObj->Light, 1, _pObj, -1, 0, 0, 0, 1.5f);
         }
 
-        // The master skills' versions add no buff here: their buff is one of their own, which the server sends
-        // (Increase Health strengthened 155, Increase Block 153 and 154). The base buff next to it showed a second
-        // icon for one cast until the next map change.
         switch (MagicNumber)
         {
         case AT_SKILL_ATT_UP_OURFORCES:
             g_CharacterRegisterBuff(_pObj, eBuff_Att_up_Ourforces);
             break;
         case AT_SKILL_HP_UP_OURFORCES:
+        case AT_SKILL_HP_UP_OURFORCES_STR:
             g_CharacterRegisterBuff(_pObj, eBuff_Hp_up_Ourforces);
             break;
         case AT_SKILL_DEF_UP_OURFORCES:
+        case AT_SKILL_DEF_UP_OURFORCES_STR:
+        case AT_SKILL_DEF_UP_OURFORCES_MASTERY:
             g_CharacterRegisterBuff(_pObj, eBuff_Def_up_Ourforces);
             break;
         }
@@ -5457,7 +5419,6 @@ BOOL ReceiveMagicContinue(const BYTE* ReceiveBuffer, int Size, BOOL bEncrypted)
         sc->m_iFenrirSkillTarget = FindCharacterIndex(Key);
 
     so->Angle[2] = (Data->Angle / 255.f) * 360.f;
-    Render::Effects::Systems::PlaySkillCue(MagicNumber, Data::Effects::Cues::CuePhase::Cast, so, nullptr);
 
     if (so->Type == MODEL_PLAYER)
     {
@@ -7075,9 +7036,7 @@ void ReceiveRepair(const BYTE* ReceiveBuffer)
     {
         CharacterMachine->Gold = Data->Gold;
         CharacterMachine->CalculateAll();
-        if (GameLogic::Items::HeroPendingRepair().TakeZenAnswer())
-            PlayBuffer(SOUND_REPAIR);
-        mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::RepairAnswered});
+        PlayBuffer(SOUND_REPAIR);
     }
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x34 [ReceiveRepair(%d)]", Data->Gold);
@@ -7268,7 +7227,6 @@ void ReceiveStatsExtended(const BYTE* ReceiveBuffer)
         // The server refused the use of an item (ItemConsumptionFailed). It answers the uses in the order they were
         // sent, so the refusal is the oldest one which waits for an answer.
         EnableUse = 0;
-        mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::ItemUseRefused});
         UI::Inventory::RefusePickedItemUse(GameLogic::Items::HeroPendingItemUses().TakeOldest());
         break;
     default:
@@ -7346,33 +7304,21 @@ void ReceiveDurability(const BYTE* ReceiveBuffer)
 {
     auto Data = (LPPHEADER_DEFAULT_VALUE_KEY)ReceiveBuffer;
 
-    ITEM* pItem = nullptr;
     if (Data->Value < MAX_EQUIPMENT)
     {
-        pItem = &CharacterMachine->Equipment[Data->Value];
+        CharacterMachine->Equipment[Data->Value].Durability = Data->KeyH;
     }
     else
     {
-        pItem = UI::Inventory::FindMainInventoryItem(Data->Value);
+        ITEM* pItem = UI::Inventory::FindMainInventoryItem(Data->Value);
         if (pItem == nullptr && IsInventoryExtensionSlot(Data->Value))
         {
             pItem = UI::Inventory::FindPlayerItem(Data->Value);
         }
-    }
 
-    if (pItem)
-    {
-        // OpenMU answers a repair with the new durability alone, without the zen answer (0x34) (#1304).
-        mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::DurabilityChanged,
-                                    .previousDurability = pItem->Durability,
-                                    .durability = Data->KeyH,
-                                    .causedByUse = Data->KeyL != 0});
-        const bool raised = Data->KeyH > pItem->Durability;
-        pItem->Durability = Data->KeyH;
-        if (!Data->KeyL && raised &&
-            GameLogic::Items::HeroPendingRepair().TakeDurabilityRaised(Data->Value, MAX_EQUIPMENT))
+        if (pItem)
         {
-            PlayBuffer(SOUND_REPAIR);
+            pItem->Durability = Data->KeyH;
         }
     }
 
@@ -7450,7 +7396,7 @@ BOOL ReceiveTrade(const BYTE* ReceiveBuffer, BOOL bEncrypted)
 {
     auto Data = (LPPCHATING)ReceiveBuffer;
     wchar_t requester[MAX_USERNAME_SIZE + 1]{};
-    CMultiLanguage::ConvertFromUtf8(requester, Data->ID, MAX_USERNAME_SIZE);
+    CMultiLanguage::ConvertFromUtf8(requester, Data->ID);
     const bool asked = UI::Trade::RequestReceived(requester);
     App::Control::Events::RecordTradeRequested(Data->ID, asked);
 
@@ -8427,9 +8373,6 @@ void Receive_Master_LevelUp(const BYTE* ReceiveBuffer, int Size)
         Master_Level_Data.wMaxBP = Data->wMaxBP;
     }
 
-    // Set and excellent options whose level requirement counts the master level may turn on.
-    CharacterMachine->CalculateAll();
-
     wchar_t szText[256] = {};
     DWORD iExp = Master_Level_Data.lNext_MasterLevel_Experince - Master_Level_Data.lMasterLevel_Experince;
     if (iExp > 0)
@@ -8508,9 +8451,6 @@ void Receive_Master_Level_Exp(const BYTE* ReceiveBuffer, int Size)
         Master_Level_Data.wMaxBP = Data->wMaxSkillMana;
     }
 
-    // Set and excellent options whose level requirement counts the master level may turn on.
-    CharacterMachine->CalculateAll();
-
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x50 [Receive_Master_Level_Exp]");
 }
 
@@ -8536,7 +8476,7 @@ void Receive_Master_LevelGetSkill(const BYTE* ReceiveBuffer)
 
         bool isSkillUpdated = false;
 
-        for (int i = 0; i < MAX_SKILL_SLOTS; ++i)
+        for (int i = 0; i < MAX_SKILLS; ++i)
         {
             if (CharacterAttribute->Skill[i] == Data->SkillNumber)
             {
@@ -8775,19 +8715,6 @@ void ReceiveServerCommand(const BYTE* ReceiveBuffer)
         g_PortalMgr.ResetPortalPosition();
         break;
     }
-}
-
-void ReceiveMixPreview(std::span<const BYTE> ReceiveBuffer)
-{
-    const auto answer = Network::Packets::ParseMixPreview(ReceiveBuffer);
-    if (!answer)
-    {
-        assert(false);
-        return;
-    }
-    UI::Mix::ReceivePreview(*answer);
-    g_ConsoleDebug->Write(MCD_RECEIVE, L"0x88 [ReceiveMixPreview(%d %d %u)]", answer->mixType, answer->successRate,
-                          answer->price);
 }
 
 void ReceiveMixExit(const BYTE* ReceiveBuffer)
@@ -10318,24 +10245,6 @@ void ReceiveChatRoomInviteResult(const BYTE* ReceiveBuffer)
     };
 }
 
-// Selects the skill on the first bound key from 1 to 5 (#1166). The skill at index 0 of the server's list,
-// which stays selected otherwise, may sit on keys 6 to 0 and flip the HUD to that row on every login.
-static void SelectFirstRowSkill()
-{
-    namespace Hotkeys = GameLogic::Skills::HotkeyConfiguration;
-    std::array<int, Hotkeys::HotkeyCount> skillIndexOfHotkey{};
-    for (int hotkey = 0; hotkey < Hotkeys::HotkeyCount; ++hotkey)
-    {
-        skillIndexOfHotkey[hotkey] = UI::Hud::GetSkillHotkey(hotkey);
-    }
-
-    const int skillIndex = Hotkeys::InitialSkillIndex(skillIndexOfHotkey);
-    if (skillIndex != Hotkeys::NoSkillIndex)
-    {
-        Hero->CurrentSkill = static_cast<BYTE>(skillIndex);
-    }
-}
-
 void ReceiveOption(const BYTE* ReceiveBuffer)
 {
     auto Data = (LPPRECEIVE_OPTION)ReceiveBuffer;
@@ -10353,7 +10262,7 @@ void ReceiveOption(const BYTE* ReceiveBuffer)
         // the next learned skill.
         if (Hotkeys::IsAssigned(static_cast<uint16_t>(iHotKey)))
         {
-            for (int j = 0; j < MAX_SKILL_SLOTS; ++j)
+            for (int j = 0; j < MAX_SKILLS; ++j)
             {
                 if (iHotKey == CharacterAttribute->Skill[j])
                 {
@@ -10363,7 +10272,6 @@ void ReceiveOption(const BYTE* ReceiveBuffer)
             }
         }
     }
-    SelectFirstRowSkill();
 
     UI::Options::ApplySaved((Data->GameOption & AUTOATTACK_ON) == AUTOATTACK_ON,
                             (Data->GameOption & WHISPER_SOUND_ON) == WHISPER_SOUND_ON,
@@ -10952,7 +10860,7 @@ namespace
 // The stat a fruit changes and the text which names it.
 struct FruitStat
 {
-    int* Value;
+    WORD* Value;
     const wchar_t* const* Name;
 };
 
@@ -13829,7 +13737,7 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
             Receive_Master_LevelGetSkill(ReceiveBuffer);
             break;
         case 0x53:
-            Receive_Master_SetSkillList(std::span<const BYTE>(ReceiveBuffer, static_cast<std::size_t>(Size)));
+            Receive_Master_SetSkillList(reinterpret_cast<const PMSG_MASTER_SKILL_LIST_SEND*>(ReceiveBuffer));
             break;
         }
         break;
@@ -14202,9 +14110,6 @@ static void ProcessPacket(const BYTE* ReceiveBuffer, int32_t Size)
         break;
     case 0x87:
         ReceiveMixExit(ReceiveBuffer);
-        break;
-    case 0x88:
-        ReceiveMixPreview(received_span);
         break;
     case 0x8E:
     {
@@ -15163,8 +15068,6 @@ void ProcessPacketCallback(const PacketInfo* Packet)
         return;
     }
 
-    MUHelper::g_MuHelper.OnServerPacket(std::chrono::steady_clock::now());
-
     try
     {
         SuppressOptionalPresentation = Packet->SuppressOptionalPresentation;
@@ -15578,23 +15481,9 @@ void ClearBuffLogicalEffect(eBuffState buff, OBJECT* o)
     }
 }
 
-// The light of a version of Increase Health or Increase Block (Buffs.json families) is its base buff's.
-static eBuffState PartyBuffLight(eBuffState buff)
-{
-    if (GameLogic::Buffs::IsIncreaseHealth(buff))
-    {
-        return eBuff_Hp_up_Ourforces;
-    }
-    if (GameLogic::Buffs::IsIncreaseBlock(buff))
-    {
-        return eBuff_Def_up_Ourforces;
-    }
-    return buff;
-}
-
 void InsertBuffPhysicalEffect(eBuffState buff, OBJECT* o)
 {
-    switch (PartyBuffLight(buff))
+    switch (buff)
     {
     case eBuff_CursedTempleProdection:
     {
@@ -15801,7 +15690,7 @@ void InsertBuffPhysicalEffect(eBuffState buff, OBJECT* o)
 
 void ClearBuffPhysicalEffect(eBuffState buff, OBJECT* o)
 {
-    switch (PartyBuffLight(buff))
+    switch (buff)
     {
     case eBuff_CursedTempleProdection:
     {

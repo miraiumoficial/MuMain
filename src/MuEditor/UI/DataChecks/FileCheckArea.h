@@ -49,16 +49,6 @@ std::unique_ptr<DataCheckArea> CreateModelFileCheckArea();
 // (Data/Skills/MasterSkills.json) against those buffs and the skill tooltip's
 // buff texts (Data/Buffs/BuffTexts.json); no tool edits them yet.
 std::unique_ptr<DataCheckArea> CreateBuffCheckArea();
-// The skills (Data/Skills/Skills.json) as the game reads them at start, and
-// the skill numbers the master skills, the items and the buffs name checked
-// against them; a click opens the Skill Editor.
-std::unique_ptr<DataCheckArea> CreateSkillCheckArea();
-// The chaos-mix recipes (Data/Mix/MixRecipes.json) as the game reads them at
-// start; no tool edits them yet.
-std::unique_ptr<DataCheckArea> CreateMixRecipeCheckArea();
-// The map table (Data/Maps/Maps.json: names, files folders) as the game reads it at start, with its files folders
-// checked against the client folder; no tool edits it yet.
-std::unique_ptr<DataCheckArea> CreateMapTableCheckArea();
 // The sounds of map objects (Data/Maps/ObjectSounds.json) as the Map Editor
 // has them; a click opens the Map Editor.
 std::unique_ptr<DataCheckArea> CreateMapSoundCheckArea();

@@ -173,7 +173,6 @@ variants or option words. An online keyword need not select the same items offli
 | `statProfile` | The item's profile in the [item stat file](#item-stats-by-level): what its + level, excellent options, ancient set and option level add to its stats and requirements. `"default"` names the default. The [profile rules](#item-stats-by-level) of the item stat file say which profile an item's data gives it: in the shipped file `sceptre` for the items with the `sceptre` tag, `book` for summoner books, `shield` for shields, `weapon` for the other items with a weapon kind (not arrows and bolts), `armor` for helms, armour, pants, gloves and boots, `scroll` for the items of group 15 with requirements, `orb` for the items of group 12 with stat requirements (the orbs, crystals and the Dark Lord's scrolls), `helper` for the items of groups 13 and 14 with a base level requirement (`requirements.level`; the Transformation Ring's comes from `requirementsByLevel`, so it has the default), and a wing tier's profile for wings (`firstTierWing`, `secondTierWing`, `secondTierCape` for the second tier capes, `thirdTierWing`, `smallWing`). While an item has the profile its data gives, the bmd import and the item editor keep it matching (also when it moves an item to another number); a profile written in the file that differs from it stays as long as it differs: the Horn of Fenrir's data gives `helper`, and it names `"default"`. A left-out profile always follows the data; while the data gives one, the item has the default and loading warns about it, as for item files saved before the field. An item whose data stops giving its profile loses the profile's terms: a bow made one-handed, which is then no bow, loses the `weapon` profile's strength per option level |
 | `options` | The [option definitions](#item-options) the item can have, by name: `["luck"]`. The game reads only this list: an item without it has no options. An item file saved before the field has no lists, and the item editor keeps an empty list as it keeps any list that differs from the rules, so such a file needs its lists written into it (the shipped files have them). The [option rules](#option-rules) say which list an item's data gives it; while an item has that list, the bmd import and the item editor keep it matching (also when they move an item to another number), and a list written in the file that differs from it stays as long as it differs, an empty one too. Saving writes it in the order the game takes the definitions in (by type, then by name) |
 | `twoHanded` | Weapon needs both hands |
-| `maximumSockets` | How many socket slots for seed spheres the item can have, 0 to 5 (OpenMU's `MaximumSockets`); left out = 0, no socket item. The client shows and counts the socket options of items above 0. The bmd import keeps it |
 | `skill` | Skill the item gives |
 | `level` | Item level (the drop level); also used in price and damage calculations |
 | `durability`, `magicDurability` | Durability at item level 0; an item with `magicDurability` (staffs, sticks, books) uses it as its maximum durability instead |
@@ -184,14 +183,13 @@ variants or option words. An online keyword need not select the same items offli
 | `attackType` | Which [ancient bonus](#item-options) an item of an ancient set has: 1 strength, 2 agility, 3 energy, 4 vitality, until the item sets link one |
 | `sellValue` | Value factor used by the price calculation of some items |
 | `buyPrice` | Fixed price; when set, it replaces the calculated price |
-| `requirements` | `level`, `strength`, `dexterity`, `energy`, `vitality`, `leadership`. `level` is held against the hero's level plus master level, as in OpenMU (a level 400 character with master level 50 may use an item asking for 450); only the Dark Horse's pet info window shows its level requirement against the plain level (the Dark Raven's shows a leadership requirement instead). The stat requirements of the orbs, crystals and scrolls (groups 12 and 15, without a slot) are the values the game asks for, as OpenMU stores them: their profiles keep them as they are. The original client's bmd files hold weights for them, which Import from bmd turns into the values and Export as bmd and Export as S6E3 turn back (the smallest weight that gives each value). Which ones convert follows the item's profile: a requirement it keeps as it is while the default grows it (an orb given the default profile holds weights like any item) |
+| `requirements` | `level`, `strength`, `dexterity`, `energy`, `vitality`, `leadership`. The stat requirements of the orbs, crystals and scrolls (groups 12 and 15, without a slot) are the values the game asks for, as OpenMU stores them: their profiles keep them as they are. The original client's bmd files hold weights for them, which Import from bmd turns into the values and Export as bmd and Export as S6E3 turn back (the smallest weight that gives each value). Which ones convert follows the item's profile: a requirement it keeps as it is while the default grows it (an orb given the default profile holds weights like any item) |
 | `requirementsByLevel` | A requirement for each item level 0 to 15 (one number for all of them, or 16), instead of the [item stat file's](#item-stats-by-level) formula; above +15 the +15 value counts. The Orb of Summoning has `{"energy": [30, 60, 90, 130, 170, 210, 300, 500, 0, ...]}` and the Transformation Ring `{"level": [20, 20, 20, 50, ...]}`. The base value of that requirement is not used. The bmd import keeps it |
 | `classRequirements` | Per class (`darkWizard`, `darkKnight`, `fairyElf`, `magicGladiator`, `darkLord`, `summoner`, `rageFighter`): 0 = cannot use, otherwise the class level needed, 1 to 3 (first to third class; above 3 is a warning, as no character reaches it) |
 | `resistances` | `ice`, `poison`, `lightning`, `fire`, `earth`, `wind`, `water` |
 | `petStats` | Only for the Dark Lord's pets (`darkLordPet` tag): the formulas of their damage, attack speed and attack success rate, which the pet window shows and the command row's hint counts; see [Pet stats](#pet-stats). A client-only field (OpenMU keeps the Dark Raven's in its `ClassDarkLord` attribute relationships and has no Dark Horse damage); the bmd import keeps it |
 | `tradable`, `droppable`, `storable`, `sellable`, `personalShopSellable`, `repairable` | What a player may do with the item; see [Rules](#rules). Only `false` is written |
 | `droppableWhileRented`, `personalShopSellableWhileRented`, `sellableWhenRentalExpired` | What changes for a rented item; see [Rules](#rules) |
-| `mixStackable` | Several of the item count as one stack in a mix window; see [Rules](#rules). Only `true` is written. A client-only field (OpenMU has none; the server counts stacked items itself); the bmd import keeps it |
 
 ### Tags
 
@@ -729,12 +727,6 @@ Rented items (items with a rental time) can never be stored. For the rest:
 | `personalShopSellableWhileRented` | `true` | `false`: the item cannot be sold in a personal shop while it is rented |
 | `sellableWhenRentalExpired` | `false` | `true`: the item can be sold to an NPC once its rental time ran out, even when `sellable` is `false` |
 
-`mixStackable` (default `false`): in a mix window, the item's durability is
-how many of it there are, and items of another durability count as the same
-item, so a recipe can ask for a number of them. The potions the mixes take
-(Large Healing Potion, Small Complex Potion, Complex Potion), the Talisman of
-Luck, the three Cherry Blossom Branches and the Lucky Coin have it.
-
 An item the client does not know (no definition for its group and number)
 allows no action.
 
@@ -754,32 +746,6 @@ and are in the code (`GameLogic/Items/TradeRestrictions.cpp`,
 
 These checks only decide what the client allows. The server has its own
 checks; the design document lists how the flags map to OpenMU.
-
-### The trade change warning
-
-The trade window remembers some of the items the partner offers. When the
-partner takes one out and puts in a worse copy of the same type, the window
-marks it in red and the confirm button asks first (`CTrade::BackUpYourInven`,
-`CTrade::AlertYourTradeInven`). Which items it remembers is an item rule in
-`GameLogic/Items/TradeChangeWarning.cpp`:
-
-- the pets (13,0) to (13,4), up to the Dark Horse, and the Horn of Fenrir;
-- the Jewels of Bless, Soul, Life, Guardian and Chaos, and every packed
-  jewel or stone;
-- the wings (12,0) to (12,6) and (12,36) to (12,43), the capes (12,49) and
-  (12,50), and the Cape of Lord;
-- weapons and armor from +5;
-- anything with excellent options.
-
-Potions, boxes, tickets and the other items of groups 13 to 15 are not
-remembered. The original client compared with `>=` on two lines meant for
-one item each (the Jewel of Guardian and the Cape of Lord), so it
-remembered every item from (13,30) on and warned about a smaller stack of
-potions (#671).
-
-"Worse" is `CompareItem`: it compares the level, then the skill, the
-excellent options, the special options, the additional option, and last
-the durability.
 
 ## Item stats by level
 
@@ -1027,9 +993,7 @@ and move into data one group at a time.
   level 0 instead (the wings' HP, mana and command). `per`
   adds terms on the hero's attributes, each rounded down on its own:
   `{"values": 0, "per": [{"attribute": "level", "divisor": 20}]}` is the
-  hero's level / 20 (`times` multiplies instead; with both, the attribute is
-  multiplied first: `{"attribute": "totalLevel", "times": 150, "divisor":
-  2000}` is 1.5 per 20 levels). The client reads `level`,
+  hero's level / 20 (`times` multiplies instead). The client reads `level`,
   `totalLevel` (level plus master level) and `masterLevel`, the master
   level only for a hero whose class has one (0 after a character is picked
   until the server sends the new hero's); a term on another attribute
@@ -1561,7 +1525,7 @@ and server share.
 | `effect` | What the model does before it is drawn (sprites and particles on its bones, a pulsing glow mesh, ...), see below. Optional. |
 | `effectValues` | The values the item sets for the fields of its effect that each item sets, like `renderStyleValues`. Optional. |
 | `cloth` | `true` for capes that are worn as cloth: when one is put on or taken off, the character's cloth is deleted, so the next cape builds its own. Optional. The flag does not make a cape cloth; which capes are drawn as cloth, and how, is still decided in code. |
-| `material` | `{ "specular": 0.5, "roughness": 0.4, "metallic": 1 }`: `specular` is the strength of the highlight under Enhanced lighting, 0 (none) to 1; see [enhanced-look.md](enhanced-look.md). `roughness` and `metallic` (0 to 1, glTF's metallic-roughness values) are for a surface shading that uses them (a frame extension's `AdjustSurfaceMaterial`); the built-in shading ignores them. Each is optional. |
+| `material` | `{ "specular": 0.5 }`: the strength of the highlight under Enhanced lighting, 0 (none) to 1; see [enhanced-look.md](enhanced-look.md). Optional. |
 
 `inventory` and `ground` hold these values; a missing value has the
 default, which is the look of items without values of their own:
@@ -1762,7 +1726,7 @@ parts; **Quit** closes the game; **Copy text** copies the message, e.g.
 for a bug report. Each line says what to fix:
 
 ```
-Storm Hard Glove (0,33): texture Item762_Armor.jpg (Item762_Armor.jpg or Item762_Armor.OZJ) of mesh 1 of
+Storm Hard Glove (0,33): texture Item762_Armor.jpg (Item762_Armor.OZJ) of mesh 1 of
 Data/Item/Sword34.bmd not found or not readable in Data/Item/ (Data/Items/Models/Group00_Sword.json)
 ```
 
@@ -1784,8 +1748,8 @@ A model file can be in the formats of the Season 6 client (BMD versions
 14); files of other versions cannot be opened. The version is the fourth
 byte of the file, after `BMD`.
 
-The model names textures as `.jpg`/`.tga`; the game reads them from a `.jpg`
-or `.png` of the same name, or from MU's `.OZJ`/`.OZT` wrapper of one. Meshes whose texture name starts
+The model names textures as `.jpg`/`.tga`; the game reads the encrypted
+copies with the same name, `.OZJ`/`.OZT`. Meshes whose texture name starts
 with `hid` are not drawn, so their texture is not loaded.
 
 On Linux the game itself hands out the copied text, so it may only be
@@ -1827,7 +1791,7 @@ drawing hands the look.
 | `where` | Where a reflection goes: `over` the texture (left out), or `underHoles`: on a mesh whose texture has holes, drawn before the texture, solid and on both faces, so it fills the holes (the Magic Gladiator sets); over a texture without holes, a glowing mesh and a see-through item it goes over with its blend. A look with such a layer draws mesh by mesh, every layer of a mesh before the next mesh, and the layer leaves the light as it found it |
 | `blend` | `normal` (left out), `glow` (added to what is below), `darken` (darkens what is below, the Pumpkin of Luck's reflection), `asDrawing` (the drawing's own: a doppelganger draws see-through) |
 | `meshes` | Left out: every mesh, with the model's texture scripts, without the item's hidden mesh; `"allEvenHidden"`: every mesh, the hidden one too; `[0, 2]`: those meshes; `{"allBut": [2]}`: every mesh but those; `"none"`: no mesh, a layer that draws nothing, the default of a layer the values of some items turn on |
-| `texture` | A texture file under `Data` (`Effect/Chrome01.jpg`) instead of the mesh's own: a `.jpg` or a `.tga`, which the game reads from its `.jpg` or `.png` file (or an `.OZJ`/`.OZT`) |
+| `texture` | A texture file under `Data` (`Effect/Chrome01.jpg`) instead of the mesh's own: a `.jpg` or a `.tga`, which the game reads from its `.OZJ` or `.OZT` file |
 | `light` | The light the layer is drawn in: `[red, green, blue]`, or `{"tint": [red, green, blue]}`, the item's light times those; each a number or a shape. `{"brightness": 0.8}` is the item's light scaled so its brightest channel is 0.8 (a grey for a black light). `{"timesOpacity": [red, green, blue]}` is the color times the drawing's opacity, as the monsters' glow passes dim as they fade. `{"fromRed": [red, green, blue]}` is the color times the red of the item's light, as Raymond's sword and the Blood Assassins were lit from the red channel alone. It stays for the layers after it, and `{"tint": [1, 1, 1]}` is the item's light again. Left out: the light the layer before left |
 | `lightMap` | `true`: a reflection that lights the mesh as a light map, as the Drakan's second chrome. Left out: false |
 | `onTop` | `true`: the layer is drawn without the depth test, over the model's other meshes and over walls, as the PK Field's Zombie Fighter and Gladiator glows. Left out: false |
@@ -2244,7 +2208,7 @@ To keep your changes, copy the changed files from
 `<build folder>/Data/Effects/GlowColors.json` to `src/bin/Data/Effects`) and
 commit them. A new
 `.bmd` file or texture has to be copied to `src/bin/Data` too (textures as
-`.jpg` or `.png`).
+`.OZJ` or `.OZT`).
 
 ### Item Model
 

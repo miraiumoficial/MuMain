@@ -1,6 +1,5 @@
 
 #include "stdafx.h"
-#include "Core/Input/KeyBindings.h"
 #include "UI/Dialogs/HelpWindow.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Dialogs/HelpPages.h"
@@ -69,7 +68,7 @@ bool mu::ui::window::CHelpWindow::UpdateKeyEvent()
 {
     if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_HELP))
     {
-        if (Core::Input::IsActionPressed(Core::Input::KeyAction::Help))
+        if (IsPress(VK_F1) == true)
         {
             if (++m_iIndex >= UI::Help::PageCount)
             {

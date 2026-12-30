@@ -42,16 +42,6 @@ constexpr int NoPowerUp = -1;
 // The most power-ups one power-up's valueOf names that the values computed every frame keep.
 constexpr size_t MaxValueOf = 4;
 
-// A part that grows with the level of a learned master skill of the cast skill, as OpenMU's skill actions add it (Soul
-// Barrier Strengthener's mana toll): the term, once per level.
-struct BuffSkillLevelTerm
-{
-    int skill = 0;
-    BuffTerm perLevel;
-
-    bool operator==(const BuffSkillLevelTerm& other) const = default;
-};
-
 // What the buff raises: an attribute, by OpenMU's Stats name in camelCase ("defenseBase"), or by a name of Webzen's
 // item add options where OpenMU has none ("mobility"), and the value it adds (BuffValue). An item buff's value is the
 // one of Webzen's Season 6 data: a rate in percent ("experienceRate" 150 is 150 %); a skill buff's is OpenMU's, in
@@ -66,10 +56,6 @@ struct BuffPowerUp
     // multiplier adds the mana and the proficiency multipliers). Empty for none.
     std::string multipliedBy;
     std::vector<std::string> valueOf;
-    // A caster's buff only: the part a master skill's level adds, and the most the total reaches, every part counted
-    // (OpenMU's AttributeDefinition.MaximumValue; value.maximum stops the constant and the terms alone).
-    std::optional<BuffSkillLevelTerm> perSkillLevel;
-    std::optional<double> totalMaximum;
     // The attribute's index in BuffAttributes, which the buff table resolves when it loads (BuffDatabase::Build), so
     // the character stats summed every frame never compare a name; NoBuffAttribute until then.
     int attributeIndex = NoBuffAttribute;
@@ -82,8 +68,7 @@ struct BuffPowerUp
     bool operator==(const BuffPowerUp& other) const
     {
         return attribute == other.attribute && add == other.add && value == other.value &&
-               multipliedBy == other.multipliedBy && valueOf == other.valueOf && perSkillLevel == other.perSkillLevel &&
-               totalMaximum == other.totalMaximum;
+               multipliedBy == other.multipliedBy && valueOf == other.valueOf;
     }
 };
 
@@ -120,9 +105,6 @@ struct BuffDefinition
     int tier = 0;
     // No icon on the buff strip.
     bool hidden = false;
-    // The time bar under its icon, its countdown and its tooltip's time line, when its time is known (buffs design
-    // B4 to B7); false hides them.
-    bool showTime = true;
     // The skill a right-click on its icon asks to cancel; 0 when it can't be cancelled.
     int cancelSkill = 0;
 

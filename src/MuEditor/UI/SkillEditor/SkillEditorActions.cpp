@@ -11,8 +11,7 @@
 #include <string>
 #include <sstream>
 
-#include "Data/DataHandler/SkillData/SkillDataExportAsCSV.h"
-#include "Data/DataHandler/SkillData/SkillStorage.h"
+#include "Data/DataHandler/SkillData/SkillDataHandler.h"
 
 extern std::wstring g_strSelectedML;
 
@@ -135,16 +134,57 @@ void CSkillEditorActions::RenderSaveButton()
 
     if (ImGui::Button(I18N::Editor::SaveSkills))
     {
-        std::string error;
-        if (Data::Skills::SaveSkills(error))
+        wchar_t fileName[256];
+        swprintf_s(fileName, _countof(fileName), L"Data\\Local\\%ls\\Skill_%ls.bmd", g_strSelectedML.c_str(), g_strSelectedML.c_str());
+
+        std::string changeLog;
+        if (g_SkillDataHandler.Save(fileName, &changeLog))
         {
-            g_MuEditorConsoleUI.LogEditor("Saved the skills to " + Data::Skills::GetSkillsFile().generic_string());
+            // Log change details first, then save completion message
+            g_MuEditorConsoleUI.LogEditor(changeLog);
+            g_MuEditorConsoleUI.LogEditor("=== SAVE COMPLETED ===");
             ImGui::OpenPopup("Save Success");
         }
         else
         {
-            g_MuEditorConsoleUI.LogEditor(std::string(I18N::Editor::FailedToSaveSkills) + ": " + error);
-            ImGui::OpenPopup("Save Failed");
+            // Check if it failed due to no changes
+            if (!changeLog.empty() && changeLog.find("No changes") != std::string::npos)
+            {
+                g_MuEditorConsoleUI.LogEditor(changeLog);
+            }
+            else
+            {
+                g_MuEditorConsoleUI.LogEditor(I18N::Editor::FailedToSaveItems);
+                ImGui::OpenPopup("Save Failed");
+            }
+        }
+    }
+
+    ImGui::PopStyleColor(2);
+}
+
+void CSkillEditorActions::RenderExportLegacyButton()
+{
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.6f, 0.4f, 0.8f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.7f, 0.5f, 0.9f, 1.0f));
+
+    if (ImGui::Button(I18N::Editor::ExportAsS6E3))
+    {
+        wchar_t fileName[256];
+        swprintf_s(fileName, _countof(fileName), L"Data\\Local\\%ls\\Skill_S6E3.bmd", g_strSelectedML.c_str());
+
+        if (g_SkillDataHandler.ExportAsS6E3(fileName))
+        {
+            std::string filename_str = "Skill_" +
+                std::string(g_strSelectedML.begin(), g_strSelectedML.end()) +
+                "_Legacy.bmd";
+            g_MuEditorConsoleUI.LogEditor("Exported skills as legacy format (32-byte names): " + filename_str);
+            ImGui::OpenPopup("Export S6E3 Success");
+        }
+        else
+        {
+            g_MuEditorConsoleUI.LogEditor(I18N::Editor::FailedToExportAsS6E3Format);
+            ImGui::OpenPopup("Export S6E3 Failed");
         }
     }
 
@@ -161,7 +201,7 @@ void CSkillEditorActions::RenderExportCSVButton()
         wchar_t fileName[256];
         swprintf_s(fileName, _countof(fileName), L"Data\\Local\\%ls\\Skills.csv", g_strSelectedML.c_str());
 
-        if (SkillDataExportAsCSV::ExportToCsv(fileName))
+        if (g_SkillDataHandler.ExportToCsv(fileName))
         {
             std::string filename_str = "Skills_" +
                 std::string(g_strSelectedML.begin(), g_strSelectedML.end()) + ".csv";
@@ -186,6 +226,8 @@ void CSkillEditorActions::RenderExportCSVButton()
 void CSkillEditorActions::RenderAllButtons()
 {
     RenderSaveButton();
+    ImGui::SameLine();
+    RenderExportLegacyButton();
     ImGui::SameLine();
     RenderExportCSVButton();
 }

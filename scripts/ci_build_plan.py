@@ -71,6 +71,10 @@ def needs_native_build(paths):
 
 
 def build_plan(event_name, ref, repository, event, paths):
+    # MU Antiga Forja: manual Windows artifact build of the v1.51.0 base in our fork.
+    if (event_name == "workflow_dispatch" and repository == "miraiumoficial/MuMain"
+            and ref == "refs/heads/banco-joias-build-v151"):
+        return {"linux": False, "macos": False, "windows": True, "release": True}
     if event_name in RELEASE_EVENTS and ref != MAIN_REF:
         raise ValueError("Run scheduled/manual release builds from main only")
     release = event_name in RELEASE_EVENTS and repository == UPSTREAM_REPOSITORY

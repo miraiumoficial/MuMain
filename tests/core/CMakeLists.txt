@@ -124,14 +124,6 @@ mu_add_test(
 )
 
 mu_add_test(
-    NAME test_file_stamp
-    SOURCES
-        test_file_stamp.cpp
-    LINK_LIBS
-        MuClient
-)
-
-mu_add_test(
     NAME test_staged_load
     SOURCES
         test_staged_load.cpp
@@ -180,23 +172,6 @@ mu_add_test(
     NAME test_automation_ranges
     SOURCES
         test_automation_ranges.cpp
-)
-
-mu_add_test(
-    NAME test_server_reply_watch
-    SOURCES
-        test_server_reply_watch.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Automation/ServerReplyWatch.cpp
-)
-
-# An input source outside the devices holding keys for IsKeyDown.
-mu_add_test(
-    NAME test_held_key_query
-    SOURCES
-        test_held_key_query.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
-    LINK_LIBS
-        MuClient
 )
 
 # The injected input paths in Winmain exist only in builds with the control
@@ -255,13 +230,6 @@ mu_add_test(
     NAME zen_amount_tests
     SOURCES
         test_zen_amount.cpp
-)
-
-mu_add_test(
-    NAME key_binding_tests
-    SOURCES
-        test_key_bindings.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/Core/Input/KeyBindingTable.cpp
 )
 
 mu_add_test(

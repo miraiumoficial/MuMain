@@ -20,7 +20,6 @@
 #include "Engine/Object/ZzzInterface.h"
 #include "GameLogic/Combat/ClassAttack.h"
 #include "GameLogic/Combat/CombatTarget.h"
-#include "GameLogic/Combat/SummonerCastAction.h"
 #include "GameLogic/Combat/SkillExecution.h"
 #include "Core/Input/ImeInput.h"
 #include "Engine/Object/ZzzInventory.h"
@@ -583,8 +582,8 @@ void UseSkillElf(CHARACTER* c, OBJECT* o)
     case AT_SKILL_ICE_ARROW:
     case AT_SKILL_ICE_ARROW_STR:
     {
-        int Dexterity;
-        const int notDexterity = 646;
+        WORD Dexterity;
+        const WORD notDexterity = 646;
         Dexterity = CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity;
         if (Dexterity < notDexterity)
         {
@@ -714,16 +713,43 @@ void UseSkillSummon(CHARACTER* pCha, OBJECT* pObj)
     break;
     case AT_SKILL_ALICE_BERSERKER:
     case AT_SKILL_ALICE_BERSERKER_STR:
-    case AT_SKILL_BerserkerProficiency:
         LetHeroStop();
-        GameLogic::Combat::PlaySummonerCastAction(pCha, iSkill);
+        switch (pCha->Helper.Type)
+        {
+        case MODEL_HORN_OF_UNIRIA:
+            SetAction(pObj, PLAYER_SKILL_SLEEP_UNI);
+            break;
+        case MODEL_HORN_OF_DINORANT:
+            SetAction(pObj, PLAYER_SKILL_SLEEP_DINO);
+            break;
+        case MODEL_HORN_OF_FENRIR:
+            SetAction(pObj, PLAYER_SKILL_SLEEP_FENRIR);
+            break;
+        default:
+            SetAction(pObj, PLAYER_SKILL_SLEEP);
+            break;
+        }
         SendRequestMagic(iSkill, HeroKey);
         break;
     case AT_SKILL_ALICE_WEAKNESS:
     case AT_SKILL_ALICE_ENERVATION:
         LetHeroStop();
         SendRequestMagicContinue(iSkill, pCha->PositionX, pCha->PositionY, (BYTE)(pObj->Angle[2] / 360.f * 256.f), 0, 0, 0xffff, 0);
-        GameLogic::Combat::PlaySummonerCastAction(pCha, iSkill);
+        switch (pCha->Helper.Type)
+        {
+        case MODEL_HORN_OF_UNIRIA:
+            SetAction(pObj, PLAYER_SKILL_SLEEP_UNI);
+            break;
+        case MODEL_HORN_OF_DINORANT:
+            SetAction(pObj, PLAYER_SKILL_SLEEP_DINO);
+            break;
+        case MODEL_HORN_OF_FENRIR:
+            SetAction(pObj, PLAYER_SKILL_SLEEP_FENRIR);
+            break;
+        default:
+            SetAction(pObj, PLAYER_SKILL_SLEEP);
+            break;
+        }
         break;
     }
 

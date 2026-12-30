@@ -3,10 +3,6 @@
 #include "TextFile.h"
 
 #include "Core/Content/ContentStore.h"
-#include "Data/DataHandler/ContentSave.h"
-#include "Data/DataHandler/TableFile.h"
-
-#include <SDL3/SDL_log.h>
 
 #include <cstddef>
 #include <fstream>
@@ -39,11 +35,6 @@ std::optional<std::string> ReadFileBytes(const std::filesystem::path& path)
     return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 }
 
-bool WriteDiskFile(const std::filesystem::path& path, std::string_view text, std::string& error)
-{
-    return WriteTemporaryFile(path, text, error) && ReplaceWithTemporaryFile(path, error);
-}
-
 // Gives the file the content it had: `bytes`, or none for a file that was not
 // there. False when it could not.
 bool PutBack(const std::filesystem::path& path, const std::optional<std::string>& bytes)
@@ -56,58 +47,12 @@ bool PutBack(const std::filesystem::path& path, const std::optional<std::string>
         return !error;
     }
     std::string error;
-    return WriteDiskFile(path, *bytes, error);
-}
-
-// The file goes; false, with the reason in `error`, when it could not.
-bool RemoveFile(const std::filesystem::path& path, std::string& error)
-{
-    Content::RefreshAfterWrite refresh;
-    std::error_code fileError;
-    std::filesystem::remove(path, fileError);
-    if (fileError)
-    {
-        error = "could not be removed: " + fileError.message();
-        return false;
-    }
-    return true;
-}
-
-// Each file's save (ContentSave.h); false with the file and the reason when one can't be saved.
-bool PlanSaves(std::span<const TextFileToWrite> files, std::vector<ContentSave>& saves, std::filesystem::path& failed,
-               std::string& error)
-{
-    for (const TextFileToWrite& file : files)
-    {
-        std::optional<ContentSave> save = PlanContentSave(file.path, std::string(file.text), nullptr, error);
-        if (!save)
-        {
-            failed = file.path;
-            return false;
-        }
-        saves.push_back(std::move(*save));
-    }
-    return true;
+    return WriteTextFile(path, *bytes, error);
 }
 } // namespace
 
 std::optional<std::string> ReadTextFile(const std::filesystem::path& path)
 {
-    if (path.is_relative() && path.extension() == ".json")
-    {
-        const std::u8string name = path.generic_u8string();
-        if (const std::optional<TableLayout> layout =
-                TableLayoutOf(std::string_view(reinterpret_cast<const char*>(name.data()), name.size())))
-        {
-            std::vector<std::string> problems;
-            std::optional<std::string> table = ReadTableFile(path, *layout, problems);
-            for (const std::string& problem : problems)
-            {
-                SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Table: %s", problem.c_str());
-            }
-            return table;
-        }
-    }
     std::optional<std::string> text = Content::ReadFile(path);
     if (text && text->starts_with(Utf8ByteOrderMark))
     {
@@ -160,65 +105,49 @@ bool ReplaceWithTemporaryFile(const std::filesystem::path& path, std::string& er
 
 bool WriteTextFile(const std::filesystem::path& path, std::string_view text, std::string& error)
 {
-    const std::optional<ContentSave> save = PlanContentSave(path, std::string(text), nullptr, error);
-    if (!save)
-    {
-        return false;
-    }
-    if (!save->text)
-    {
-        return !save->current || RemoveFile(save->file, error);
-    }
-    return WriteDiskFile(save->file, *save->text, error);
+    return WriteTemporaryFile(path, text, error) && ReplaceWithTemporaryFile(path, error);
 }
 
 bool WriteTextFiles(std::span<const TextFileToWrite> files, std::filesystem::path& failed, std::string& error)
 {
-    std::vector<ContentSave> saves;
-    if (!PlanSaves(files, saves, failed, error))
-    {
-        return false;
-    }
-
     std::error_code ignored;
     std::vector<std::optional<std::string>> before;
-    before.reserve(saves.size());
-    for (const ContentSave& save : saves)
+    before.reserve(files.size());
+    for (const TextFileToWrite& file : files)
     {
-        before.push_back(ReadFileBytes(save.file));
+        before.push_back(ReadFileBytes(file.path));
     }
 
-    for (std::size_t index = 0; index < saves.size(); ++index)
+    for (std::size_t index = 0; index < files.size(); ++index)
     {
-        if (!saves[index].text || WriteTemporaryFile(saves[index].file, *saves[index].text, error))
+        if (WriteTemporaryFile(files[index].path, files[index].text, error))
         {
             continue;
         }
-        failed = GetTemporaryPath(saves[index].file);
+        failed = GetTemporaryPath(files[index].path);
         for (std::size_t written = 0; written < index; ++written)
         {
-            std::filesystem::remove(GetTemporaryPath(saves[written].file), ignored);
+            std::filesystem::remove(GetTemporaryPath(files[written].path), ignored);
         }
         return false;
     }
 
-    for (std::size_t index = 0; index < saves.size(); ++index)
+    for (std::size_t index = 0; index < files.size(); ++index)
     {
-        const ContentSave& save = saves[index];
-        if (save.text ? ReplaceWithTemporaryFile(save.file, error) : (!before[index] || RemoveFile(save.file, error)))
+        if (ReplaceWithTemporaryFile(files[index].path, error))
         {
             continue;
         }
-        failed = save.file;
-        for (std::size_t later = index + 1; later < saves.size(); ++later)
+        failed = files[index].path;
+        for (std::size_t later = index + 1; later < files.size(); ++later)
         {
-            std::filesystem::remove(GetTemporaryPath(saves[later].file), ignored);
+            std::filesystem::remove(GetTemporaryPath(files[later].path), ignored);
         }
         for (std::size_t replaced = 0; replaced < index; ++replaced)
         {
-            if (!PutBack(saves[replaced].file, before[replaced]))
+            if (!PutBack(files[replaced].path, before[replaced]))
             {
-                error += "; " + saves[replaced].file.generic_string() + " could not be put back";
+                error += "; " + files[replaced].path.generic_string() + " could not be put back";
             }
         }
         return false;

@@ -1,6 +1,5 @@
 
 #include "stdafx.h"
-#include "Core/Input/KeyBindings.h"
 #include "Core/Content/ContentStore.h"
 #include "Data/DataHandler/DataFileIO.h"
 #include "UI/Placement/WindowPlacement.h"
@@ -19,7 +18,6 @@
 
 #include "Core/Utilities/StringUtils.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
-#include "Render/Sprites/TextureDecode.h"
 #include "UI/HUD/MiniMapLayout.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlNativeTextSize.h"
@@ -162,7 +160,7 @@ bool mu::ui::window::CMiniMap::UpdateKeyEvent()
 {
     if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MINI_MAP))
     {
-        if (IsPress(VK_ESCAPE) == true || Core::Input::IsActionPressed(Core::Input::KeyAction::MiniMap))
+        if (IsPress(VK_ESCAPE) == true || IsPress(VK_TAB) == true)
         {
             g_pNewUISystem->Hide(mu::ui::window::INTERFACE_MINI_MAP);
             PlayBuffer(SOUND_CLICK01);
@@ -196,9 +194,8 @@ void mu::ui::window::CMiniMap::LoadImages(const wchar_t* Filename)
 {
     wchar_t Fname[300];
     int i = 0;
-    // The texture the document asks for (a .tga name: mini_map.png or mini_map.OZT, Render/Textures/TextureForms.h).
-    mu_swprintf(Fname, L"Data\\%ls\\mini_map.tga", Filename);
-    if (!Render::Sprites::TextureFileExists(Fname))
+    mu_swprintf(Fname, L"Data\\%ls\\mini_map.ozt", Filename);
+    if (Content::Probe(Fname) != Content::Found::File)
     {
         m_bSuccess = false;
         m_WorldName.clear();
@@ -211,8 +208,7 @@ void mu::ui::window::CMiniMap::LoadImages(const wchar_t* Filename)
         m_WorldName = Filename;
     }
 
-    mu_swprintf(Fname, L"Data\\Local\\%ls\\Minimap\\Minimap_%ls_%ls.bmd", g_strSelectedML.c_str(), Filename,
-                g_strSelectedML.c_str());
+    mu_swprintf(Fname, L"Data\\Local\\%ls\\Minimap\\Minimap_%ls_%ls.bmd", g_strSelectedML.c_str(), Filename, g_strSelectedML.c_str());
 
     for (i = 0; i < MAX_MINI_MAP_DATA; i++)
     {
@@ -241,7 +237,7 @@ void mu::ui::window::CMiniMap::LoadImages(const wchar_t* Filename)
             {
                 BuxConvert(pSeek, Size);
 
-                MINI_MAP_FILE current{};
+                MINI_MAP_FILE current{ };
                 auto target = &(m_Mini_Map_Data[i]);
                 memcpy(&current, pSeek, Size);
                 memcpy(target, pSeek, Size);
@@ -305,8 +301,8 @@ void mu::ui::window::CMiniMap::BindRmlModel(Rml::DataModelConstructor& c, MiniMa
     c.Bind("hint_width", &model.hintWidth);
     c.Bind("hint_height", &model.hintHeight);
 
-    c.BindEventCallback("minimap_close",
-                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { m_PendingClose = true; });
+    c.BindEventCallback("minimap_close", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        { m_PendingClose = true; });
 }
 
 void mu::ui::window::CMiniMap::BuildRmlUi()
@@ -337,8 +333,7 @@ void mu::ui::window::CMiniMap::SyncRmlModel()
 void mu::ui::window::CMiniMap::SyncScreen()
 {
     UI::RmlBridge::SyncNativeTextSize(m_RmlView.Binder());
-    Sync(m_RmlView.Binder(), &MiniMapRmlModel::closeHint, "close_hint",
-         StringUtils::WideToNarrow(I18N::Game::Close388));
+    Sync(m_RmlView.Binder(), &MiniMapRmlModel::closeHint, "close_hint", StringUtils::WideToNarrow(I18N::Game::Close388));
 
     // The border tiles depend on the screen alone: rebuilt when it changes, or when a theme reload
     // left the model empty.

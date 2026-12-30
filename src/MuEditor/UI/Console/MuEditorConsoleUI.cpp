@@ -208,14 +208,13 @@ void CMuEditorConsoleUI::Initialize()
     localtime_s(&timeinfo, &now);
 
     std::ostringstream filename;
-    filename << "MuEditor_" << std::setfill('0') << std::setw(4) << (timeinfo.tm_year + 1900) << std::setfill('0')
-             << std::setw(2) << (timeinfo.tm_mon + 1) << std::setfill('0') << std::setw(2) << timeinfo.tm_mday
+    filename << "MuEditor\\MuEditor_"
+             << std::setfill('0') << std::setw(4) << (timeinfo.tm_year + 1900)
+             << std::setfill('0') << std::setw(2) << (timeinfo.tm_mon + 1)
+             << std::setfill('0') << std::setw(2) << timeinfo.tm_mday
              << ".log";
 
-    const std::filesystem::path logDir = "MuEditor";
-    std::error_code error;
-    std::filesystem::create_directories(logDir, error);
-    m_strLogFilePath = (logDir / filename.str()).string();
+    m_strLogFilePath = filename.str();
 
     // Open in append mode to continue writing to today's log
     m_logFile.open(m_strLogFilePath, std::ios::app);

@@ -18,16 +18,13 @@
 #include "Data/GameData/EffectData/Shines.h"
 #include "Data/GameData/ItemData/ItemDatabase.h"
 #include "Data/GameData/ItemData/ItemJsonCommon.h"
-#include "Data/GameData/ItemData/ItemModelSlots.h"
 #include "Data/GameData/LookData/LookJson.h"
 #include "Data/GameData/LookData/LookStore.h"
 #include "I18N/All.h"
 #include "Render/Items/ItemEffects.h"
 #include "Render/Items/ItemRenderStyles.h"
-#include "Render/Models/ZzzBMD.h"
 #include "imgui.h"
 
-#include <algorithm>
 #include <cstdio>
 #include <iterator>
 #include <map>
@@ -89,37 +86,17 @@ void Sliders(ModelDraft& draft, const char* label, std::array<double, Count>& va
     ImGui::PopID();
 }
 
-// A mesh of the selected item's model as the data writes it: the part's name when the model has one part of that
-// name, else the number (the item's values are its model's alone, so its own part names stand for its meshes).
-Data::MeshRef ItemMeshRef(int mesh)
+// A list of mesh numbers as text ("1, 3"), stored when it was left and reads as numbers; the number under the
+// mouse shows in the preview.
+void Numbers(ModelDraft& draft, const char* label, std::vector<int>& numbers)
 {
-    const BMD& model = Models[Data::Items::ToModelSlot(g_ItemSelection.GetItemType())];
-    if (mesh >= 0 && mesh < model.NumMeshs && static_cast<std::size_t>(mesh) < model.PartNames.size())
-    {
-        const std::string& name = model.PartNames[static_cast<std::size_t>(mesh)];
-        if (Data::IsPartName(name) && std::ranges::count(model.PartNames, name) == 1)
-        {
-            return Data::MeshRef(name);
-        }
-    }
-    return mesh;
-}
-
-// A list of meshes as text ("1, 3" or part names), stored when it was left; a typed number is written by its part's
-// name where the item's model has one. The number under the mouse shows in the preview.
-void Numbers(ModelDraft& draft, const char* label, std::vector<Data::MeshRef>& numbers)
-{
-    std::string text = NumberList::FormatMeshes(numbers);
+    std::string text = NumberList::Format(numbers);
     ImGui::SetNextItemWidth(Fields::ScaledWidth(ComboWidth));
     if (InputString(label, text))
     {
-        if (const std::optional<std::vector<Data::MeshRef>> parsed = NumberList::ParseMeshes(text))
+        if (const std::optional<std::vector<int>> parsed = NumberList::Parse(text))
         {
-            numbers.clear();
-            for (const Data::MeshRef& mesh : *parsed)
-            {
-                numbers.push_back(mesh.IsPart() ? mesh : ItemMeshRef(mesh.number));
-            }
+            numbers = *parsed;
         }
     }
     MeshFields::PointAtNumber(text);
@@ -128,64 +105,20 @@ void Numbers(ModelDraft& draft, const char* label, std::vector<Data::MeshRef>& n
 
 // A mesh number that may be left out: a checkbox, and the number when it is there, shown in the preview while
 // the mouse is on it.
-void OptionalInt(ModelDraft& draft, const char* label, std::optional<Data::MeshRef>& value)
+void OptionalInt(ModelDraft& draft, const char* label, std::optional<int>& value)
 {
     ImGui::PushID(label);
     bool present = value.has_value();
     if (ImGui::Checkbox("##Present", &present))
     {
-        value = present ? std::optional<Data::MeshRef>(ItemMeshRef(0)) : std::nullopt;
-        draft.AfterChange(true, label);
-    }
-    ImGui::SameLine();
-    if (value && value->IsPart())
-    {
-        // A part named by name is typed as a name or a number.
-        std::string typed;
-        if (InputStringOnLeave("##Part", label, value->part, typed))
-        {
-            if (const std::optional<Data::MeshRef> mesh = NumberList::ParseMesh(typed))
-            {
-                *value = mesh->IsPart() ? *mesh : ItemMeshRef(mesh->number);
-                draft.AfterChange(true, label);
-            }
-        }
-        ImGui::SameLine();
-        ImGui::TextUnformatted(label);
-    }
-    else if (value)
-    {
-        const int before = value->number;
-        Fields::Int(draft, label, value->number);
-        MeshFields::PointAtMesh(value->number);
-        if (value->number != before)
-        {
-            *value = ItemMeshRef(value->number);
-        }
-    }
-    else
-    {
-        ImGui::TextDisabled("%s", label);
-    }
-    ImGui::PopID();
-}
-
-// A value from 0 to 1 that may be left out: a checkbox, and the value when it is there.
-void OptionalUnit(ModelDraft& draft, const char* label, std::optional<double>& value, double initial)
-{
-    ImGui::PushID(label);
-    bool present = value.has_value();
-    if (ImGui::Checkbox("##Present", &present))
-    {
-        value = present ? std::optional<double>(initial) : std::nullopt;
+        value = present ? std::optional<int>(0) : std::nullopt;
         draft.AfterChange(true, label);
     }
     ImGui::SameLine();
     if (value)
     {
-        Fields::Double(draft, label, *value, "%.2f");
-        // Outside 0 to 1 the file would not load.
-        *value = std::clamp(*value, 0.0, 1.0);
+        Fields::Int(draft, label, *value);
+        MeshFields::PointAtMesh(*value);
     }
     else
     {
@@ -388,8 +321,6 @@ void RenderGround(ModelDraft& draft, ItemModelDefinition& model)
     }
     Fields::Check(draft, I18N::Editor::WornAsCloth, model.cloth);
     Fields::Double(draft, I18N::Editor::Specular, model.material.specular, "%.2f");
-    OptionalUnit(draft, I18N::Editor::Roughness, model.material.roughness, 0.5);
-    OptionalUnit(draft, I18N::Editor::Metallic, model.material.metallic, 1.0);
 }
 
 // The shine below +3 the glow names: one of the shine list (design L30), or none.

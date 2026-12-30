@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Data/GameData/Common/MeshRef.h"
 #include <array>
 #include <cstddef>
 #include <optional>
@@ -57,10 +56,8 @@ struct EffectCreateParams
     std::optional<double> scale;
     std::optional<double> velocity;
     std::optional<double> gravity;
-    // A number (-1 none, -2 every mesh) or the name of a part of the effect's model. A glow by part name is the
-    // part's first mesh: a glTF model gives each mesh its own texture slot, which the glow matches.
-    std::optional<Data::MeshRef> hiddenMesh;
-    std::optional<Data::MeshRef> blendMesh;
+    std::optional<int> hiddenMesh;
+    std::optional<int> blendMesh;
     std::optional<double> blendMeshLight;
     std::optional<double> alpha;
 

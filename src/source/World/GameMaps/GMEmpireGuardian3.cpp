@@ -235,9 +235,8 @@ bool GMEmpireGuardian3::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, StartRelative);
                     Vector(0.0f, 0.0f, 0.0f, EndRelative);
 
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Finger2Nub")], StartRelative,
-                                         StartPos, false);
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone22")], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[49], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[51], EndRelative, EndPos, false);
                     CreateObjectBlur(o, StartPos, EndPos, Light, 3, false, o->m_iAnimation + 1);
 
                     fAnimationFrame += fSpeedPerFrame;
@@ -273,10 +272,8 @@ bool GMEmpireGuardian3::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, vPosBlurRelative01);
                     Vector(0.0f, 0.0f, 0.0f, vPosBlurRelative02);
 
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Finger2Nub")], vPosBlurRelative01,
-                                         vPosBlur01, false);
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone22")], vPosBlurRelative02, vPosBlur02,
-                                         false);
+                    b->TransformPosition(BoneTransform[49], vPosBlurRelative01, vPosBlur01, false);
+                    b->TransformPosition(BoneTransform[51], vPosBlurRelative02, vPosBlur02, false);
 
                     CreateBlur(c, vPosBlur01, vPosBlur02, Light, 2);
 
@@ -326,10 +323,8 @@ bool GMEmpireGuardian3::MoveMonsterVisual(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, vPosBlurRelative01);
                     Vector(0.0f, 0.0f, 0.0f, vPosBlurRelative02);
 
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Finger2Nub")], vPosBlurRelative01,
-                                         vPosBlur01, false);
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone22")], vPosBlurRelative02, vPosBlur02,
-                                         false);
+                    b->TransformPosition(BoneTransform[49], vPosBlurRelative01, vPosBlur01, false);
+                    b->TransformPosition(BoneTransform[51], vPosBlurRelative02, vPosBlur02, false);
 
                     CreateBlur(c, vPosBlur01, vPosBlur02, Light, 2);
 
@@ -493,8 +488,8 @@ void GMEmpireGuardian3::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, StartRelative);
                     Vector(0.0f, 0.0f, 0.0f, EndRelative);
 
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone61")], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone62")], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[24], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[25], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 2, false, 1);
 
                     fAnimationFrame += fSpeedPerFrame;
@@ -517,8 +512,8 @@ void GMEmpireGuardian3::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, StartRelative);
                     Vector(0.0f, 0.0f, 0.0f, EndRelative);
 
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone59")], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone60")], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[43], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[44], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 2, false, 0);
                     // b->TransformPosition(BoneTransform[24], StartRelative, StartPos, false);
                     // b->TransformPosition(BoneTransform[25], EndRelative, EndPos, false);
@@ -546,11 +541,11 @@ void GMEmpireGuardian3::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, StartRelative);
                     Vector(0.0f, 0.0f, 0.0f, EndRelative);
 
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone59")], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone60")], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[43], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[44], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 2, false, 0);
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone61")], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone62")], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[24], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[25], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 2, false, 1);
 
                     fAnimationFrame += fSpeedPerFrame;
@@ -579,11 +574,11 @@ void GMEmpireGuardian3::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, StartRelative);
                     Vector(0.0f, 0.0f, 0.0f, EndRelative);
 
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone59")], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone60")], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[43], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[44], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 2, false, 10);
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone61")], StartRelative, StartPos, false);
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone62")], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[24], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[25], EndRelative, EndPos, false);
                     CreateBlur(c, StartPos, EndPos, Light, 2, false, 21);
 
                     fAnimationFrame += fSpeedPerFrame;
@@ -597,29 +592,25 @@ void GMEmpireGuardian3::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                             vRelative[0] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
                             vRelative[1] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
                             vRelative[2] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
-                            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone61")], vRelative, vPosition,
-                                                 false);
+                            b->TransformPosition(BoneTransform[24], vRelative, vPosition, false);
                             CreateParticleFpsChecked(BITMAP_FIRE, vPosition, o->Angle, o->Light, 0);
 
                             vRelative[0] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
                             vRelative[1] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
                             vRelative[2] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
-                            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone62")], vRelative, vPosition,
-                                                 false);
+                            b->TransformPosition(BoneTransform[25], vRelative, vPosition, false);
                             CreateParticleFpsChecked(BITMAP_FIRE, vPosition, o->Angle, o->Light, 0);
 
                             vRelative[0] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
                             vRelative[1] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
                             vRelative[2] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
-                            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone59")], vRelative, vPosition,
-                                                 false);
+                            b->TransformPosition(BoneTransform[43], vRelative, vPosition, false);
                             CreateParticleFpsChecked(BITMAP_FIRE, vPosition, o->Angle, o->Light, 0);
 
                             vRelative[0] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
                             vRelative[1] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
                             vRelative[2] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
-                            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone60")], vRelative, vPosition,
-                                                 false);
+                            b->TransformPosition(BoneTransform[44], vRelative, vPosition, false);
                             CreateParticleFpsChecked(BITMAP_FIRE, vPosition, o->Angle, o->Light, 0);
 
                             vec3_t vLight__;
@@ -628,29 +619,25 @@ void GMEmpireGuardian3::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                             vRelative[0] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
                             vRelative[1] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
                             vRelative[2] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
-                            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone61")], vRelative, vPosition,
-                                                 false);
+                            b->TransformPosition(BoneTransform[24], vRelative, vPosition, false);
                             CreateParticleFpsChecked(BITMAP_SMOKELINE2, vPosition, o->Angle, vLight__, 3);
 
                             vRelative[0] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
                             vRelative[1] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
                             vRelative[2] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
-                            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone62")], vRelative, vPosition,
-                                                 false);
+                            b->TransformPosition(BoneTransform[25], vRelative, vPosition, false);
                             CreateParticleFpsChecked(BITMAP_SMOKELINE2, vPosition, o->Angle, vLight__, 3);
 
                             vRelative[0] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
                             vRelative[1] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
                             vRelative[2] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
-                            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone59")], vRelative, vPosition,
-                                                 false);
+                            b->TransformPosition(BoneTransform[43], vRelative, vPosition, false);
                             CreateParticleFpsChecked(BITMAP_SMOKELINE2, vPosition, o->Angle, vLight__, 3);
 
                             vRelative[0] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
                             vRelative[1] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
                             vRelative[2] = ((Random::Rand() % iOffset) - iOffset * 0.5f);
-                            b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bone60")], vRelative, vPosition,
-                                                 false);
+                            b->TransformPosition(BoneTransform[44], vRelative, vPosition, false);
                             CreateParticleFpsChecked(BITMAP_SMOKELINE2, vPosition, o->Angle, vLight__, 3);
                         }
                     } // 검기
@@ -684,9 +671,8 @@ void GMEmpireGuardian3::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                     Vector(0.0f, 0.0f, 0.0f, StartRelative);
                     Vector(0.0f, 0.0f, 0.0f, EndRelative);
 
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("node_nail05")], StartRelative, StartPos,
-                                         false);
-                    b->TransformPosition(BoneTransform[b->FindBoneOrRoot("nail06")], EndRelative, EndPos, false);
+                    b->TransformPosition(BoneTransform[35], StartRelative, StartPos, false);
+                    b->TransformPosition(BoneTransform[36], EndRelative, EndPos, false);
                     // CreateBlur(c, StartPos, EndPos, Light, 6);
                     CreateBlur(c, EndPos, StartPos, Light, 6);
 
@@ -1123,8 +1109,7 @@ void GMEmpireGuardian3::RenderAfterObjectMesh(const OBJECT* o, DrawLook& look, B
                       look.blendMeshV);
         b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       look.blendMeshV);
-        b->RenderMesh(b->FindMesh("chocolumn04_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
-                      b->FindMesh("chocolumn04_R"), fLumi, look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 2, fLumi, look.blendMeshU, look.blendMeshV);
     }
     break;
 

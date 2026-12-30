@@ -1,7 +1,6 @@
 #include "stdafx.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Dialogs/MessageBox.h"
-#include "UI/Core/UiExtension.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/Scaling/UITransform.h"
 
@@ -154,7 +153,6 @@ bool CSystem::Create()
     if (g_MessageBox->Create(m_pNewUIMng) == false)
         return false;
 
-    mu::ui::NotifyWindowSystemCreated();
     return true;
 }
 
@@ -166,7 +164,6 @@ void CSystem::Release()
     }
 
     UnloadMainSceneInterface();
-    mu::ui::NotifyWindowSystemReleased();
     UI::Items::ReleaseCursorItemLayer();
     UI::Placement::Release();
     g_MessageBox->Release();
@@ -762,24 +759,24 @@ void CSystem::Show(DWORD dwKey)
     {
         if (IsVisible(INTERFACE_STORAGE))
         {
-            HideMuHelperBarForWideLayout();
+            Hide(INTERFACE_MU_HELPER_BAR);
         }
 
         if (IsVisible(INTERFACE_MYSHOP_INVENTORY))
         {
-            HideMuHelperBarForWideLayout();
+            Hide(INTERFACE_MU_HELPER_BAR);
         }
         if (IsVisible(INTERFACE_NPCSHOP))
         {
-            HideMuHelperBarForWideLayout();
+            Hide(INTERFACE_MU_HELPER_BAR);
         }
         if (IsVisible(INTERFACE_MIXINVENTORY))
         {
-            HideMuHelperBarForWideLayout();
+            Hide(INTERFACE_MU_HELPER_BAR);
         }
         if (IsVisible(INTERFACE_TRADE))
         {
-            HideMuHelperBarForWideLayout();
+            Hide(INTERFACE_MU_HELPER_BAR);
         }
     }
     else if (dwKey == INTERFACE_CHARACTER)
@@ -788,7 +785,7 @@ void CSystem::Show(DWORD dwKey)
 
         if (IsVisible(INTERFACE_INVENTORY) && IsVisible(INTERFACE_INVENTORY_EXT))
         {
-            HideMuHelperBarForWideLayout();
+            Hide(INTERFACE_MU_HELPER_BAR);
         }
         g_pCharacterInfoWindow->OpenningProcess();
     }
@@ -824,7 +821,7 @@ void CSystem::Show(DWORD dwKey)
         if (isExtendedInventoryOpen)
         {
             Show(INTERFACE_INVENTORY_EXT);
-            HideMuHelperBarForWideLayout();
+            Hide(INTERFACE_MU_HELPER_BAR);
         }
         else
         {
@@ -840,7 +837,7 @@ void CSystem::Show(DWORD dwKey)
             m_pNewUIMng->ShowInterface(INTERFACE_INVENTORY_EXT, false);
         }
 
-        HideMuHelperBarForWideLayout();
+        Hide(INTERFACE_MU_HELPER_BAR);
 
         m_pNewUIMng->ShowInterface(INTERFACE_STORAGE_EXT);
         g_pMainFrame->SetBtnState(MAINFRAME_BTN_MYINVEN, true);
@@ -853,7 +850,7 @@ void CSystem::Show(DWORD dwKey)
         if (isExtendedInventoryOpen)
         {
             Show(INTERFACE_INVENTORY_EXT);
-            HideMuHelperBarForWideLayout();
+            Hide(INTERFACE_MU_HELPER_BAR);
         }
         else
         {
@@ -1269,7 +1266,6 @@ void CSystem::Hide(DWORD dwKey)
         {
             Hide(INTERFACE_INVENTORY_EXT);
         }
-        m_pNewUIMng->ShowInterface(INTERFACE_STORAGE_EXT, false);
         m_pNewUIMng->ShowInterface(INTERFACE_INVENTORY, false);
         Show(INTERFACE_MU_HELPER_BAR);
     }
@@ -1487,10 +1483,6 @@ void CSystem::Hide(DWORD dwKey)
     {
         m_pNewEmpireGuardianNPC->ClosingProcess();
     }
-    else if (dwKey == INTERFACE_CURSEDTEMPLE_NPC)
-    {
-        m_pNewCursedTempleEnterWindow->ClosingProcess();
-    }
     else if (dwKey == INTERFACE_EMPIREGUARDIAN_TIMER)
     {
         m_pNewEmpireGuardianTimer->ClosingProcess();
@@ -1671,7 +1663,6 @@ void CSystem::SyncMainSceneHudVisibility()
         m_pNewChatLogWindow->SyncDocVisibility(sceneAllowsShow);
     if (m_pNewSystemLogWindow)
         m_pNewSystemLogWindow->SyncDocVisibility(sceneAllowsShow);
-    mu::ui::NotifyHudVisibility(sceneAllowsShow);
 }
 
 void CSystem::UpdateMuHelperBarVisibilityForLayoutChange(DWORD dwKey)
@@ -1692,17 +1683,9 @@ void CSystem::SyncMuHelperBarVisibility()
     m_pNewUIMng->ShowInterface(INTERFACE_MU_HELPER_BAR, !ShouldHideMuHelperBar());
 }
 
-void CSystem::HideMuHelperBarForWideLayout()
-{
-    if (!UI::RmlBridge::ThemeKeepsHelperBar())
-    {
-        Hide(INTERFACE_MU_HELPER_BAR);
-    }
-}
-
 bool CSystem::ShouldHideMuHelperBar()
 {
-    if (!m_pNewUIMng || UI::RmlBridge::ThemeKeepsHelperBar())
+    if (!m_pNewUIMng)
     {
         return false;
     }

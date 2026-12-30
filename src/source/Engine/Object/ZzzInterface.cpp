@@ -5,7 +5,6 @@
 #include <exception>
 #include "Core/Text/Utf8.h"
 #include "Guild/GuildTypes.h"
-#include "Core/Input/KeyBindings.h"
 #include "Core/Input/KeyState.h"
 #include "Core/Platform/Imm.h"
 #include "UI/Core/UIManager.h"
@@ -19,7 +18,6 @@
 #include "Engine/Object/ZzzObject.h"
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/PlayerActionState.h"
-#include "Engine/Object/TeleportState.h"
 #include "Render/Textures/ZzzTexture.h"
 #include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/ZzzInterface.h"
@@ -80,14 +78,12 @@
 #include "Scenes/SceneCommon.h"
 #include "Render/Text/CUIRenderText.h"
 #include "Engine/Object/EnhancedMovement.h"
-#include "Engine/Object/Movement/WasdWalk.h"
 #include "Engine/Object/Movement/FrameTime.h"
 #include "Engine/Object/Movement/FlightFeel.h"
 #include "Engine/Object/Movement/HeroLook.h"
 #include "Engine/Object/Movement/Momentum.h"
 #include "Engine/Object/Movement/SlopeLean.h"
 #include "Engine/Object/Movement/TurnLag.h"
-#include "Data/GameData/SkillData/SkillDatabase.h"
 
 #include <iterator>
 
@@ -342,6 +338,8 @@ void RenderInputText(int x, int y, int Index, int Gold)
     }
 }
 
+extern int  AlphaBlendType;
+
 void RenderTipText(int sx, int sy, const wchar_t* Text)
 {
     g_pRenderText->SetFont(g_hFont);
@@ -557,9 +555,7 @@ bool CheckAttack_Fenrir(CHARACTER* c)
     }
     else if (::IsStrifeMap(gMapManager.WorldActive) && c != Hero && c->m_byGensInfluence != Hero->m_byGensInfluence)
     {
-        if (((wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) == 0) ||
-             (g_pPartyManager->IsPartyMember(SelectedCharacter))) &&
-            (Core::Input::IsActionDown(Core::Input::KeyAction::ForceAttack)))
+        if (((wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) == 0) || (g_pPartyManager->IsPartyMember(SelectedCharacter))) && (Core::Input::IsKeyDown(VK_CONTROL)))
         {
             return true;
         }
@@ -686,8 +682,7 @@ bool CheckAttack_Fenrir(CHARACTER* c)
                 return false;
             }
         }
-        else if (c->PK >= PVP_MURDERER2 ||
-                 (Core::Input::IsActionDown(Core::Input::KeyAction::ForceAttack) && c != Hero))
+        else if (c->PK >= PVP_MURDERER2 || (Core::Input::IsKeyDown(VK_CONTROL) && c != Hero))
         {
             return true;
         }
@@ -742,12 +737,12 @@ bool CheckAttack()
         {
             return false;
         }
-        if (Core::Input::IsActionDown(Core::Input::KeyAction::ItemNames))
+        if (Core::Input::IsKeyDown(VK_MENU))
         {
             return false;
         }
 
-        if (Core::Input::IsActionDown(Core::Input::KeyAction::ForceAttack))
+        if (Core::Input::IsKeyDown(VK_CONTROL))
         {
             if (EnableGuildWar)
             {
@@ -926,8 +921,7 @@ bool CheckAttack()
                 return false;
             }
         }
-        else if (c->PK >= PVP_MURDERER2 ||
-                 (Core::Input::IsActionDown(Core::Input::KeyAction::ForceAttack) && c != Hero))
+        else if (c->PK >= PVP_MURDERER2 || (Core::Input::IsKeyDown(VK_CONTROL) && c != Hero))
         {
             return true;
         }
@@ -1002,8 +996,7 @@ int	getTargetCharacterKey(CHARACTER* c, int selected)
         return -1;
     }
 
-    if (::IsStrifeMap(gMapManager.WorldActive) && sc != Hero && sc->m_byGensInfluence != Hero->m_byGensInfluence &&
-        !Core::Input::IsActionDown(Core::Input::KeyAction::ItemNames))
+    if (::IsStrifeMap(gMapManager.WorldActive) && sc != Hero && sc->m_byGensInfluence != Hero->m_byGensInfluence && !Core::Input::IsKeyDown(VK_MENU))
     {
         if (sc->GuildRelationShip == GR_NONE && !g_pPartyManager->IsPartyMember(SelectedCharacter))
         {
@@ -1013,7 +1006,7 @@ int	getTargetCharacterKey(CHARACTER* c, int selected)
         if ((wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) == 0) ||
             g_pPartyManager->IsPartyMember(SelectedCharacter))
         {
-            if (Core::Input::IsActionDown(Core::Input::KeyAction::ForceAttack))
+            if (Core::Input::IsKeyDown(VK_CONTROL))
             {
                 return sc->Key;
             }
@@ -1022,8 +1015,7 @@ int	getTargetCharacterKey(CHARACTER* c, int selected)
         }
     }
 
-    if ((sc->PK >= PVP_MURDERER2 && sc->Object.Kind == KIND_PLAYER) ||
-        (Core::Input::IsActionDown(Core::Input::KeyAction::ForceAttack) && sc != Hero))
+    if ((sc->PK >= PVP_MURDERER2 && sc->Object.Kind == KIND_PLAYER) || (Core::Input::IsKeyDown(VK_CONTROL) && sc != Hero))
     {
         return sc->Key;
     }
@@ -3182,8 +3174,6 @@ void MoveHero()
 
     CheckGate();
 
-    const bool wasdSteering = Engine::Characters::UpdateWasdWalk(c, o);
-
     // Core::Input::IsMouseOverUI() added as a 4th gate here too -- same rationale as the duplicate
     // check in Attack() above and Input/Selection.cpp's SelectObjects(): MouseOnWindow/
     // CheckMouseUse() alone don't reliably know about RmlUi-rendered content (an RmlUi-migrated
@@ -3191,7 +3181,7 @@ void MoveHero()
     // click landing on one -- COptionWindow being the concrete case that surfaced this -- fell
     // through and moved the character instead of being consumed by the window. IsMouseOverUI()
     // queries RmlUi's own hover chain directly, sidestepping that per-window bookkeeping.
-    if (!wasdSteering && !MouseOnWindow && false == g_pNewUISystem->CheckMouseUse() && !Core::Input::IsMouseOverUI())
+    if (!MouseOnWindow && false == g_pNewUISystem->CheckMouseUse() && !Core::Input::IsMouseOverUI())
     {
         bool Success = false;
         if (MouseUpdateTime >= MouseUpdateTimeMax && !s_bIgnoreHeldClickAfterNpcTalk)
@@ -3255,19 +3245,17 @@ void MoveHero()
                     SendMove(c, o);
             }
         }
-        // The teleport check covers the mounted stances too: a mounted hero is back in
-        // its stand pose while still invisible mid-teleport, and must not walk then.
-        else if (Success && !Engine::Object::IsMidTeleport(o->Teleport, o->Alpha) &&
-                 ((o->CurrentAction != PLAYER_SHOCK && !Engine::Object::IsAttackAction(o->CurrentAction) &&
-                   (o->CurrentAction < PLAYER_SKILL_SLEEP || o->CurrentAction > PLAYER_SKILL_LIGHTNING_SHOCK) &&
-                   o->CurrentAction != PLAYER_RECOVER_SKILL &&
-                   (o->CurrentAction < PLAYER_SKILL_THRUST || o->CurrentAction > PLAYER_SKILL_HP_UP_OURFORCES)) ||
-                  (o->CurrentAction >= PLAYER_STOP_TWO_HAND_SWORD_TWO &&
-                   o->CurrentAction <= PLAYER_RUN_TWO_HAND_SWORD_TWO) ||
-                  (o->CurrentAction >= PLAYER_DARKLORD_STAND && o->CurrentAction <= PLAYER_RUN_RIDE_HORSE) ||
-                  (o->CurrentAction >= PLAYER_FENRIR_RUN && o->CurrentAction <= PLAYER_FENRIR_WALK_ONE_LEFT) ||
-                  (o->CurrentAction >= PLAYER_RAGE_FENRIR_WALK &&
-                   o->CurrentAction <= PLAYER_RAGE_FENRIR_STAND_ONE_LEFT)))
+        else if (Success &&
+            ((o->CurrentAction != PLAYER_SHOCK && (o->Teleport != TELEPORT_BEGIN && o->Teleport != TELEPORT && o->Alpha >= 0.7f) &&
+                !Engine::Object::IsAttackAction(o->CurrentAction)
+                && (o->CurrentAction<PLAYER_SKILL_SLEEP || o->CurrentAction>PLAYER_SKILL_LIGHTNING_SHOCK)
+                && o->CurrentAction != PLAYER_RECOVER_SKILL
+                && (o->CurrentAction<PLAYER_SKILL_THRUST || o->CurrentAction>PLAYER_SKILL_HP_UP_OURFORCES))
+                || (o->CurrentAction >= PLAYER_STOP_TWO_HAND_SWORD_TWO && o->CurrentAction <= PLAYER_RUN_TWO_HAND_SWORD_TWO)
+                || (o->CurrentAction >= PLAYER_DARKLORD_STAND && o->CurrentAction <= PLAYER_RUN_RIDE_HORSE)
+                || (o->CurrentAction >= PLAYER_FENRIR_RUN && o->CurrentAction <= PLAYER_FENRIR_WALK_ONE_LEFT)
+                || (o->CurrentAction >= PLAYER_RAGE_FENRIR_WALK && o->CurrentAction <= PLAYER_RAGE_FENRIR_STAND_ONE_LEFT)
+                ))
         {
             int RightType = CharacterMachine->Equipment[EQUIPMENT_WEAPON_RIGHT].Type;
             int LeftType = CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT].Type;
@@ -3436,7 +3424,7 @@ void MoveHero()
                     c->MovementType = MOVEMENT_MOVE;
                 }
             }
-            else if (!Core::Input::IsActionDown(Core::Input::KeyAction::StandAndAttack))
+            else if (!Core::Input::IsKeyDown(VK_SHIFT))
             {
                 RenderTerrain(true);
 
@@ -3517,11 +3505,11 @@ static void UseBattleMasterSkill(void)
         return;
     }
 
-    int MaxKillCount = g_SkillDatabase.Get(Hero->GuildSkill).KillCount;
+    int MaxKillCount = SkillAttribute[Hero->GuildSkill].KillCount;
 
     if (Hero->GuildMasterKillCount >= MaxKillCount)
     {
-        if (Core::Input::IsActionDown(Core::Input::KeyAction::GuildSkill))
+        if (Core::Input::IsKeyDown(VK_SHIFT))
         {
             if (Hero->BackupCurrentSkill == 255)
             {
@@ -3605,17 +3593,18 @@ void MoveInterface()
     {
         if (gMapManager.InChaosCastle() == false)
         {
-            constexpr std::array<Core::Input::KeyAction, 10> macros{
-                Core::Input::KeyAction::ChatMacro1, Core::Input::KeyAction::ChatMacro2,
-                Core::Input::KeyAction::ChatMacro3, Core::Input::KeyAction::ChatMacro4,
-                Core::Input::KeyAction::ChatMacro5, Core::Input::KeyAction::ChatMacro6,
-                Core::Input::KeyAction::ChatMacro7, Core::Input::KeyAction::ChatMacro8,
-                Core::Input::KeyAction::ChatMacro9, Core::Input::KeyAction::ChatMacro10};
-            for (std::size_t i = 0; i < macros.size(); ++i)
+            if (Core::Input::IsKeyDown(VK_MENU))
             {
-                if (Core::Input::IsActionDown(macros[i]))
+                for (int i = 0; i < 9; i++)
                 {
-                    SendMacroChat(MacroText[i]);
+                    if (Core::Input::IsKeyDown('1' + i))
+                    {
+                        SendMacroChat(MacroText[i]);
+                    }
+                }
+                if (Core::Input::IsKeyDown('0'))
+                {
+                    SendMacroChat(MacroText[9]);
                 }
             }
         }
@@ -3694,7 +3683,7 @@ bool CheckSkillUseCondition(OBJECT* o, int Type)
         return false;
     }
 
-    BYTE SkillUseType = g_SkillDatabase.Get(Type).SkillUseType;
+    BYTE SkillUseType = SkillAttribute[Type].SkillUseType;
 
     if (SkillUseType == SKILL_USE_TYPE_BRAND && g_isCharacterBuff(o, eBuff_AddSkill) == false)
     {

@@ -8,7 +8,6 @@
 #include "Guild/GuildCache.h"
 #include "World/MapInfra/MapManager.h"
 #include "Core/Text/NumberParse.h"
-#include "Data/GameData/SkillData/SkillDatabase.h"
 
 namespace GameLogic::Commands::ValueLookup
 {
@@ -19,7 +18,12 @@ constexpr const wchar_t* UnknownMonsterName = L"()";
 
 std::wstring GetMapName(int map)
 {
-    const auto* name = gMapManager.FindMapName(map);
+    if (map < 0 || map >= NUM_WD)
+    {
+        return {};
+    }
+
+    const auto* name = gMapManager.GetMapName(map);
     return name != nullptr ? name : std::wstring();
 }
 
@@ -46,8 +50,12 @@ std::wstring GetItemName(int group, int number)
 
 std::wstring GetSkillName(int number)
 {
-    const SKILL_ATTRIBUTE* skill = g_SkillDatabase.Find(number);
-    return skill != nullptr ? skill->Name : std::wstring();
+    if (SkillAttribute == nullptr || number < 0 || number >= MAX_SKILLS)
+    {
+        return {};
+    }
+
+    return SkillAttribute[number].Name;
 }
 
 // The id of an object is only known while it's in the scope of the character.

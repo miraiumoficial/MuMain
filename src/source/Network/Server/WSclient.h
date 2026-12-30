@@ -2321,9 +2321,6 @@ typedef struct
     BYTE                m_byState;
 }PRECEIVE_SWITCH_PROC, * LPPRECEIVE_SWITCH_PROC;
 
-// The crown's access state (C1 B2 15) is 9 bytes: the accumulated time follows the state byte at offset 5. Without the
-// packing the DWORD sat at offset 8 and was read past the end of the packet.
-#pragma pack(push, 1)
 typedef struct
 {
     PBMSG_HEADER2       m_Header;
@@ -2331,8 +2328,6 @@ typedef struct
 
     DWORD				m_dwCrownAccessTime;
 }PRECEIVE_CROWN_STATE, * LPPRECEIVE_CROWN_STATE;
-#pragma pack(pop)
-static_assert(sizeof(PRECEIVE_CROWN_STATE) == 9, "C1 B2 15 is 9 bytes long");
 
 typedef struct
 {
@@ -3683,8 +3678,7 @@ typedef struct
     BYTE bFallbackBasicAttack : 1;           // Index: 33 (bit 3)
     BYTE : 4;                                // Unused bits of Index 33
 
-    BYTE PickSocketMinimum;                  // Index: 34 (0 = off, 1-5 = minimum socket count)
-    BYTE _UnusedPadding[34];                 // Index: 35 (34 bytes remaining)
+    BYTE _UnusedPadding[35];                 // Index: 34 (35 bytes remaining)
     char ExtraItems[12][15];                 // Index: 69
 } PRECEIVE_MUHELPER_DATA, * LPRECEIVE_MUHELPER_DATA;
 #pragma pack(pop)

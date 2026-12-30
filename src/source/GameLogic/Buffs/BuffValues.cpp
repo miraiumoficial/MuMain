@@ -7,7 +7,6 @@
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInventory.h"
 #include "GameLogic/Buffs/w_Buff.h"
-#include "GameLogic/Skills/MasterSkillLevels.h"
 
 #include <algorithm>
 #include <cmath>
@@ -39,26 +38,7 @@ int CountPartyMembersInSight()
     }
     return count;
 }
-
 } // namespace
-
-int GetHeroDefenseRatePvm()
-{
-    if (CharacterAttribute == nullptr)
-    {
-        return 0;
-    }
-    const CHARACTER_ATTRIBUTE& hero = *CharacterAttribute;
-    const CSkillTreeInfo& first = g_MasterSkillLevels.Get(AT_SKILL_DefenseSuccessRateInc);
-    const CSkillTreeInfo& second = g_MasterSkillLevels.Get(AT_SKILL_IncreaseDefenseSuccessRate);
-    const float factor =
-        second.GetSkillLevel() > first.GetSkillLevel() ? second.GetSkillValue() : first.GetSkillValue();
-    // The value is the percent the tooltip prints (1.20 to 9.02). A server with the old display formula of
-    // Defense Success Rate Increase sends the multiplier itself (1.012 to 1.090).
-    constexpr float HighestSentMultiplier = 1.1f;
-    const float multiplier = factor > HighestSentMultiplier ? 1.0f + factor / 100.0f : std::max(factor, 1.0f);
-    return static_cast<int>(hero.SuccessfulBlocking * multiplier);
-}
 
 BuffCasterStats GetHeroCasterStats()
 {
@@ -81,7 +61,6 @@ BuffCasterStats GetHeroCasterStats()
         stats[At(BuffTermAttribute::TotalStrength)] + stats[At(BuffTermAttribute::TotalAgility)];
     stats[At(BuffTermAttribute::MaximumMana)] = hero.ManaMax;
     stats[At(BuffTermAttribute::NearbyPartyMemberCount)] = CountPartyMembersInSight();
-    stats[At(BuffTermAttribute::DefenseRatePvm)] = GetHeroDefenseRatePvm();
     return stats;
 }
 

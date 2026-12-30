@@ -2,7 +2,6 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
-#include "Core/Input/KeyBindings.h"
 #include "UI/Social/SocialWindowManager.h"
 #include "UI/Social/FriendWindowViews.h"
 #include "UI/Social/SocialWorkspace.h"
@@ -32,7 +31,8 @@
 #include "Render/Text/CUIRenderText.h"
 #include "Render/Text/TextWrap.h"
 #include "Core/Input/ImeInput.h"
-#include "Data/GameConfig/GameConfig.h"
+
+
 
 extern int	 g_iChatInputType;
 extern DWORD g_dwActiveUIID;
@@ -298,7 +298,7 @@ void CUIWindowMgr::DoAction()
         }
     }
 
-    if (Core::Input::IsActionPressed(Core::Input::KeyAction::HideWindows))
+    if (PressKey(VK_F6))
     {
         if ((m_bCurrentHideWindowState == FALSE || m_HideWindowList.empty() == FALSE))
         {
@@ -998,8 +998,7 @@ void CUIChatWindow::ConnectToChatServer(const wchar_t* pszIP, DWORD dwRoomNumber
 {
     m_dwRoomNumber = dwRoomNumber;
 
-    const auto chatServerPort = static_cast<unsigned short>(GameConfig::GetInstance().GetChatServerPort());
-    _connection = new Connection(MU_C16(pszIP), chatServerPort, true, &HandlePacketS);
+    _connection = new Connection(MU_C16(pszIP), 55980, true, &HandlePacketS);
 
     // Only a connect that couldn't start fails here; the authentication below waits until the connection opens.
     if (_connection->State() == Network::ConnectionState::Closed)

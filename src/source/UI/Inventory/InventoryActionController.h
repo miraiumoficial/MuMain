@@ -22,10 +22,6 @@ enum class DropOutcome
     PutBack,    // it lands back on its own cells
 };
 
-// Asks whether to drop the held high-value item on the tile (tx, ty): OK sends the drop request,
-// Cancel puts the item back where it came from.
-void ConfirmExpensiveItemDrop(int tx, int ty);
-
 class CInventoryActionController
 {
 public:
@@ -35,8 +31,8 @@ public:
     void SetContext(SEASON3B::IInventoryActionContext* pContext);
     bool HandleInventoryActions(CInventoryCtrl* targetControl) const;
     // What releasing the held item on targetControl would do, decided without sending anything. The drop acts on it,
-    // the grid's drop preview shows it, and the inventory routes a release over an equipment slot by it, so they agree.
-    static DropOutcome DropOutcomeOn(CInventoryCtrl* targetControl);
+    // and the inventory routes a release over an equipment slot by it, so the two agree.
+    DropOutcome DropOutcomeOn(CInventoryCtrl* targetControl) const;
 
 private:
     bool HandlePickedItemPlacement(CInventoryCtrl* targetControl) const;

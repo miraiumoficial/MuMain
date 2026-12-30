@@ -9,8 +9,6 @@
 #include <utility>
 #include <vector>
 
-#include "Core/Input/KeyBindingTable.h"
-
 #include "Data/GameConfig/GameConfigValidation.h"
 #include "UI/Core/WindowManager.h"
 #include "UI/Inventory/MyInventory.h"
@@ -34,12 +32,6 @@ const std::vector<int>& UIScalePercentChoices();
 // GameConfig's own bounds are wider than this ladder, so a hand-edited config.ini legitimately
 // holds values in between. Ties resolve to the lower entry.
 int FindClosestUIScaleIndex(int percent);
-
-// The Display tab's Text Size row ([UI] TextScalePercent) offers these percentages (ascending),
-// spanning GameConfig's clamp, with finer steps below 100 where a dense display needs them.
-const std::vector<int>& TextScalePercentChoices();
-// Index of the offered percentage to show for `percent`, as FindClosestUIScaleIndex() does.
-int FindClosestTextScaleIndex(int percent);
 
 // The Display tab's Display mode row offers these, in this order.
 const std::vector<WindowMode>& WindowModeChoices();
@@ -109,12 +101,6 @@ namespace mu::ui::window
             DropdownRenderScale = 9,
             DropdownSharpness = 10,
             DropdownWindowMode = 11,
-            DropdownGraphicsQuality = 12,
-            DropdownStyleBrightness = 13,
-            DropdownStyleWarmth = 14,
-            DropdownStyleContrast = 15,
-            DropdownBuffCountdown = 16,
-            DropdownTextScale = 17,
             DropdownCount
         };
 
@@ -137,11 +123,6 @@ namespace mu::ui::window
         // needed since the list never changes at runtime (unlike resolutions).
         int FindCurrentFpsCapIndex();
 
-        // Interface tab's Buff countdown row (buffs design B14) -- indexes GameLogic::Buffs::BuffCountdownChoices;
-        // FindBuffCountdownChoice says which choice a hand-edited config value shows.
-        int FindCurrentBuffCountdownIndex();
-        void RmlBuffCountdownChanged(int index);
-
         void RefreshThemeChoices();
         int FindCurrentThemeIndex();
 
@@ -153,9 +134,6 @@ namespace mu::ui::window
         // Interface/UI tab's UI Scale row -- indexes UI::Options::UIScalePercentChoices() against
         // GameConfig::GetUIScalePercent().
         int FindCurrentUIScaleIndex();
-        // Display tab's Text Size row -- indexes UI::Options::TextScalePercentChoices() against
-        // GameConfig::GetTextScalePercent().
-        int FindCurrentTextScaleIndex();
 
         void OnSoundVolumeChanged();
         void OnMusicVolumeChanged();
@@ -171,8 +149,6 @@ namespace mu::ui::window
         void ApplyPendingFont();
         // Same deferral for the UI-scale row -- see m_bPendingUIScaleApply's own comment.
         void ApplyPendingUIScale();
-        // Same deferral for the text size row -- see m_bPendingTextScaleApply's own comment.
-        void ApplyPendingTextScale();
 
         // Invoked directly from RmlUi data-event-click/-change bindings (see BindRmlModel()), not
         // polled. RmlClickSelectTab first, matching MyQuestInfoWindow's own tab-callback ordering.
@@ -221,15 +197,8 @@ namespace mu::ui::window
         void RmlToggleEnhancedMovement();
         // Edge smoothing ([Render] EdgeSmoothing), applied while the Enhanced look is active.
         void RmlToggleEdgeSmoothing();
-        // Bloom and ambient occlusion ([Render] Bloom, AmbientOcclusion), read every frame.
-        void RmlToggleBloom();
-        void RmlToggleAmbientOcclusion();
-        // Graphics quality (Render/Look/GraphicsQuality.h): sets the tier's settings; Custom is only shown.
-        void RmlGraphicsQualityChanged(int index);
-        // The player's style ([Render] StyleBrightness, StyleWarmth, StyleContrast), one step per option.
-        void RmlStyleChanged(int dropdown, int index);
         // The player's tuning under each feature (Render/Look/TuningControls.h): a group's label
-        // or chevron expands it (never its switch), "Advanced" its specialist rows. A slider
+        // or chevron expands it (never its switch), "More settings" its specialist rows. A slider
         // previews while it is pressed, dragged or stepped by a key and is saved when the pointer
         // or key is released, the slider loses focus or the window closes
         // (FinishTuningInteraction()). Controls by Render::Look::TuningControlId, groups by
@@ -259,7 +228,6 @@ namespace mu::ui::window
         void RmlToggleShowDebugInfo();
         void RmlThemeChanged(int index);
         void RmlUIScaleChanged(int index);
-        void RmlTextScaleChanged(int index);
         // Saves the choice only: the texture loader reads the pack at startup.
         void RmlTexturePackChanged(int index);
         void RmlToggleS6PlayerModels();
@@ -283,23 +251,6 @@ namespace mu::ui::window
         };
         static constexpr std::size_t TuningGroupCount = 5;
 
-        // The Controls tab (OptionWindowKeys.cpp): one row per Core::Input::KeyAction.
-        static constexpr int ControlsTab = 5;
-        // One row of the Controls tab: a category's heading (action -1) or an action with its two keys.
-        struct KeyRowModel
-        {
-            int action = -1;
-            Rml::String label;
-            Rml::String primary;
-            Rml::String secondary;
-            // "Removed from: ..." on the row that just took a key from other actions, else empty.
-            Rml::String note;
-            int capturing = -1; // the column (0 Primary, 1 Secondary) waiting for a key
-            bool custom = false;
-
-            bool operator==(const KeyRowModel&) const = default;
-        };
-
         struct OptionRmlModel
         {
             // window_shell's positioning extension -- always false: `.center-both` centres this
@@ -322,14 +273,6 @@ namespace mu::ui::window
             Rml::String tabDisplayLabel;
             Rml::String tabGraphicsLabel;
             Rml::String tabInterfaceLabel;
-            Rml::String tabKeysLabel;
-            Rml::String keysHint;
-            Rml::String keyActionColumnLabel;
-            Rml::String keyPrimaryLabel;
-            Rml::String keySecondaryLabel;
-            Rml::String keyDefaultLabel;
-            Rml::String keysResetAllLabel;
-            std::vector<KeyRowModel> keyRows;
             Rml::String sectionQualityLabel;
             Rml::String sectionEffectsLabel;
             Rml::String sectionShadowsLabel;
@@ -380,10 +323,6 @@ namespace mu::ui::window
             Rml::String windowModeRowLabel;
             Rml::String windowModeValueLabel;
             Rml::String windowModeTooltip;
-            // The display mode and resolution rows show. A platform whose window always fills the screen
-            // at its resolution sets them false before the model is bound, and the themes hide the rows.
-            bool windowModeShown = true;
-            bool resolutionShown = true;
             std::vector<Rml::String> languageLabels;
             int languageIndex = 0;
             Rml::String languageRowLabel;
@@ -405,12 +344,6 @@ namespace mu::ui::window
             int fpsCapIndex = 0;
             Rml::String fpsCapRowLabel;
             Rml::String fpsCapValueLabel;
-
-            // Interface tab -- under how many seconds left a buff icon shows its seconds.
-            std::vector<Rml::String> buffCountdownLabels;
-            int buffCountdownIndex = 0;
-            Rml::String buffCountdownRowLabel;
-            Rml::String buffCountdownValueLabel;
 
             // Graphics tab -- DXP-23's per-system effect-cost toggles, promoted to a real setting.
             bool disableEffects = false;
@@ -455,32 +388,6 @@ namespace mu::ui::window
             bool edgeSmoothing = false;
             Rml::String edgeSmoothingLabel;
             Rml::String edgeSmoothingTooltip;
-            bool bloom = false;
-            Rml::String bloomLabel;
-            Rml::String bloomTooltip;
-            bool ambientOcclusion = false;
-            Rml::String ambientOcclusionLabel;
-            Rml::String ambientOcclusionTooltip;
-            // Graphics quality: the tiers' labels, the matching tier's index (-1 for Custom) and its label.
-            std::vector<Rml::String> graphicsQualityLabels;
-            int graphicsQualityIndex = -1;
-            Rml::String graphicsQualityRowLabel;
-            Rml::String graphicsQualityValueLabel;
-            Rml::String graphicsQualityTooltip;
-            // The style rows share their step labels ("-5" to "+5", 0 as Default).
-            std::vector<Rml::String> styleLabels;
-            int styleBrightnessIndex = 0;
-            Rml::String styleBrightnessRowLabel;
-            Rml::String styleBrightnessValueLabel;
-            Rml::String styleBrightnessTooltip;
-            int styleWarmthIndex = 0;
-            Rml::String styleWarmthRowLabel;
-            Rml::String styleWarmthValueLabel;
-            Rml::String styleWarmthTooltip;
-            int styleContrastIndex = 0;
-            Rml::String styleContrastRowLabel;
-            Rml::String styleContrastValueLabel;
-            Rml::String styleContrastTooltip;
             // The player's tuning, per group (Render::Look::TuningGroup): its common and its "More
             // settings" rows, whether it is expanded, and why its sliders do not apply (empty when
             // they do).
@@ -540,12 +447,6 @@ namespace mu::ui::window
             // hover, purely in RCSS, the same `:hover` mechanism main_frame.rcss's own gauge
             // tooltips use).
             Rml::String uiScaleTooltip;
-            // The Display tab's Text Size row, the same shape as the UI scale row.
-            std::vector<Rml::String> textScaleLabels;
-            int textScaleIndex = 0;
-            Rml::String textScaleRowLabel;
-            Rml::String textScaleValueLabel;
-            Rml::String textScaleTooltip;
             std::vector<Rml::String> texturePackLabels;
             int texturePackIndex = 0;
             Rml::String texturePackRowLabel;
@@ -563,21 +464,9 @@ namespace mu::ui::window
         void SyncWindowModeRow(OptionRmlModel& model);
         // The model's copy of a UI text, marked dirty when the text changed.
         void SyncLabel(Rml::String& field, const char* fieldName, const wchar_t* text);
-        // Builds a percentage row's labels ("100 %") once, for the UI scale and text size rows.
-        void SyncPercentLabels(std::vector<Rml::String>& labels, const char* labelsName,
-                               const std::vector<int>& choices);
         void SyncTuningModel(OptionRmlModel& model);
         void SyncRenderOptionLabels(OptionRmlModel& model);
         void SyncRenderOptionModel(OptionRmlModel& model);
-        void BindKeyBindingModel(Rml::DataModelConstructor& c, OptionRmlModel& model);
-        void SyncKeyBindingModel(OptionRmlModel& model);
-        // While a Keys row waits for its new key: takes the next bindable key, or Escape to cancel,
-        // and keeps every key from the other windows. False when it took the frame's keys.
-        bool UpdateKeyCapture();
-        void RmlCaptureKey(int action, int column);
-        void RmlClearKey(int action, int column);
-        void RmlResetKey(int action);
-        void RmlResetAllKeys();
         void OnRmlBuilt();
         UI::RmlBridge::ThemedView<OptionRmlModel> m_RmlView{"option_window",
             [this](Rml::DataModelConstructor& c, OptionRmlModel& model) { BindRmlModel(c, model); },
@@ -611,12 +500,6 @@ namespace mu::ui::window
         std::vector<std::wstring> m_resolutionLabels;
 
         int m_iActiveTab = 0;
-        // The Core::Input::ActionId whose row waits for a key, -1 = none, and the column it goes to.
-        int m_iCapturingKeyAction = -1;
-        int m_iCapturingKeyColumn = 0;
-        // The action the last captured key went to and the actions that lost it to it, for that row's note.
-        int m_iLastBoundKeyAction = -1;
-        std::vector<Core::Input::ActionId> m_LastKeyLosers;
         // The tuning groups start collapsed in every session; see RmlToggleTuningGroup().
         std::array<bool, TuningGroupCount> m_tuningExpanded{};
         std::array<bool, TuningGroupCount> m_tuningMoreExpanded{};
@@ -631,7 +514,6 @@ namespace mu::ui::window
         // s_FpsCapValues (kFpsCapValues in the .cpp), seeded by matching GameConfig::GetFpsCap().
         bool m_bVsyncEnabled;
         int m_iFpsCapIndex;
-        int m_iBuffCountdownIndex = 0;
 
         // Graphics tab -- DXP-23's per-system effect-cost toggles, seeded from their matching new
         // GameConfig getters; each one calls both the live MainScene.h setter and its GameConfig
@@ -678,12 +560,6 @@ namespace mu::ui::window
         // theme switch) does not itself destroy the document.
         bool m_bPendingUIScaleApply = false;
         int m_iPendingUIScalePercent = 0;
-        // Indexes UI::Options::TextScalePercentChoices(), seeded and re-seeded like m_iUIScaleIndex.
-        int m_iTextScaleIndex = 0;
-        // A new text size reopens the fonts and lays every window out again (RefreshScaledText()),
-        // so it is deferred to Update() for the same reason as m_bPendingUIScaleApply.
-        bool m_bPendingTextScaleApply = false;
-        int m_iPendingTextScalePercent = 0;
 
         // Counts SyncRmlModel() calls since BuildRmlUi(). Acts as a harmless no-op-this-early
         // guard on RmlDropdownOptionClick()'s own callers -- real user input can't land in this

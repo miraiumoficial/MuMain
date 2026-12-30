@@ -124,7 +124,6 @@ void CopyFieldsNotInItemAttribute(const ItemDefinition& source, ItemDefinition& 
     target.excellentRaisesLevel = source.excellentRaisesLevel;
     target.requirementsByLevel = source.requirementsByLevel;
     target.potionPriority = source.potionPriority;
-    target.maximumSockets = source.maximumSockets;
     target.petStats = source.petStats;
     target.tradable = source.tradable;
     target.droppable = source.droppable;
@@ -135,7 +134,6 @@ void CopyFieldsNotInItemAttribute(const ItemDefinition& source, ItemDefinition& 
     target.droppableWhileRented = source.droppableWhileRented;
     target.personalShopSellableWhileRented = source.personalShopSellableWhileRented;
     target.sellableWhenRentalExpired = source.sellableWhenRentalExpired;
-    target.mixStackable = source.mixStackable;
 }
 
 namespace

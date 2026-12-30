@@ -11,9 +11,10 @@
 #include "Core/Globals/_struct.h"
 #include "Core/Globals/_define.h"
 #include "imgui.h"
-#include "Data/GameData/SkillData/SkillDatabase.h"
 #include <algorithm>
 #include <sstream>
+
+extern SKILL_ATTRIBUTE* SkillAttribute;
 
 // Static member initialization
 int CSkillEditorTable::s_scrollToIndex = -1;
@@ -85,11 +86,10 @@ void CSkillEditorTable::Render(
     if (searchFilter != m_lastSearchFilter || !m_isInitialized)
     {
         m_filteredSkills.clear();
-        for (int i = 0; i < g_SkillDatabase.Count(); i++)
+        for (int i = 0; i < MAX_SKILLS; i++)
         {
             char nameBuffer[256];
-            WideCharToMultiByte(CP_UTF8, 0, g_SkillDatabase.Get(i).Name, -1, nameBuffer, sizeof(nameBuffer), NULL,
-                                NULL);
+            WideCharToMultiByte(CP_UTF8, 0, SkillAttribute[i].Name, -1, nameBuffer, sizeof(nameBuffer), NULL, NULL);
 
             if (nameBuffer[0] == '\0') continue;
 
@@ -186,7 +186,7 @@ void CSkillEditorTable::Render(
             for (int row = clipper.DisplayStart; row < clipper.DisplayEnd; row++)
             {
                 int skillIndex = m_filteredSkills[row];
-                SKILL_ATTRIBUTE& skill = g_SkillDatabase.GetRows()[skillIndex];
+                SKILL_ATTRIBUTE& skill = SkillAttribute[skillIndex];
 
                 ImGui::TableNextRow();
                 ImGui::PushID(skillIndex);

@@ -4,9 +4,9 @@
   "models": [
     {
       "number": 0,
-      "file": "Data/Item/Spear01.glb",
+      "file": "Data/Item/Spear01.bmd",
       "textureFolders": ["Item"],
-      "noneBlendMeshes": ["sword12_3"],
+      "noneBlendMeshes": [1],
       "inventory": {
         "anchor": [0.6, 0.65],
         "offset": [0, 0.05],
@@ -16,12 +16,11 @@
       "ground": {
         "rotation": [0, 270, -45]
       },
-      "effect": "pulsingGlow",
-      "effectValues": {"glowMesh": "sword12_3"}
+      "effect": "pulsingGlow"
     },
     {
       "number": 1,
-      "file": "Data/Item/Spear02.glb",
+      "file": "Data/Item/Spear02.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -34,7 +33,7 @@
     },
     {
       "number": 2,
-      "file": "Data/Item/Spear03.glb",
+      "file": "Data/Item/Spear03.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -47,7 +46,7 @@
     },
     {
       "number": 3,
-      "file": "Data/Item/Spear04.glb",
+      "file": "Data/Item/Spear04.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -60,7 +59,7 @@
     },
     {
       "number": 4,
-      "file": "Data/Item/Spear05.glb",
+      "file": "Data/Item/Spear05.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -73,7 +72,7 @@
     },
     {
       "number": 5,
-      "file": "Data/Item/Spear06.glb",
+      "file": "Data/Item/Spear06.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -86,7 +85,7 @@
     },
     {
       "number": 6,
-      "file": "Data/Item/Spear07.glb",
+      "file": "Data/Item/Spear07.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -99,7 +98,7 @@
     },
     {
       "number": 7,
-      "file": "Data/Item/Spear08.glb",
+      "file": "Data/Item/Spear08.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -112,7 +111,7 @@
     },
     {
       "number": 8,
-      "file": "Data/Item/Spear09.glb",
+      "file": "Data/Item/Spear09.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -125,7 +124,7 @@
     },
     {
       "number": 9,
-      "file": "Data/Item/Spear10.glb",
+      "file": "Data/Item/Spear10.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -143,7 +142,7 @@
     },
     {
       "number": 10,
-      "file": "Data/Item/spear11.glb",
+      "file": "Data/Item/spear11.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -155,15 +154,14 @@
       },
       "glow": {
         "color": "steelBlue",
-        "hiddenMesh": "Drax_R"
+        "hiddenMesh": 1
       },
       "renderStyle": "dragonSpear",
-      "effect": "hideOnePart",
-      "effectValues": {"hiddenMesh": "Drax_R"}
+      "effect": "hideMesh1"
     },
     {
       "number": 11,
-      "file": "Data/Item/gamble_scyder01.glb",
+      "file": "Data/Item/gamble_scyder01.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.65],
@@ -175,7 +173,7 @@
       },
       "glow": {
         "color": "leafGreen",
-        "meshes": ["GBnotB", "gra"]
+        "meshes": [0, 1]
       },
       "renderStyle": "brova"
     }

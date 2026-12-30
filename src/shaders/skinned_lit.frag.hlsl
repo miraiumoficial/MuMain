@@ -76,12 +76,10 @@ float3 SafeNormalize(float3 value)
 float3 DynamicLighting(float3 worldPosition, float3 worldNormal)
 {
     float3 light = float3(0.0, 0.0, 0.0);
-    uint lights = DynamicLightsAt(worldPosition) & FirstLights(dynamicLightCount);
+    const uint count = min(dynamicLightCount, MaxDynamicLights);
     [loop]
-    while (lights != 0u)
+    for (uint i = 0; i < count; ++i)
     {
-        const uint i = firstbitlow(lights);
-        lights &= lights - 1u;
         const float4 positionAndRadius = dynamicLightPositionAndRadius[i];
         const float3 toLight = positionAndRadius.xyz - worldPosition;
         const float falloff = PointLightFalloff(toLight, positionAndRadius.w);
@@ -141,20 +139,19 @@ float4 main(FSInput input) : SV_Target
     const float3 litNormal = SafeNormalize(worldNormal);
     // The sun's shadow takes away the direct sunlight only: the ambient part and the point lights stay.
     // Clouds dim the sunlight as shadows do.
-    // Branches, not selects: SPIR-V's select would run the shadow lookup and the point lights for UI models too.
-    float sunVisible = 1.0;
-    if (inWorld && sunShadowParameters.x > 0.0)
-        sunVisible = SunVisibility(input.worldPositionAndDynamicLights.xyz, litNormal) *
-                     CloudLight(input.worldPositionAndDynamicLights.xy, cloudParameters, cloudOffset.xy);
+    const float sunVisible =
+        inWorld && sunShadowParameters.x > 0.0
+            ? SunVisibility(input.worldPositionAndDynamicLights.xyz, litNormal) *
+                  CloudLight(input.worldPositionAndDynamicLights.xy, cloudParameters, cloudOffset.xy)
+            : 1.0;
     const float sunLight = 1.0 - sunShadowParameters.x * (1.0 - sunVisible);
     // Shade turns towards the sky's blue.
     const float3 skyShade = lerp(float3(1.0, 1.0, 1.0), skyFill.rgb, skyFill.w * (1.0 - sunVisible));
     // Shadow dims the light a face receives, never the darkening of faces turned away.
     const float luminosity =
         max(lightDot * diffuseCurve.x * (lightDot > 0.0 ? sunLight : 1.0) + diffuseCurve.y, diffuseCurve.z);
-    float3 dynamicLight = float3(0.0, 0.0, 0.0);
-    if (inWorld && SurfaceReadsDiffuse())
-        dynamicLight = DynamicLighting(input.worldPositionAndDynamicLights.xyz, litNormal);
+    const float3 dynamicLight =
+        inWorld ? DynamicLighting(input.worldPositionAndDynamicLights.xyz, litNormal) : float3(0.0, 0.0, 0.0);
     const float3 lit = objectLight * skyShade * luminosity + dynamicLight;
     float3 diffuse = KeepsLightAboveOne() ? lit : saturate(lit);
     if (!KeepsLightAboveOne() && RollsOffHighlight(diffuseCurve.w))
@@ -166,7 +163,7 @@ float4 main(FSInput input) : SV_Target
     if (inWorld && sunTowards.w > 0.0)
     {
         // The rim follows the sun: brighter and sun-coloured on the side facing it, gone in its shadow.
-        const float towardsSun = saturate(dot(litNormal, sunTowards.xyz) * 0.75 + 0.25) * sunVisible;
+        const float towardsSun = saturate(dot(litNormal, normalize(sunTowards.xyz)) * 0.75 + 0.25) * sunVisible;
         rim = lerp(rim, rim * sunColor.rgb * (2.0 * towardsSun), sunTowards.w);
     }
 
@@ -195,6 +192,6 @@ float4 main(FSInput input) : SV_Target
     }
     else if (alphaDiscardEnabled && color.a <= alphaThreshold) discard;
     if (fogEnabled && sceneFogColor.w > 0.0)
-        color.rgb = lerp(color.rgb, DrawFogColor(), EnhancedFogAmount(input.eyeDepth));
+        color.rgb = lerp(color.rgb, sceneFogColor.rgb, EnhancedFogAmount(input.eyeDepth));
     return color;
 }

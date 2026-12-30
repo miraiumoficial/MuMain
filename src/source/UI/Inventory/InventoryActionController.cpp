@@ -3,7 +3,6 @@
 
 #include "stdafx.h"
 #include "UI/Inventory/InventoryActionController.h"
-#include "UI/Core/UiExtension.h"
 #include "UI/Inventory/MyInventory.h"
 #include "UI/Inventory/InventoryCtrl.h"
 #include "UI/Core/WindowSystem.h"
@@ -21,19 +20,112 @@
 #include "UI/Core/UIManager.h"
 #include "GameLogic/Items/ChangeRingManager.h"
 #include "GameLogic/Items/ItemCategories.h"
-#include "GameLogic/Items/ItemSounds.h"
 #include "World/MapInfra/PortalMgr.h"
 #include "GameLogic/Quests/CSQuest.h"
 #include "I18N/All.h"
 #include "GameLogic/Items/ShopRestrictions.h"
 #include "GameLogic/Items/TradeRestrictions.h"
-#include "UI/Inventory/JewelDropRules.h"
 
 namespace mu::ui::window
 {
 
 namespace
 {
+// The lucky item potions, dropped like a jewel: +160 needs durability left on a lucky item, +161 no refinement.
+constexpr int LuckyItemDurabilityPotion = ITEM_POTION + 160;
+constexpr int LuckyItemRefinePotion = ITEM_POTION + 161;
+// Bless and Soul raise an item's level only below these.
+constexpr int BlessMaxTargetLevel = 6;
+constexpr int SoulMaxTargetLevel = 9;
+constexpr int FenrirFullDurability = 255;
+
+bool IsJewelType(const ITEM* pJewel)
+{
+    return pJewel->Type == ITEM_JEWEL_OF_BLESS || pJewel->Type == ITEM_JEWEL_OF_SOUL ||
+           pJewel->Type == ITEM_JEWEL_OF_LIFE || pJewel->Type == ITEM_JEWEL_OF_HARMONY ||
+           GameLogic::Items::IsRefineStone(pJewel) || pJewel->Type == LuckyItemDurabilityPotion ||
+           pJewel->Type == LuckyItemRefinePotion;
+}
+
+// A Jewel of Bless on a worn Horn of Fenrir asks to repair it.
+bool IsFenrirHornRepair(const ITEM* pJewel, const ITEM* pItem)
+{
+    return pJewel->Type == ITEM_JEWEL_OF_BLESS && pItem->Type == ITEM_HORN_OF_FENRIR &&
+           pItem->Durability != FenrirFullDurability;
+}
+
+bool HarmonyAppliesTo(const ITEM* pItem)
+{
+    if (g_SocketItemMgr.IsSocketItem(pItem) || pItem->Jewel_Of_Harmony_Option != 0)
+    {
+        return false;
+    }
+    return g_pUIJewelHarmonyinfo->GetItemType(static_cast<int>(pItem->Type)) != SI_None;
+}
+
+bool RefineStoneAppliesTo(const ITEM* pItem)
+{
+    return !g_SocketItemMgr.IsSocketItem(pItem) && pItem->Jewel_Of_Harmony_Option != 0;
+}
+
+// On a lucky item only the two lucky item potions act.
+bool LuckyItemPotionAppliesTo(const ITEM* pJewel, const ITEM* pItem)
+{
+    if (pJewel->Type == LuckyItemRefinePotion)
+    {
+        return pItem->Jewel_Of_Harmony_Option == 0;
+    }
+    if (pJewel->Type == LuckyItemDurabilityPotion)
+    {
+        return pItem->Durability > 0;
+    }
+    return false;
+}
+
+bool IsJewelTarget(const ITEM* pItem)
+{
+    if (pItem->Type > ITEM_WINGS_OF_DARKNESS && !GameLogic::Items::IsWingItem(pItem))
+    {
+        return false;
+    }
+    return !GameLogic::Items::IsAmmunitionType(pItem->Type);
+}
+
+// Whether dropping pJewel on pItem uses it on the item, with the original client's checks.
+bool JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
+{
+    if (!IsJewelType(pJewel))
+    {
+        return false;
+    }
+    if (IsFenrirHornRepair(pJewel, pItem))
+    {
+        return true;
+    }
+    if (GameLogic::Items::IsLuckyItemType(pItem->Type))
+    {
+        return LuckyItemPotionAppliesTo(pJewel, pItem);
+    }
+    if (!IsJewelTarget(pItem))
+    {
+        return false;
+    }
+    if ((pJewel->Type == ITEM_JEWEL_OF_BLESS && pItem->Level >= BlessMaxTargetLevel) ||
+        (pJewel->Type == ITEM_JEWEL_OF_SOUL && pItem->Level >= SoulMaxTargetLevel))
+    {
+        return false;
+    }
+    if (pJewel->Type == ITEM_JEWEL_OF_HARMONY)
+    {
+        return HarmonyAppliesTo(pItem);
+    }
+    if (GameLogic::Items::IsRefineStone(pJewel))
+    {
+        return RefineStoneAppliesTo(pItem);
+    }
+    return true;
+}
+
 // Jewels and stacks act only on an item the held item came from the inventory or its extensions for.
 bool IsFromInventorySystem(const CInventoryCtrl* targetControl, const CPickedItem* pPickedItem)
 {
@@ -80,7 +172,7 @@ bool CInventoryActionController::HandleInventoryActions(CInventoryCtrl* targetCo
     return false;
 }
 
-DropOutcome CInventoryActionController::DropOutcomeOn(CInventoryCtrl* targetControl)
+DropOutcome CInventoryActionController::DropOutcomeOn(CInventoryCtrl* targetControl) const
 {
     CPickedItem* pPickedItem = CInventoryCtrl::GetPickedItem();
     ITEM* pPickItem = pPickedItem != nullptr ? pPickedItem->GetItem() : nullptr;
@@ -98,7 +190,7 @@ DropOutcome CInventoryActionController::DropOutcomeOn(CInventoryCtrl* targetCont
     if (IsFromInventorySystem(targetControl, pPickedItem))
     {
         ITEM* pTargetItem = targetControl->FindItem(iTargetIndex);
-        if (pTargetItem != nullptr && UI::Inventory::JewelAppliesTo(pPickItem, pTargetItem))
+        if (pTargetItem != nullptr && JewelAppliesTo(pPickItem, pTargetItem))
         {
             return DropOutcome::ApplyJewel;
         }
@@ -467,52 +559,6 @@ bool CInventoryActionController::TryEquipItem(CInventoryCtrl* targetControl, ITE
     return true;
 }
 
-void ConfirmExpensiveItemDrop(int tx, int ty)
-{
-    CPickedItem* pPickedItem = CInventoryCtrl::GetPickedItem();
-    const ITEM* pHeld = pPickedItem ? pPickedItem->GetItem() : nullptr;
-    if (pHeld == nullptr)
-    {
-        return;
-    }
-
-    ITEM item = *pHeld;
-    const int itemType = item.Type;
-    const int sourceIndex = pPickedItem->GetSourceLinealPos();
-    pPickedItem->HidePickedItem();
-
-    wchar_t question[256];
-    mu_swprintf(question, I18N::Game::DropItemQuestion, GetItemDisplayName(&item).c_str());
-
-    GenericDialogConfig cfg;
-    cfg.showCancel = true;
-    cfg.cancelLabel = I18N::Game::Cancel;
-    cfg.item3D = item;
-    cfg.lines = {
-        {I18N::Game::AnExpensiveItem, true},
-        {question, true},
-    };
-    // The question is about this held item; it goes away if the item is no longer the one held.
-    cfg.isValid = [itemType, sourceIndex]
-    {
-        CPickedItem* pPicked = CInventoryCtrl::GetPickedItem();
-        return pPicked != nullptr && pPicked->GetItem() != nullptr && pPicked->GetItem()->Type == itemType &&
-               pPicked->GetSourceLinealPos() == sourceIndex;
-    };
-    cfg.onPrimary = [tx, ty, sourceIndex]
-    {
-        if (Hero->Dead != 0)
-        {
-            CInventoryCtrl::BackupPickedItem();
-            return;
-        }
-        SocketClient->ToGameServer()->SendDropItemRequest(tx, ty, sourceIndex);
-        SendDropItem = sourceIndex;
-    };
-    cfg.onCancel = [] { CInventoryCtrl::BackupPickedItem(); };
-    g_pGenericConfirmDialog->Show(std::move(cfg));
-}
-
 bool CInventoryActionController::TryDropItem(CInventoryCtrl* targetControl, ITEM* pItem) const
 {
     if (Hero->Dead != 0)
@@ -520,9 +566,9 @@ bool CInventoryActionController::TryDropItem(CInventoryCtrl* targetControl, ITEM
         return false;
     }
 
-    if (pItem->Jewel_Of_Harmony_Option != 0)
+    if (GameLogic::Items::IsHighValueItem(pItem))
     {
-        g_pSystemLogBox->AddText(I18N::Game::ReinforcedItemCanTBeDropped, TYPE_ERROR_MESSAGE);
+        g_pSystemLogBox->AddText(I18N::Game::YouAreNotAllowedToDropThisExpensiveItem, TYPE_ERROR_MESSAGE);
         return true;
     }
 
@@ -543,18 +589,11 @@ bool CInventoryActionController::TryDropItem(CInventoryCtrl* targetControl, ITEM
         return false;
     }
 
-    const bool isHighValue = GameLogic::Items::IsHighValueItem(pItem);
     targetControl->RemoveItem(pItem);
     pPickedItem->HidePickedItem();
 
     const int tx = Hero->PositionX;
     const int ty = Hero->PositionY;
-    if (isHighValue)
-    {
-        ConfirmExpensiveItemDrop(tx, ty);
-        return true;
-    }
-
     const int sourceIndex = pPickedItem->GetSourceLinealPos();
 
     SocketClient->ToGameServer()->SendDropItemRequest(tx, ty, sourceIndex);
@@ -578,14 +617,13 @@ bool CInventoryActionController::RepairItemAtMousePoint(CInventoryCtrl* targetCo
 
     const int iIndex = targetControl->GetIndex(pItem->x, pItem->y);
 
-    mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::RepairRequested});
     if (g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP) && g_pNPCShop->IsRepairShop())
     {
-        GameLogic::Items::RequestRepair(iIndex, false);
+        SocketClient->ToGameServer()->SendRepairItemRequest(iIndex, 0);
     }
     else
     {
-        GameLogic::Items::RequestRepair(iIndex, true);
+        SocketClient->ToGameServer()->SendRepairItemRequest(iIndex, 1);
     }
 
     return true;
@@ -601,7 +639,7 @@ bool CInventoryActionController::ApplyJewel(CInventoryCtrl* targetControl, CPick
     }
 
     const int targetIndex = targetControl->GetIndexByItem(pItem);
-    if (UI::Inventory::IsFenrirHornRepair(pPickItem, pItem))
+    if (IsFenrirHornRepair(pPickItem, pItem))
     {
         mu::ui::window::GenericDialogConfig cfg;
         cfg.showCancel = true;
@@ -664,6 +702,15 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
         pItem->Type == ITEM_TALISMAN_OF_ITEM_PROTECTION || pItem->Type == ITEM_ELITE_SD_POTION)
     {
         SendRequestUse(iIndex, 0);
+        if (isApple)
+        {
+            PlayBuffer(SOUND_EAT_APPLE01);
+        }
+        else if (isPotion)
+        {
+            PlayBuffer(SOUND_DRINK01);
+        }
+
         return true;
     }
 
@@ -689,7 +736,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
     if ((pItem->Type >= ITEM_RESET_FRUIT_STRENGTH && pItem->Type <= ITEM_RESET_FRUIT_ENERGY) ||
         (pItem->Type == ITEM_RESET_FRUIT_CONTROL && gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD))
     {
-        int point[5] = {
+        WORD point[5] = {
             0,
         };
         point[0] = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
@@ -862,19 +909,16 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
 
         if (bReadBookGem)
         {
-            const int wStrength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
-            const int wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
+            const WORD wStrength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
+            const WORD wEnergy = CharacterAttribute->Energy + CharacterAttribute->AddEnergy;
 
-            if (gCharacterManager.GetHeroTotalLevel() >= ItemAttribute[pItem->Type].RequireLevel &&
+            if (CharacterAttribute->Level >= ItemAttribute[pItem->Type].RequireLevel &&
                 wEnergy >= pItem->RequireEnergy && wStrength >= pItem->RequireStrength)
             {
-                // SendRequestUse() sends nothing while the vault or a trade is open or the last use is unanswered.
-                if (SendRequestUse(iIndex, 0))
-                    mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::SkillItemSent});
+                SendRequestUse(iIndex, 0);
             }
         }
 
-        mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::SkillItemChecked});
         return true;
     }
 

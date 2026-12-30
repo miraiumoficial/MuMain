@@ -3,7 +3,6 @@
 #include "doctest.h"
 
 #include "ItemModelDatabaseScope.h"
-#include "ShippedContent.h"
 #include "TestFiles.h"
 #include "TestModelSlots.h"
 #include "../render/BmdModulusTestEncryption.h"
@@ -32,9 +31,7 @@
 #include "Render/Items/ItemGlow.h"
 #include "Render/Items/ItemModelLookup.h"
 #include "Render/Items/ItemRenderStyles.h"
-#include "Render/Models/Gltf/GlbLoader.h"
 #include "Render/Models/BmdModulusCipher.h"
-#include "Render/Models/ModelDraw.h"
 #include "Render/Models/ZzzBMD.h"
 #ifdef _EDITOR
 #include "UI/ItemTools/ItemHeldByCharacter.h"
@@ -94,22 +91,14 @@ struct ShippedRenderStylesScope
     ShippedRenderStylesScope& operator=(const ShippedRenderStylesScope&) = delete;
 };
 
-// The models as the game reads them, a mount's copies merged in.
 const ItemModelDataLoadResult& ShippedModels()
-{
-    static const ItemModelDataLoadResult result = ShippedContent::ItemModels();
-    return result;
-}
-
-// The model files as they are stored, no mount's copy over them: what the writer writes them as.
-const ItemModelDataLoadResult& StoredModels()
 {
     static const ItemModelDataLoadResult result = LoadItemModelDataDirectory(ModelDirectory);
     return result;
 }
 
 // The models need the entries of their numbers in the item files to be saved.
-const ItemDataLoadResult& StoredItems()
+const ItemDataLoadResult& ShippedItems()
 {
     static const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
     return result;
@@ -137,20 +126,15 @@ std::string ToLower(std::string text)
     return text;
 }
 
-// The files the game reads for a texture of a model, in lower case. Empty for
+// The file the game reads for a texture of a model, in lower case. Empty for
 // textures the game does not load: hidden ones and other file types.
-std::vector<std::string> GetStoredTextureNames(const std::string& texture)
+std::string GetStoredTextureName(const std::string& texture)
 {
     if (IsHiddenTexture(texture))
     {
         return {};
     }
-    std::vector<std::string> names = GetStoredTextureFileNames(texture);
-    for (std::string& name : names)
-    {
-        name = ToLower(name);
-    }
-    return names;
+    return ToLower(GetStoredTextureFileName(texture).value_or(""));
 }
 
 // The files of a folder below Data/ in lower case, because the game finds
@@ -169,30 +153,18 @@ const std::set<std::string>& GetFolderFiles(const std::string& folder)
     return entry->second;
 }
 
-bool IsInFolders(const std::vector<std::string>& storedNames, const std::vector<std::string>& folders)
+bool IsInFolders(const std::string& storedName, const std::vector<std::string>& folders)
 {
     return std::any_of(folders.begin(), folders.end(),
-                       [&](const std::string& folder)
-                       {
-                           return std::ranges::any_of(storedNames, [&](const std::string& name)
-                                                      { return GetFolderFiles(folder).contains(name); });
-                       });
-}
-
-// Opens a model file as the game does: a .glb from itself alone, a .bmd with BMD::Open2.
-bool OpenFileInto(BMD& bmd, const std::filesystem::path& path)
-{
-    std::string reason;
-    if (path.extension() == ".glb")
-        return Render::Models::Gltf::LoadGlbAsModel(bmd, path, reason);
-    const std::wstring folder = path.parent_path().wstring() + L"/";
-    return bmd.Open2(folder.c_str(), path.filename().wstring().c_str());
+                       [&](const std::string& folder) { return GetFolderFiles(folder).contains(storedName); });
 }
 
 std::unique_ptr<BMD> OpenModelFile(const ItemModelDefinition& model)
 {
+    const std::filesystem::path path = ClientDirectory / model.file;
+    const std::wstring folder = path.parent_path().wstring() + L"/";
     auto bmd = std::make_unique<BMD>();
-    REQUIRE(OpenFileInto(*bmd, ClientDirectory / model.file));
+    REQUIRE(bmd->Open2(folder.c_str(), path.filename().wstring().c_str()));
     return bmd;
 }
 
@@ -216,8 +188,8 @@ std::vector<std::string> FindTexturesOutsideFolders(const ItemModelDefinition& m
     for (size_t mesh = 0; mesh < textures.size(); ++mesh)
     {
         const std::string& texture = textures[mesh];
-        const std::vector<std::string> storedNames = GetStoredTextureNames(texture);
-        if (!storedNames.empty() && !IsInFolders(storedNames, model.textureFolders))
+        const std::string storedName = GetStoredTextureName(texture);
+        if (!storedName.empty() && !IsInFolders(storedName, model.textureFolders))
         {
             missing.push_back("mesh " + std::to_string(mesh) + ": " + texture);
         }
@@ -247,10 +219,10 @@ TEST_CASE("Shipped item model files are in the written format [data][items]")
     {
         const std::string fileName = GetItemGroupFileName(group);
         INFO(fileName);
-        CHECK(WriteItemModelGroupJson(group, StoredModels().models) ==
+        CHECK(WriteItemModelGroupJson(group, ShippedModels().models) ==
               TestFiles::ReadWholeFile(ModelDirectory / fileName));
     }
-    CHECK(WriteSharedItemModelsJson(StoredModels().sharedModels) ==
+    CHECK(WriteSharedItemModelsJson(ShippedModels().sharedModels) ==
           TestFiles::ReadWholeFile(ModelDirectory / SharedItemModelsFileName));
     // The item editor writes the glow colors too.
     CHECK(Data::Effects::WriteGlowColorsJson(ShippedGlowColors().colors) ==
@@ -262,8 +234,8 @@ TEST_CASE("Shipped item model files are in the written format [data][items]")
 TEST_CASE("Saving the shipped item models from the model database gives the shipped files [data][items]")
 {
     ItemModelDatabase database;
-    database.Build(StoredModels().models, Data::Effects::GlowColorList{});
-    const ItemDataLoadResult items = StoredItems();
+    database.Build(ShippedModels().models, Data::Effects::GlowColorList{});
+    const ItemDataLoadResult items = LoadItemDataDirectory(DataDirectory / "Items");
     REQUIRE_FALSE(HasFatal(items.issues));
     const std::filesystem::path folder =
         std::filesystem::temp_directory_path() / ("mu_test_item_models_" + std::to_string(std::random_device{}()));
@@ -292,18 +264,18 @@ TEST_CASE("Saving the shipped item models from the model database gives the ship
 TEST_CASE("Saving writes the shared model file only when it changed [data][items]")
 {
     ItemModelDatabase database;
-    database.Build(StoredModels().models, Data::Effects::GlowColorList{});
+    database.Build(ShippedModels().models, Data::Effects::GlowColorList{});
     const std::filesystem::path folder =
         std::filesystem::temp_directory_path() / ("mu_test_item_models_" + std::to_string(std::random_device{}()));
-    ItemModelSave models{folder / "Models", database.GetAllSlots(), {}, StoredModels().sharedModels, false};
+    ItemModelSave models{folder / "Models", database.GetAllSlots(), {}, ShippedModels().sharedModels, false};
 
     std::vector<ItemDataIssue> issues;
-    CHECK(SaveItemAndModelDataDirectories(folder / "Items", StoredItems().items, models, issues) ==
+    CHECK(SaveItemAndModelDataDirectories(folder / "Items", ShippedItems().items, models, issues) ==
           ItemDataSaveResult::Saved);
     CHECK_FALSE(std::filesystem::exists(folder / "Models" / SharedItemModelsFileName));
 
     models.sharedModelsChanged = true;
-    CHECK(SaveItemAndModelDataDirectories(folder / "Items", StoredItems().items, models, issues) ==
+    CHECK(SaveItemAndModelDataDirectories(folder / "Items", ShippedItems().items, models, issues) ==
           ItemDataSaveResult::Saved);
     CHECK(TestFiles::ReadWholeFile(folder / "Models" / SharedItemModelsFileName) ==
           TestFiles::ReadWholeFile(ModelDirectory / SharedItemModelsFileName));
@@ -317,7 +289,7 @@ TEST_CASE("Saving writes the shared model file only when it changed [data][items
 TEST_CASE("Saving writes only the model files of the given groups [data][items]")
 {
     ItemModelDatabase database;
-    database.Build(StoredModels().models, Data::Effects::GlowColorList{});
+    database.Build(ShippedModels().models, Data::Effects::GlowColorList{});
     const std::filesystem::path folder =
         std::filesystem::temp_directory_path() / ("mu_test_item_models_" + std::to_string(std::random_device{}()));
     constexpr int SavedGroup = 4;
@@ -325,7 +297,7 @@ TEST_CASE("Saving writes only the model files of the given groups [data][items]"
     groups.set(SavedGroup);
 
     std::vector<ItemDataIssue> issues;
-    CHECK(SaveItemAndModelDataDirectories(folder / "Items", StoredItems().items,
+    CHECK(SaveItemAndModelDataDirectories(folder / "Items", ShippedItems().items,
                                           {folder / "Models", database.GetAllSlots(), groups},
                                           issues) == ItemDataSaveResult::Saved);
     for (int group = 0; group < MAX_ITEM_TYPE; ++group)
@@ -373,7 +345,7 @@ TEST_CASE("Every model file that several items use is a shared model [data][item
     const ItemModelDefinition* parchment = FindModel(ShippedModels().models, 15, 19);
     REQUIRE(parchment != nullptr);
     CHECK(parchment->model == "skillParchment");
-    CHECK(parchment->file == "Data/Item/rollofpaper.glb");
+    CHECK(parchment->file == "Data/Item/rollofpaper.bmd");
     CHECK(parchment->textureFolders == std::vector<std::string>{"Item"});
 }
 
@@ -502,7 +474,9 @@ TEST_CASE("Shared model data stays loaded until the last slot lets go [data][ite
     CHECK(first.Meshs[0].NumVertices > 0);
 
     // Opening the file again gives the slot data of its own.
-    REQUIRE(OpenFileInto(*owner, ClientDirectory / parchment->file));
+    const std::filesystem::path file = ClientDirectory / parchment->file;
+    const std::wstring folder = file.parent_path().wstring() + L"/";
+    REQUIRE(owner->Open2(folder.c_str(), file.filename().wstring().c_str()));
     CHECK(owner->Meshs != first.Meshs);
     CHECK_FALSE(owner->SharesData());
     CHECK(owner->GetDataUserCount() == 1);
@@ -612,7 +586,7 @@ TEST_CASE("The Grand Soul pants' mesh is the cloth grid again after their model 
     ItemModelDefinition grandSoul;
     grandSoul.group = 9;
     grandSoul.number = 18;
-    grandSoul.file = (ClientDirectory / "Data/Player/t_PantMale19.glb").generic_string();
+    grandSoul.file = (ClientDirectory / "Data/Player/t_PantMale19.bmd").generic_string();
     grandSoul.textureFolders = {"Player"};
     g_ItemModelDatabase.Build(std::vector<ItemModelDefinition>{grandSoul}, Data::Effects::GlowColorList{});
     ModelLoader::OpenModels({});
@@ -804,8 +778,6 @@ TEST_CASE("Moving item models swaps their data and their opened models [data][it
     TestItemModelSlots slots;
     ItemModelDefinition parchment = MakeSharedModelItem(19, "", "Data/Item/rollofpaper.bmd");
     parchment.material.specular = 0.5;
-    parchment.material.roughness = 0.3;
-    parchment.material.metallic = 1.0;
     ItemModelDefinition secondParchment = MakeSharedModelItem(20, "", "Data/Item/rollofpaper.bmd");
     secondParchment.material.specular = 0.25;
     g_ItemModelDatabase.Build(std::vector<ItemModelDefinition>{parchment, secondParchment},
@@ -838,8 +810,6 @@ TEST_CASE("Moving item models swaps their data and their opened models [data][it
         CHECK(g_ItemModelDatabase.GetVersion() != version);
         CHECK(emptySlot.Meshs == parchmentMeshes);
         CHECK(emptySlot.SpecularStrength == 0.5f);
-        CHECK(emptySlot.Roughness == 0.3f);
-        CHECK(emptySlot.Metallic == 1.0f);
         // The data is still the moved slot's alone; it is not shared.
         CHECK_FALSE(emptySlot.SharesData());
         CHECK(emptySlot.GetDataUserCount() == 1);
@@ -847,8 +817,6 @@ TEST_CASE("Moving item models swaps their data and their opened models [data][it
         CHECK(parchmentSlot.NumMeshs == 0);
         CHECK(parchmentSlot.GetDataUserCount() == 0);
         CHECK(parchmentSlot.SpecularStrength == 0.f);
-        CHECK_FALSE(parchmentSlot.Roughness);
-        CHECK_FALSE(parchmentSlot.Metallic);
         CHECK(gLoadData.GetModelFile(ToModelSlot(emptyType)).find(L"rollofpaper") != std::wstring::npos);
 
         // Back again; the data stayed loaded all along.
@@ -856,7 +824,6 @@ TEST_CASE("Moving item models swaps their data and their opened models [data][it
         ModelLoader::SwapOpenedModels(emptyType, parchmentType);
         CHECK(parchmentSlot.Meshs == parchmentMeshes);
         CHECK(parchmentSlot.SpecularStrength == 0.5f);
-        CHECK(parchmentSlot.Metallic == 1.0f);
         CHECK(emptySlot.Meshs == nullptr);
         REQUIRE(g_ItemModelDatabase.Find(parchmentType) != nullptr);
         CHECK(g_ItemModelDatabase.Find(parchmentType)->number == 19);
@@ -871,9 +838,6 @@ TEST_CASE("Moving item models swaps their data and their opened models [data][it
         CHECK(secondSlot.Meshs == parchmentMeshes);
         CHECK(parchmentSlot.SpecularStrength == 0.25f);
         CHECK(secondSlot.SpecularStrength == 0.5f);
-        CHECK_FALSE(parchmentSlot.Roughness);
-        CHECK(secondSlot.Roughness == 0.3f);
-        CHECK(secondSlot.Metallic == 1.0f);
         REQUIRE(g_ItemModelDatabase.Find(parchmentType) != nullptr);
         CHECK(g_ItemModelDatabase.Find(parchmentType)->number == 19);
         CHECK(g_ItemModelDatabase.Find(parchmentType)->material.specular == 0.25);
@@ -1019,7 +983,7 @@ TEST_CASE("Every texture of a shipped item model is a .jpg or .tga texture or hi
         for (const std::string& texture : ReadMeshTextures(model))
         {
             INFO("(" << model.group << "," << model.number << ") " << model.file << " " << texture);
-            CHECK((IsHiddenTexture(texture) || !GetStoredTextureFileNames(texture).empty()));
+            CHECK((IsHiddenTexture(texture) || GetStoredTextureFileName(texture).has_value()));
         }
     }
 }
@@ -1030,7 +994,7 @@ TEST_CASE("Shipped item models keep the models of the old loading code [data][it
 
     const ItemModelDefinition* kris = FindModel(models, 0, 0);
     REQUIRE(kris != nullptr);
-    CHECK(kris->file == "Data/Item/Sword01.glb");
+    CHECK(kris->file == "Data/Item/Sword01.bmd");
     CHECK(kris->textureFolders == std::vector<std::string>{"Item"});
 
     // Two of its textures are armor textures in Data/Player.
@@ -1044,13 +1008,12 @@ TEST_CASE("Shipped item models keep the models of the old loading code [data][it
 
     const ItemModelDefinition* spear = FindModel(models, 3, 0);
     REQUIRE(spear != nullptr);
-    // Its data names the part; on its model that is mesh 1.
-    CHECK(OpenModelFile(*spear)->MeshesOf(spear->noneBlendMeshes) == std::vector<int>{1});
+    CHECK(spear->noneBlendMeshes == std::vector<int>{1});
 
     // Armor items use the player models.
     const ItemModelDefinition* bronzeHelm = FindModel(models, 7, 0);
     REQUIRE(bronzeHelm != nullptr);
-    CHECK(bronzeHelm->file == "Data/Player/HelmMale01.glb");
+    CHECK(bronzeHelm->file == "Data/Player/HelmMale01.bmd");
 }
 
 TEST_CASE("Shipped item models keep the display of the old drawing code [data][items]")
@@ -1498,32 +1461,24 @@ TEST_CASE("Shipped item models keep the glow of the old drawing code [data][item
     };
 
     CHECK(glowOf(0, 0) == ItemGlow{});
-    // The meshes an item's glow names (by part), as the numbers of its model's meshes.
-    const auto meshOf = [&](int group, int number, const std::optional<Data::MeshRef>& mesh)
-    {
-        REQUIRE(mesh.has_value());
-        return OpenModelFile(*FindModel(models, group, number))->MeshOf(*mesh);
-    };
-    const auto meshesOf = [&](int group, int number, const std::vector<Data::MeshRef>& meshes)
-    { return OpenModelFile(*FindModel(models, group, number))->MeshesOf(meshes); };
 
     const ItemGlow& lightningSword = glowOf(0, 14);
     CHECK(lightningSword.color == "blue");
     CHECK(lightningSword.shineColor == "blue");
 
     // The glow leaves out one mesh, or is on some meshes only.
-    CHECK(meshOf(2, 7, glowOf(2, 7).meshes.hidden) == 2);
+    CHECK(glowOf(2, 7).meshes.hidden == 2);
     // The glow leaves out the mesh these draw as an effect of their own.
-    CHECK(meshOf(0, 31, glowOf(0, 31).meshes.hidden) == 2);
-    CHECK(meshOf(3, 10, glowOf(3, 10).meshes.hidden) == 1);
-    CHECK(meshOf(6, 16, glowOf(6, 16).meshes.hidden) == 2);
-    CHECK(meshesOf(3, 11, glowOf(3, 11).meshes.only) == std::vector<int>{0, 1});
+    CHECK(glowOf(0, 31).meshes.hidden == 2);
+    CHECK(glowOf(3, 10).meshes.hidden == 1);
+    CHECK(glowOf(6, 16).meshes.hidden == 2);
+    CHECK(glowOf(3, 11).meshes.only == std::vector<int>{0, 1});
 
     // Armor sets: the ancient shine is gold for some, the shine plain white.
     CHECK(glowOf(7, 3).ancientColor == "gold");
     CHECK(glowOf(7, 21).shineWhite);
-    CHECK(meshOf(7, 59, glowOf(7, 59).excellentMesh) == 1);
-    CHECK(meshOf(7, 39, glowOf(7, 39).excellentMeshWithoutSkin) == 2);
+    CHECK(glowOf(7, 59).excellentMesh == 1);
+    CHECK(glowOf(7, 39).excellentMeshWithoutSkin == 2);
 
     // Jewels glow like +8; wings and capes like +0 and without the excellent
     // glow.
@@ -1548,9 +1503,9 @@ TEST_CASE("The glow of shipped item models is on meshes the models have [data][i
 {
     for (const ItemModelDefinition& model : ShippedModels().models)
     {
-        std::vector<std::pair<std::string, Data::MeshRef>> meshes;
-        GlowJson::ForEachMesh(model.glow, [&](const std::string& field, const Data::MeshRef& mesh)
-                              { meshes.emplace_back(field, mesh); });
+        std::vector<std::pair<std::string, int>> meshes;
+        GlowJson::ForEachMesh(model.glow,
+                              [&](const std::string& field, int mesh) { meshes.emplace_back(field, mesh); });
         if (meshes.empty())
         {
             continue;
@@ -1559,8 +1514,8 @@ TEST_CASE("The glow of shipped item models is on meshes the models have [data][i
         const std::unique_ptr<BMD> bmd = OpenModelFile(model);
         for (const auto& [field, mesh] : meshes)
         {
-            INFO("(" << model.group << "," << model.number << ") " << field << " " << mesh.number << mesh.part);
-            CHECK(bmd->MeshOf(mesh) < bmd->NumMeshs);
+            INFO("(" << model.group << "," << model.number << ") " << field << " " << mesh);
+            CHECK(mesh < bmd->NumMeshs);
         }
     }
 }
@@ -1794,19 +1749,10 @@ TEST_CASE("The Deadly Staff glows again in white on its second mesh (design L30)
     g_ItemModelDatabase.Build(ShippedModels().models, Data::Effects::GlowColorList{});
     const ItemModelDefinition* staff = g_ItemModelDatabase.Find(ITEM_DEADLY_STAFF);
     REQUIRE(staff != nullptr);
-    REQUIRE(staff->glow.glowAgainInWhite.has_value());
+    CHECK(staff->glow.glowAgainInWhite == 1);
 
-    // The glow keeps the object blending that mesh, in white; other items glow with their "glow" values. The staff's
-    // own model, so the part its glow names is its mesh 1; the draws go nowhere, its textures aren't open.
+    // The glow keeps the object blending that mesh, in white; other items glow with their "glow" values.
     BMD model;
-    REQUIRE(OpenFileInto(model, ClientDirectory / staff->file));
-    CHECK(model.MeshOf(*staff->glow.glowAgainInWhite) == 1);
-    struct NoDraws final : Render::ModelDrawing::ModelDrawer
-    {
-        void DrawMesh(const Render::ModelDrawing::MeshDraw&) override {}
-        void DrawShadow(const Render::ModelDrawing::ShadowDraw&) override {}
-    } noDraws;
-    Render::ModelDrawing::SetModelDrawer(&noDraws);
     OBJECT object;
     DrawLook look;
     look.blendMesh = -1;
@@ -1818,61 +1764,7 @@ TEST_CASE("The Deadly Staff glows again in white on its second mesh (design L30)
     look.blendMesh = -1;
     Glow::RenderGlow(&model, &object, look, ToModelSlot(ITEM_KRIS), 1.f, RENDER_TEXTURE, BITMAP_CHROME);
     CHECK(look.blendMesh == -1);
-    Render::ModelDrawing::SetModelDrawer(nullptr);
 
-    g_ItemModelDatabase.Build({}, Data::Effects::GlowColorList{});
-}
-
-TEST_CASE("A glow whose part names all miss draws nothing [data][items]")
-{
-    using namespace Render::Items;
-    g_ItemModelDatabase.Build(ShippedModels().models, Data::Effects::GlowColorList{});
-    const ItemModelDefinition* shipped = g_ItemModelDatabase.Find(ITEM_DEADLY_STAFF);
-    REQUIRE(shipped != nullptr);
-    BMD model;
-    REQUIRE(OpenFileInto(model, ClientDirectory / shipped->file));
-    REQUIRE(model.NumMeshs == 2);
-    const int slot = ToModelSlot(ITEM_DEADLY_STAFF);
-
-    struct Recorder final : Render::ModelDrawing::ModelDrawer
-    {
-        std::vector<int> meshes;
-        void DrawMesh(const Render::ModelDrawing::MeshDraw& draw) override
-        {
-            meshes.push_back(draw.mesh);
-        }
-        void DrawShadow(const Render::ModelDrawing::ShadowDraw&) override {}
-    } recorder;
-    Render::ModelDrawing::SetModelDrawer(&recorder);
-    const auto drawnMeshes = [&]
-    {
-        std::vector<int> drawn;
-        for (const int mesh : recorder.meshes)
-            if (mesh >= 0 && mesh < model.NumMeshs)
-                drawn.push_back(mesh);
-        recorder.meshes.clear();
-        return drawn;
-    };
-    const auto build = [&](const auto& change)
-    {
-        ItemModelDefinition item = *shipped;
-        item.glow = {};
-        change(item.glow);
-        g_ItemModelDatabase.Build(std::vector<ItemModelDefinition>{item}, Data::Effects::GlowColorList{});
-    };
-    OBJECT object;
-    DrawLook look;
-    const std::vector<Data::MeshRef> missing{Data::MeshRef(std::string("missing"))};
-
-    build([&](ItemGlow& glow) { glow.meshes.only = missing; });
-    Glow::RenderGlow(&model, &object, look, slot, 1.f, RENDER_TEXTURE, BITMAP_CHROME);
-    CHECK(drawnMeshes().empty());
-
-    build([&](ItemGlow& glow) { glow.excellentMesh = missing[0]; });
-    Glow::RenderExcellentGlow(&model, &object, look, slot, 1.f);
-    CHECK(drawnMeshes().empty());
-
-    Render::ModelDrawing::SetModelDrawer(nullptr);
     g_ItemModelDatabase.Build({}, Data::Effects::GlowColorList{});
 }
 
@@ -1960,23 +1852,8 @@ TEST_CASE("Effects run before the model is drawn [data][items]")
     const ShippedRenderStylesScope looks;
     g_ItemModelDatabase.Build(ShippedModels().models, Data::Effects::GlowColorList{});
 
-    // A model of empty meshes draws nothing, so only the values change here. Its parts are the siege potion's, which
-    // its effect names.
-    Mesh_t meshes[2]{};
+    // A model without meshes draws nothing, so only the values change here.
     BMD model;
-    model.Meshs = meshes;
-    model.NumMeshs = 2;
-    model.SetPartNames({"SpecialPotion2", "SpecialPotion"});
-    // The meshes are this test's, not the model's to free.
-    struct Detach
-    {
-        BMD& model;
-        ~Detach()
-        {
-            model.Meshs = nullptr;
-            model.NumMeshs = 0;
-        }
-    } detach{model};
     OBJECT object;
     DrawLook look;
     float alpha = 1.f;

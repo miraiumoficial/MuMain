@@ -4,7 +4,6 @@
 
 #include "CharacterMachineScope.h"
 #include "ClientDataScope.h"
-#include "ShippedContent.h"
 #include "ItemModelDatabaseScope.h"
 #include "ItemOptionsScope.h"
 #include "LookEditsScope.h"
@@ -251,7 +250,7 @@ const ItemDefinition* FindItem(const std::vector<ItemDefinition>& items, int ite
 
 TEST_CASE("Shipped item data loads without problems [data][items]")
 {
-    const ItemDataLoadResult result = ShippedContent::Items();
+    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
 
     for (const ItemDataIssue& issue : result.issues)
     {
@@ -263,7 +262,7 @@ TEST_CASE("Shipped item data loads without problems [data][items]")
 
 TEST_CASE("The shipped item names are in languages the game shows [data][items]")
 {
-    const ItemDataLoadResult result = ShippedContent::Items();
+    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
     std::vector<ItemDataIssue> issues;
     ValidateNameLocales(result.items, I18N::GetAvailableLocales(), issues);
     for (const ItemDataIssue& issue : issues)
@@ -275,7 +274,7 @@ TEST_CASE("The shipped item names are in languages the game shows [data][items]"
 
 TEST_CASE("The shipped descriptions' placeholders and shared texts are known [data][items]")
 {
-    const ItemDataLoadResult result = ShippedContent::Items();
+    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
     const ItemStatsLoadResult stats = LoadItemStatsFile(DataDirectory / "Items" / "Stats" / ItemStatsFileName);
     REQUIRE_FALSE(HasFatal(stats.issues));
     const ItemTooltipLoadResult tooltips =
@@ -299,7 +298,7 @@ TEST_CASE("The shipped ground labels load without problems and are written as th
     const GroundLabelsLoadResult labels = LoadGroundLabelsFile(file);
     std::vector<ItemDataIssue> issues = labels.issues;
     // Every style the items and the standard rules name is in the file, and every style of the file is used.
-    ValidateGroundLabels(ShippedContent::Items().items, labels.file, GroundLabelsFileName,
+    ValidateGroundLabels(LoadItemDataDirectory(DataDirectory / "Items").items, labels.file, GroundLabelsFileName,
                          issues);
     for (const ItemDataIssue& issue : issues)
     {
@@ -325,7 +324,7 @@ TEST_CASE("The shipped option files load without problems and are written as the
     ValidateOptionTextLocales(texts.texts, I18N::GetAvailableLocales(), OptionTextsFileName, issues);
     ValidateItemOptions(definitions.definitions, texts.texts, OptionTextsFileName, issues);
     ValidateOptionRules(rules.rules, definitions.definitions, OptionRulesFileName, issues);
-    const std::vector<ItemDefinition> items = ShippedContent::Items().items;
+    const std::vector<ItemDefinition> items = LoadItemDataDirectory(DataDirectory / "Items").items;
     const ItemOptionDatabase options(definitions.definitions, texts.texts, rules.rules);
     ValidateItemOptionLinks(items, options, issues);
     ValidateOptionDefinitionUse(items, options, issues);
@@ -363,7 +362,7 @@ TEST_CASE("Every shipped item's option list is the one the option rules give [da
     const OptionRulesLoadResult rules = LoadOptionRulesFile(DataDirectory / "Items" / "Options" / OptionRulesFileName);
     REQUIRE(rules.issues.empty());
     int withOptions = 0;
-    for (const ItemDefinition& item : ShippedContent::Items().items)
+    for (const ItemDefinition& item : LoadItemDataDirectory(DataDirectory / "Items").items)
     {
         if (!item.Exists())
         {
@@ -577,7 +576,7 @@ std::string EnglishOldWingLine(const OldWingLine& line)
 
 TEST_CASE("The wings', capes' and pets' tooltip values come from their data as from the old formulas [data][items]")
 {
-    const ItemDataLoadResult result = ShippedContent::Items();
+    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
     const ItemStatsLoadResult stats = LoadItemStatsFile(DataDirectory / "Items" / "Stats" / ItemStatsFileName);
     REQUIRE_FALSE(HasFatal(stats.issues));
     const ItemStatProfiles profiles(stats.file);
@@ -719,7 +718,7 @@ TEST_CASE("The tooltip texts by item level come from the descriptions as from th
 {
     constexpr std::pair<int, int> items[] = {{13, 7},  {13, 11}, {13, 14}, {13, 15}, {13, 16}, {13, 17},
                                              {13, 18}, {13, 31}, {14, 7},  {14, 10}, {14, 21}};
-    const ItemDataLoadResult result = ShippedContent::Items();
+    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
     const ItemStatsLoadResult stats = LoadItemStatsFile(DataDirectory / "Items" / "Stats" / ItemStatsFileName);
     REQUIRE_FALSE(HasFatal(stats.issues));
     const ItemStatProfiles profiles(stats.file);
@@ -919,7 +918,7 @@ const std::vector<OldChainItem>& OldChainLines()
 
 TEST_CASE("The second item chain's tooltip texts come from the descriptions as from the old code [data][items]")
 {
-    const ItemDataLoadResult result = ShippedContent::Items();
+    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
     for (const OldChainItem& old : OldChainLines())
     {
         INFO(old.group << "/" << old.number);
@@ -942,7 +941,7 @@ TEST_CASE("The second item chain's tooltip texts come from the descriptions as f
 // shared text is checked by that text of the tooltip file.
 TEST_CASE("The second item chain's tooltip texts keep their translations [data][items]")
 {
-    const ItemDataLoadResult result = ShippedContent::Items();
+    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
     std::ifstream file(std::filesystem::path(MU_TEST_CHAIN_TEXTS_BEFORE));
     REQUIRE(file);
     const nlohmann::json before = nlohmann::json::parse(file).at("texts");
@@ -1029,7 +1028,7 @@ TEST_CASE("The tooltip texts by item level are the game's texts in every languag
 {
     // Archer, Spearman, Scroll of Guardian and Place Life Stone are item names from the data now, not game texts.
     constexpr std::pair<int, int> items[] = {{13, 15}};
-    const ItemDataLoadResult result = ShippedContent::Items();
+    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
     const ItemStatsLoadResult stats = LoadItemStatsFile(DataDirectory / "Items" / "Stats" / ItemStatsFileName);
     REQUIRE_FALSE(HasFatal(stats.issues));
     const ItemStatProfiles profiles(stats.file);
@@ -1181,7 +1180,7 @@ TEST_CASE("The original items' tooltip texts are in their descriptions [data][it
         {14, 160, "Jewel used for repairing a Lucky Item."},
         {14, 161, "Jewel for item reinforcement"},
     };
-    const ItemDataLoadResult result = ShippedContent::Items();
+    const ItemDataLoadResult result = LoadItemDataDirectory(DataDirectory / "Items");
     for (const DescribedItem& item : described)
     {
         INFO(item.group << "/" << item.number);
@@ -1346,7 +1345,6 @@ TEST_CASE("The shipped weapon kinds are the ones their groups give [data][items]
 
 TEST_CASE("Saved item data loads back the same [data][items]")
 {
-    // The shipped files themselves, no mount's copy over them: the writer writes them as they are stored.
     const ItemDataLoadResult shipped = LoadItemDataDirectory(DataDirectory / "Items");
     TemporaryClientFolder folder;
     const std::filesystem::path savedDirectory = folder.Directory() / GetItemDataDirectory();
@@ -1505,7 +1503,7 @@ TEST_CASE("Bmd import reads a name that only looks like UTF-8 as Windows-1252 [d
 
 TEST_CASE("A folder that cannot be written is a write failure, not a data error [data][items]")
 {
-    const ItemDataLoadResult shipped = ShippedContent::Items();
+    const ItemDataLoadResult shipped = LoadItemDataDirectory(DataDirectory / "Items");
     TemporaryClientFolder folder;
     // A file where the item folder should be: nothing can be written there.
     const std::filesystem::path blocked = folder.Directory() / "blocked";
@@ -1520,7 +1518,7 @@ TEST_CASE("A folder that cannot be written is a write failure, not a data error 
 
 TEST_CASE("A file that cannot be replaced is a write failure and leaves no temporary file [data][items]")
 {
-    const ItemDataLoadResult shipped = ShippedContent::Items();
+    const ItemDataLoadResult shipped = LoadItemDataDirectory(DataDirectory / "Items");
     TemporaryClientFolder folder;
     folder.CopyShippedItems();
     const std::filesystem::path itemDirectory = folder.Directory() / GetItemDataDirectory();
@@ -1540,9 +1538,9 @@ TEST_CASE("A file that cannot be replaced is a write failure and leaves no tempo
 
 TEST_CASE("Every number with a model has an entry in the item files [data][items]")
 {
-    const ItemDataLoadResult items = ShippedContent::Items();
+    const ItemDataLoadResult items = LoadItemDataDirectory(DataDirectory / "Items");
     REQUIRE_FALSE(HasFatal(items.issues));
-    const ItemModelDataLoadResult models = ShippedContent::ItemModels();
+    const ItemModelDataLoadResult models = LoadItemModelDataDirectory(DataDirectory / "Items" / "Models");
     std::vector<ItemDataIssue> issues;
     ValidateModelsHaveItemEntries(items.items, models.models, issues);
     for (const ItemDataIssue& issue : issues)
@@ -1551,20 +1549,14 @@ TEST_CASE("Every number with a model has an entry in the item files [data][items
         CHECK(false);
     }
 
-    // Sphere 4 and 5: OpenMU servers have these items, so the client names them (the bmd files
-    // have no item there); 12,20 stays a model without an item.
+    // Sphere 4 and 5: the client draws them and code names them, but has no item there yet.
     for (const int number : {73, 74})
     {
         const auto entry = std::ranges::find_if(items.items, [number](const ItemDefinition& item)
                                                 { return item.group == 12 && item.number == number; });
         REQUIRE(entry != items.items.end());
-        CHECK_FALSE(entry->entryWithoutName);
-        CHECK(entry->tags.Has(ItemTag::SocketSphere));
+        CHECK(entry->entryWithoutName);
     }
-    const auto entry = std::ranges::find_if(items.items, [](const ItemDefinition& item)
-                                            { return item.group == 12 && item.number == 20; });
-    REQUIRE(entry != items.items.end());
-    CHECK(entry->entryWithoutName);
 }
 
 // The items and their models are saved together: when one of the files
@@ -1572,9 +1564,9 @@ TEST_CASE("Every number with a model has an entry in the item files [data][items
 // on disk.
 TEST_CASE("A save that cannot write all its files replaces none of them [data][items]")
 {
-    const ItemDataLoadResult shipped = ShippedContent::Items();
+    const ItemDataLoadResult shipped = LoadItemDataDirectory(DataDirectory / "Items");
     REQUIRE_FALSE(HasFatal(shipped.issues));
-    const ItemModelDataLoadResult shippedModels = ShippedContent::ItemModels();
+    const ItemModelDataLoadResult shippedModels = LoadItemModelDataDirectory(DataDirectory / "Items" / "Models");
     REQUIRE_FALSE(HasFatal(shippedModels.issues));
     ItemModelDatabase models;
     models.Build(shippedModels.models, Data::Effects::GlowColorList{});
@@ -2331,20 +2323,20 @@ TEST_CASE("A bmd import puts a moved entry without a name back with its model [d
     REQUIRE_MESSAGE(g_ItemDataHandler.LoadModels(errorMessage), errorMessage);
     std::string changeLog;
     REQUIRE(g_ItemDataHandler.ExportAsBmd(changeLog));
-    // An entry without a name (12,20) moves to a free number; the bmd files have no item at either number.
-    const int entryType = MakeItemType(12, 20);
+    // Sphere 4 moves to a free number; the bmd files have no item at either number.
+    const int sphere4Type = MakeItemType(12, 73);
     const int movedType = MakeItemType(12, GetNextFreeItemNumber(12, 75));
-    REQUIRE(g_ItemDatabase.GetAllSlots()[entryType].entryWithoutName);
-    REQUIRE(g_ItemModelDatabase.Find(entryType) != nullptr);
-    const std::string entryModelFile = g_ItemModelDatabase.Find(entryType)->file;
-    REQUIRE(g_ItemDataHandler.MoveItem(entryType, movedType));
-    REQUIRE(g_ItemModelDatabase.Find(entryType) == nullptr);
+    REQUIRE(g_ItemDatabase.GetAllSlots()[sphere4Type].entryWithoutName);
+    REQUIRE(g_ItemModelDatabase.Find(sphere4Type) != nullptr);
+    const std::string sphere4ModelFile = g_ItemModelDatabase.Find(sphere4Type)->file;
+    REQUIRE(g_ItemDataHandler.MoveItem(sphere4Type, movedType));
+    REQUIRE(g_ItemModelDatabase.Find(sphere4Type) == nullptr);
 
     const ItemBmdImportResult result = g_ItemDataHandler.ImportFromBmd();
     REQUIRE_FALSE(HasFatal(result.issues));
-    CHECK(g_ItemDatabase.GetAllSlots()[entryType].entryWithoutName);
-    REQUIRE(g_ItemModelDatabase.Find(entryType) != nullptr);
-    CHECK(g_ItemModelDatabase.Find(entryType)->file == entryModelFile);
+    CHECK(g_ItemDatabase.GetAllSlots()[sphere4Type].entryWithoutName);
+    REQUIRE(g_ItemModelDatabase.Find(sphere4Type) != nullptr);
+    CHECK(g_ItemModelDatabase.Find(sphere4Type)->file == sphere4ModelFile);
     CHECK(IsFreeItemType(movedType));
     std::vector<ItemDataIssue> issues;
     ValidateModelsHaveItemEntries(g_ItemDatabase.GetAllSlots(), g_ItemModelDatabase.GetAllSlots(), issues);
@@ -2364,7 +2356,7 @@ TEST_CASE("After a bmd import every number with a model has an entry [data][item
     REQUIRE_MESSAGE(g_ItemDataHandler.LoadModels(errorMessage), errorMessage);
     std::string changeLog;
     REQUIRE(g_ItemDataHandler.ExportAsBmd(changeLog));
-    // Items the bmd files do not have: Sphere 4, named in the item files, and an item added with a model.
+    // Items the bmd files do not have: Sphere 4 named since the start, and an item added with a model.
     const int sphere4Type = MakeItemType(12, 73);
     ItemDefinition sphere4 = g_ItemDatabase.GetAllSlots()[sphere4Type];
     sphere4.names = Data::LocalizedString::Parse("Sphere 4");
@@ -3087,21 +3079,18 @@ TEST_CASE("A number that is not free names what takes it [data][items][editor]")
     CHECK(kris.item == "Kris (0,0)");
     CHECK(kris.model.empty());
 
-    // 12,20 has its entry without a name and its model, but no item.
-    const int entryType = MakeItemType(12, 20);
-    REQUIRE_FALSE(IsFreeItemType(entryType));
-    const MuEditor::Items::ItemNumberHolder entry = MuEditor::Items::FindItemNumberHolder(entryType);
-    CHECK(entry.item.empty());
-    CHECK(entry.entryWithoutName);
-    CHECK(entry.model == "Data/Item/Gem14.bmd");
-    CHECK(MuEditor::Items::GetEntryLabel(entryType) == "Entry without a name (12,20)");
-    CHECK(MuEditor::Items::GetEntryLabel(KrisType) == "Kris (0,0)");
-    CHECK(std::string(MuEditor::Items::GetNumberWithoutItemLabel(entryType)) == "Entry without a name");
-    CHECK(std::string(MuEditor::Items::GetNumberWithoutItemLabel(MakeItemType(0, 100))) == "No item at this number");
-    // The editor was built from these sources, which name Sphere 4.
-    const MuEditor::Items::ItemNumberHolder sphere4 = MuEditor::Items::FindItemNumberHolder(MakeItemType(12, 73));
-    CHECK(sphere4.item == "Sphere (4) (12,73)");
+    // Sphere 4 has its entry without a name and its model, but no item yet.
+    const int sphere4Type = MakeItemType(12, 73);
+    REQUIRE_FALSE(IsFreeItemType(sphere4Type));
+    const MuEditor::Items::ItemNumberHolder sphere4 = MuEditor::Items::FindItemNumberHolder(sphere4Type);
+    CHECK(sphere4.item.empty());
+    CHECK(sphere4.entryWithoutName);
     CHECK(sphere4.model == "Data/Item/s30_sphere_body04.bmd");
+    CHECK(MuEditor::Items::GetEntryLabel(sphere4Type) == "Entry without a name (12,73)");
+    CHECK(MuEditor::Items::GetEntryLabel(KrisType) == "Kris (0,0)");
+    CHECK(std::string(MuEditor::Items::GetNumberWithoutItemLabel(sphere4Type)) == "Entry without a name");
+    CHECK(std::string(MuEditor::Items::GetNumberWithoutItemLabel(MakeItemType(0, 100))) == "No item at this number");
+    // The editor was built from these sources, which name it.
     CHECK(sphere4.codeName == "ITEM_SPHERE_4");
 
     const MuEditor::Items::ItemNumberHolder freeNumber = MuEditor::Items::FindItemNumberHolder(MakeItemType(0, 100));
@@ -3122,22 +3111,22 @@ TEST_CASE("An entry without a name moves and goes as an item does [data][items][
     REQUIRE(g_ItemDataHandler.Load(errorMessage));
     REQUIRE(g_ItemDataHandler.LoadModels(errorMessage));
     g_ItemEdits.GetHistory().Clear();
-    const int entryType = MakeItemType(12, 20);
+    const int sphere4Type = MakeItemType(12, 73);
     const int freeType = MakeItemType(12, GetNextFreeItemNumber(12, 75));
     REQUIRE(IsFreeItemType(freeType));
 
-    REQUIRE(g_ItemEdits.MoveItem("Move", entryType, freeType));
-    CHECK(IsFreeItemType(entryType));
+    REQUIRE(g_ItemEdits.MoveItem("Move", sphere4Type, freeType));
+    CHECK(IsFreeItemType(sphere4Type));
     CHECK(g_ItemDatabase.GetAllSlots()[freeType].entryWithoutName);
     CHECK(g_ItemModelDatabase.Find(freeType) != nullptr);
     REQUIRE(g_ItemEdits.Undo());
-    CHECK(g_ItemDatabase.GetAllSlots()[entryType].entryWithoutName);
+    CHECK(g_ItemDatabase.GetAllSlots()[sphere4Type].entryWithoutName);
 
-    REQUIRE(g_ItemEdits.RemoveItem("Remove", entryType));
-    CHECK(IsFreeItemType(entryType));
+    REQUIRE(g_ItemEdits.RemoveItem("Remove", sphere4Type));
+    CHECK(IsFreeItemType(sphere4Type));
     REQUIRE(g_ItemEdits.Undo());
-    CHECK(g_ItemDatabase.GetAllSlots()[entryType].entryWithoutName);
-    CHECK(g_ItemModelDatabase.Find(entryType) != nullptr);
+    CHECK(g_ItemDatabase.GetAllSlots()[sphere4Type].entryWithoutName);
+    CHECK(g_ItemModelDatabase.Find(sphere4Type) != nullptr);
     g_ItemEdits.GetHistory().Clear();
 }
 
@@ -3963,7 +3952,7 @@ TEST_CASE("A click in the shared model warning's list keeps the warning open [da
     const SharedItemModel shared = g_ItemModelDatabase.GetSharedModels().front();
     const std::vector<int> users = MuEditor::Items::FindSharedModelUsers(shared.name);
     REQUIRE(users.size() > 1);
-    REQUIRE(shared.noneBlendMeshes != std::vector<Data::MeshRef>{1, 2});
+    REQUIRE(shared.noneBlendMeshes != std::vector<int>{1, 2});
 
     TestImGuiContext context;
     g_ItemSelection.Select(users[0]);
@@ -3986,7 +3975,7 @@ TEST_CASE("A click in the shared model warning's list keeps the warning open [da
     REQUIRE(warning != nullptr);
     PressInModelTool(ImGui::GetIDWithSeed(I18N::Editor::ApplyToTheSharedModel, nullptr, warning->ID));
     CHECK(OpenPopupWindow() == nullptr);
-    CHECK(g_ItemModelDatabase.FindSharedModel(shared.name)->noneBlendMeshes == std::vector<Data::MeshRef>{1, 2});
+    CHECK(g_ItemModelDatabase.FindSharedModel(shared.name)->noneBlendMeshes == std::vector<int>{1, 2});
     CHECK(g_ItemEdits.GetHistory().GetUndoLabel() == I18N::Editor::ChangeASharedModel);
     g_ItemEdits.GetHistory().Clear();
 }
@@ -4009,7 +3998,7 @@ TEST_CASE("The shared model form follows an undo of meshes typed without spaces 
     const SharedItemModel shared = g_ItemModelDatabase.GetSharedModels().front();
     const std::vector<int> users = MuEditor::Items::FindSharedModelUsers(shared.name);
     REQUIRE(users.size() > 1);
-    REQUIRE(shared.noneBlendMeshes != std::vector<Data::MeshRef>{1, 2});
+    REQUIRE(shared.noneBlendMeshes != std::vector<int>{1, 2});
 
     TestImGuiContext context;
     g_ItemSelection.Select(users[0]);
@@ -4023,7 +4012,7 @@ TEST_CASE("The shared model form follows an undo of meshes typed without spaces 
     ImGuiWindow* warning = OpenPopupWindow();
     REQUIRE(warning != nullptr);
     PressInModelTool(ImGui::GetIDWithSeed(I18N::Editor::ApplyToTheSharedModel, nullptr, warning->ID));
-    REQUIRE(g_ItemModelDatabase.FindSharedModel(shared.name)->noneBlendMeshes == std::vector<Data::MeshRef>{1, 2});
+    REQUIRE(g_ItemModelDatabase.FindSharedModel(shared.name)->noneBlendMeshes == std::vector<int>{1, 2});
 
     // What Ctrl+Z does.
     REQUIRE(g_ItemEdits.Undo());

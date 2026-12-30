@@ -2,14 +2,10 @@
 
 #include "doctest.h"
 
-#include "Engine/Object/ZzzObject.h"
-#include "Network/Server/SocketSystem.h"
 #include "Network/Server/WSclient.h"
 #include "UI/Inventory/ItemMng.h"
 
-#include <algorithm>
 #include <array>
-#include <iterator>
 #include <span>
 
 // An item as the server sends it (OpenMU's ItemSerializerExtended): five fixed bytes (group and number, level,
@@ -90,44 +86,4 @@ TEST_CASE("The level byte of an item carries the period state of a rented item [
     CHECK(expiredParams.Level == 9);
     CHECK(expiredParams.WithExpiration);
     CHECK(expiredParams.IsExpired);
-}
-
-// A drop on the ground keeps the sockets of its item data, and a reused drop slot doesn't keep the previous drop's.
-TEST_CASE("A dropped item keeps the sockets of its item data [network][items]")
-{
-    // Two sockets: the first one empty, the second one with a seed sphere.
-    constexpr BYTE SeedSphere = 2 * SEASON4A::MAX_SOCKET_OPTION + 7;
-    const std::array<BYTE, 8> itemData{0x00, 22, 9, 40, static_cast<BYTE>(ItemOptionFlags::HasSockets), 0x02,
-                                       SOCKET_EMPTY, SeedSphere};
-    const ItemCreationParams params = ParseItemData(itemData);
-
-    ITEM_t drop{};
-    drop.Item.SocketCount = MAX_SOCKETS;
-    drop.Item.SocketSeedID[0] = 3;
-    drop.Item.SocketSphereLv[0] = 4;
-    vec3_t position{};
-    CreateItemDrop(&drop, params, position, false);
-
-    CHECK(drop.Item.SocketCount == 2);
-    CHECK(drop.Item.SocketSeedID[0] == SOCKET_EMPTY);
-    CHECK(drop.Item.SocketSphereLv[0] == 0);
-    CHECK(drop.Item.SocketSeedID[1] == 7);
-    CHECK(drop.Item.SocketSphereLv[1] == 3);
-}
-
-// A quest reward or required item comes in the same format, in the 15 bytes of the quest's item field
-// (NPC_QUESTEXP_REWARD_INFO::m_byItemInfo), with zeros after the item. The quest window names the item by this type.
-TEST_CASE("A quest reward item reads its type from the item data of the quest packet [network][items]")
-{
-    // A Jewel of Bless (14/13) as OpenMU sends it as the reward of "Road to Floating Castle (3)".
-    NPC_QUESTEXP_REWARD_INFO reward{};
-    reward.m_dwType = QUEST_REWARD_ITEM;
-    const std::array<BYTE, 5> jewelOfBless{0xE0, 13, 0, 1, 0};
-    std::copy(jewelOfBless.begin(), jewelOfBless.end(), std::begin(reward.m_byItemInfo));
-
-    const ItemCreationParams params = ParseItemData(reward.m_byItemInfo);
-    CHECK(params.Group == 14);
-    CHECK(params.Number == 13);
-    CHECK(params.Level == 0);
-    CHECK(params.Durability == 1);
 }

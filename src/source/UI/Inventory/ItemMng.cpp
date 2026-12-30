@@ -160,6 +160,21 @@ ITEM* mu::ui::window::CItemMng::CreateItemExtended(std::span<const BYTE> itemDat
     return item;
 }
 
+ITEM* mu::ui::window::CItemMng::CreateItemOld(std::span<const BYTE> pbyItemPacket)
+{
+    WORD wType = ExtractItemType(pbyItemPacket);
+    BYTE byOption380 = 0, byOptionHarmony = 0;
+
+    byOption380 = pbyItemPacket[5];
+    byOptionHarmony = pbyItemPacket[6];
+
+    BYTE bySocketOption[5] = {pbyItemPacket[7], pbyItemPacket[8], pbyItemPacket[9], pbyItemPacket[10],
+                              pbyItemPacket[11]};
+
+    return CItemMng::CreateItem(wType / MAX_ITEM_INDEX, wType % MAX_ITEM_INDEX, pbyItemPacket[1], pbyItemPacket[2],
+                                     pbyItemPacket[3], pbyItemPacket[4], byOption380, byOptionHarmony, bySocketOption);
+}
+
 void FillItemFromParameters(ITEM& item, const ItemCreationParams& parameters)
 {
     memset(&item, 0, sizeof(ITEM));
@@ -179,15 +194,6 @@ void FillItemFromParameters(ITEM& item, const ItemCreationParams& parameters)
     item.Jewel_Of_Harmony_Option = parameters.HarmonyOptionType;
     item.Jewel_Of_Harmony_OptionLevel = parameters.HarmonyOptionLevel;
     item.option_380 = parameters.HasGuardianOption;
-    ApplySocketParameters(item, parameters);
-
-    item.byColorState = ITEM_COLOR_NORMAL;
-
-    SetItemAttributes(&item);
-}
-
-void ApplySocketParameters(ITEM& item, const ItemCreationParams& parameters)
-{
     item.SocketCount = parameters.SocketCount;
     item.SocketSeedSetOption = parameters.SocketBonusOption;
     for (int i = 0; i < MAX_SOCKETS; ++i)
@@ -196,7 +202,6 @@ void ApplySocketParameters(ITEM& item, const ItemCreationParams& parameters)
         if (item.bySocketOption[i] == SOCKET_EMPTY)
         {
             item.SocketSeedID[i] = SOCKET_EMPTY;
-            item.SocketSphereLv[i] = 0;
         }
         else
         {
@@ -204,6 +209,10 @@ void ApplySocketParameters(ITEM& item, const ItemCreationParams& parameters)
             item.SocketSphereLv[i] = (item.bySocketOption[i] / SEASON4A::MAX_SOCKET_OPTION) + 1;
         }
     }
+
+    item.byColorState = ITEM_COLOR_NORMAL;
+
+    SetItemAttributes(&item);
 }
 
 ITEM* mu::ui::window::CItemMng::CreateItemByParameters(const ItemCreationParams* parameters)
@@ -439,4 +448,9 @@ DWORD mu::ui::window::CItemMng::FindAvailableKeyIndex(DWORD dwSeed)
         }
     }
     return dwSeed + 1;
+}
+
+WORD mu::ui::window::CItemMng::ExtractItemType(std::span<const BYTE> pbyItemPacket)
+{
+    return pbyItemPacket[0] + (pbyItemPacket[3] & 128) * 2 + (pbyItemPacket[5] & 240) * 32;
 }

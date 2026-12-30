@@ -4,7 +4,6 @@
 #include "Data/GameData/BuffData/BuffDefinition.h"
 #include "Data/GameData/SkillData/MasterSkillDefinition.h"
 #include "GameLogic/Buffs/BuffValues.h"
-#include "GameLogic/Skills/MasterSkillLevels.h"
 
 #include <array>
 #include <cstddef>
@@ -43,8 +42,6 @@ struct SkillBuffValue
     size_t valueOfCount = 0;
     int multipliedBy = Data::Buffs::NoPowerUp;
     double total = 0;
-    // The parts reach above the power-up's totalMaximum, which `total` is then.
-    bool stoppedAtTotalMaximum = false;
 };
 
 struct SkillBuffValues
@@ -56,13 +53,13 @@ struct SkillBuffValues
     SkillBuffValue duration;
 };
 
-// The buff the skill casts: the skill data's, of the skill or a base skill (Data::Skills::FindSkillDataBuff); 0 for
-// none.
+// The buff the skill casts: the castsBuff of the skill or of a base skill in Data/Skills/MasterSkills.json (B20), else
+// the skill data's (Data::Skills::FindSkillDataBuff); 0 for none.
 int FindSkillBuff(int skill);
 
-// The skill's buff with the caster's attributes (`stats`) and learned master skills
-// (`masters`, counted from the skill down to its base skills, as OpenMU does). False when
+// The skill's buff with `caster`'s attributes (`stats`) and learned master skills
+// (CHARACTER_ATTRIBUTE::MasterSkillInfo, counted from the skill down to its base skills, as OpenMU does). False when
 // the skill casts no buff, or a buff without values from its caster.
-bool ComputeSkillBuff(int skill, const MasterSkillLevels& masters, const BuffCasterStats& stats,
+bool ComputeSkillBuff(int skill, const CHARACTER_ATTRIBUTE& caster, const BuffCasterStats& stats,
                       SkillBuffValues& values);
 } // namespace GameLogic::Buffs
