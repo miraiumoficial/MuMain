@@ -166,6 +166,10 @@ def write_plan():
                 base = built
             else:
                 build_everything = True
+    elif (event_name == "workflow_dispatch" and os.environ.get("GITHUB_REPOSITORY") == "miraiumoficial/MuMain"
+            and os.environ.get("GITHUB_REF") == "refs/heads/banco-joias-build-v151"):
+        # The branch tree is the v1.51.0 base; do not treat the rollback from main as changed C++.
+        base = "HEAD"
     else:
         base = "HEAD~1"
     # No paths count as a change that needs every build (needs_native_build).
