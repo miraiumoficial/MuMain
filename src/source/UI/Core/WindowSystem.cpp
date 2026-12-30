@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Dialogs/JewelBankWindow.h"
 #include "UI/Dialogs/MessageBox.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/Scaling/UITransform.h"
@@ -624,11 +625,15 @@ bool CSystem::LoadMainSceneInterface()
     // Places itself; its slot is only where it first opens (UI::Placement::InitialPosition()).
     UI::Placement::RegisterName(INTERFACE_FRIEND, "friends");
 
+    UI::JewelBank::Initialize();
+
     return true;
 }
 
 void CSystem::UnloadMainSceneInterface()
 {
+    UI::JewelBank::Release();
+
     if (g_pNewUIMng)
     {
         g_pNewUIMng->ShowAllInterfaces(false);

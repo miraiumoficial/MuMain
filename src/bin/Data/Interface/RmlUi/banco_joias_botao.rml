@@ -1,0 +1,10 @@
+<rml>
+<head>
+	<title>Banco de Joias</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="banco_joias.rcss"/>
+</head>
+<body data-model="banco_joias">
+	<button id="botao-abrir-joias" data-event-click="jb_click('abrir')">◆ Joias</button>
+</body>
+</rml>
