@@ -28,7 +28,7 @@ constexpr std::array<const char*, 10> JewelKeys = {"bless", "soul",    "chaos", 
 
 struct Model
 {
-    bool unused = false;
+    int page = 1;
 };
 
 std::map<std::string, long long> g_balances;
@@ -47,7 +47,7 @@ UI::RmlBridge::ThemedView<Model> g_view{
     "banco_joias",
     [](Rml::DataModelConstructor& constructor, Model& model)
     {
-        constructor.Bind("unused", &model.unused);
+        constructor.Bind("page", &model.page);
         constructor.BindEventCallback("jb_click",
                                       [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
                                       {
@@ -125,9 +125,10 @@ void RefreshDocument()
     {
         previous->SetClass("oculta", g_page != 2);
     }
-    if (Rml::Element* indicator = document->GetElementById("indicador-pagina"))
+    if (g_view.GetModel().page != g_page)
     {
-        indicator->SetInnerRML(std::to_string(g_page) + "/2");
+        g_view.GetModel().page = g_page;
+        g_view.MarkDirty("page");
     }
     if (Rml::Element* message = document->GetElementById("mensagem"))
     {

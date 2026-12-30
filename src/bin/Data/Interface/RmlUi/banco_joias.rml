@@ -260,7 +260,7 @@
 
 		<button id="botao-pagina-seguinte" data-event-click="jb_click('botao-pagina-seguinte')">&gt;</button>
 		<button id="botao-pagina-anterior" class="oculta" data-event-click="jb_click('botao-pagina-anterior')">&lt;</button>
-		<div id="indicador-pagina">1/2</div>
+		<div id="indicador-pagina">{{page}}/2</div>
 	</div>
 
 	<div id="rodape-deposito">G guarda aquela joia · Guardar tudo guarda todas do inventário</div>
