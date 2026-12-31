@@ -1631,6 +1631,8 @@ const wchar_t* CMapManager::FindMapName(int iMap)
         return L"Castelo de Cinzas";
     case 60:
         return L"Forja";
+    case 61:
+        return L"Vale";
     case 75:
         return L"Floresta de Cristal";
     case 76:
