@@ -99,6 +99,7 @@ constexpr DocumentPlacement Placements[] = {
     {"mu_helper_skill_picker.rml", 5.2f, MainScene},
     {"banco_joias.rml", 5.3f, MainScene},
     {"banco_joias_botao.rml", 5.3f, MainScene},
+    {"teleporte.rml", 5.3f, MainScene},
     {"party_list.rml", 5.4f, MainScene},
     {"friend_shell.rml", 6.0f, MainScene},
     {"chat_room.rml", 6.0f, MainScene},

@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Dialogs/JewelBankWindow.h"
+#include "UI/Dialogs/TeleporteWindow.h"
 #include "UI/Dialogs/MessageBox.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "UI/Scaling/UITransform.h"
@@ -626,6 +627,7 @@ bool CSystem::LoadMainSceneInterface()
     UI::Placement::RegisterName(INTERFACE_FRIEND, "friends");
 
     UI::JewelBank::Initialize();
+    UI::Teleporte::Initialize();
 
     return true;
 }
@@ -633,6 +635,7 @@ bool CSystem::LoadMainSceneInterface()
 void CSystem::UnloadMainSceneInterface()
 {
     UI::JewelBank::Release();
+    UI::Teleporte::Release();
 
     if (g_pNewUIMng)
     {
