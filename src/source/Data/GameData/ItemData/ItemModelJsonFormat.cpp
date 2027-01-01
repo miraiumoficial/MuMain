@@ -5,7 +5,6 @@
 #include "ItemModelDisplayJson.h"
 #include "ItemModelGlowJson.h"
 #include "ItemModelMaterialJson.h"
-#include "ItemModelValueReader.h"
 #include "ItemTextureFiles.h"
 
 #include "Data/GameData/ColorFolders/ColorFolders.h"
@@ -61,15 +60,13 @@ const std::set<std::string, std::less<>> PartModelKeys{
     Keys::Name, Keys::File, Keys::TextureFolders, Keys::NoneBlendMeshes, Keys::MeshNames, Keys::RenderStyle};
 
 constexpr std::string_view ModelFileExtension = ".bmd";
-// A glTF binary converted from a BMD is the whole model (CLoadData::AccessModel opens it).
-constexpr std::string_view GlbFileExtension = ".glb";
 using Data::Paths::FindPathProblem;
 
 // ---------------------------------------------------------------- writing
 
 // The file, texture folders, none-blend meshes and mesh names of a model entry or a shared model.
 void WriteModelFile(const std::string& file, const std::vector<std::string>& textureFolders,
-                    const std::vector<Data::MeshRef>& noneBlendMeshes, const std::map<int, std::string>& meshNames,
+                    const std::vector<int>& noneBlendMeshes, const std::map<int, std::string>& meshNames,
                     OrderedJson& json)
 {
     json[Keys::File] = file;
@@ -79,7 +76,7 @@ void WriteModelFile(const std::string& file, const std::vector<std::string>& tex
     }
     if (!noneBlendMeshes.empty())
     {
-        json[Keys::NoneBlendMeshes] = ModelJson::WriteMeshes(noneBlendMeshes);
+        json[Keys::NoneBlendMeshes] = noneBlendMeshes;
     }
     if (!meshNames.empty())
     {
@@ -178,7 +175,7 @@ private:
     }
     bool ReadFile(const OrderedJson& json, std::string& file);
     void ReadTextureFolders(const OrderedJson& json, std::vector<std::string>& folders);
-    void ReadNoneBlendMeshes(const OrderedJson& json, std::vector<Data::MeshRef>& meshes);
+    void ReadNoneBlendMeshes(const OrderedJson& json, std::vector<int>& meshes);
     void ReadMeshNames(const OrderedJson& json, std::map<int, std::string>& names);
     void ReadLookName(const OrderedJson& json, const char* key, std::string& name);
     void ReadLookValues(const OrderedJson& json, const char* key, std::map<std::string, std::string>& values);
@@ -209,9 +206,9 @@ bool ItemModelReader::ReadFile(const OrderedJson& json, std::string& file)
     }
 
     file = field->get<std::string>();
-    if (!EndsWithIgnoringCase(file, ModelFileExtension) && !EndsWithIgnoringCase(file, GlbFileExtension))
+    if (!EndsWithIgnoringCase(file, ModelFileExtension))
     {
-        AddFatal(Keys::File, "must name a .bmd or .glb file");
+        AddFatal(Keys::File, "must name a " + std::string(ModelFileExtension) + " file");
         return false;
     }
     const std::string pathProblem = FindPathProblem(file);
@@ -256,7 +253,7 @@ void ItemModelReader::ReadTextureFolders(const OrderedJson& json, std::vector<st
     }
 }
 
-void ItemModelReader::ReadNoneBlendMeshes(const OrderedJson& json, std::vector<Data::MeshRef>& meshes)
+void ItemModelReader::ReadNoneBlendMeshes(const OrderedJson& json, std::vector<int>& meshes)
 {
     const auto list = json.find(Keys::NoneBlendMeshes);
     if (list == json.end())
@@ -265,24 +262,19 @@ void ItemModelReader::ReadNoneBlendMeshes(const OrderedJson& json, std::vector<D
     }
     if (!list->is_array())
     {
-        AddFatal(Keys::NoneBlendMeshes, "must be a list of mesh indexes or part names");
+        AddFatal(Keys::NoneBlendMeshes, "must be a list of mesh indexes");
         return;
     }
 
     for (const OrderedJson& entry : *list)
     {
-        if (entry.is_string() && Data::IsPartName(entry.get_ref<const std::string&>()))
-        {
-            meshes.emplace_back(entry.get<std::string>());
-            continue;
-        }
         long long mesh = 0;
         if (!Json::ReadWholeNumber(entry, mesh) || mesh < 0 || mesh > std::numeric_limits<int>::max())
         {
-            AddFatal(Keys::NoneBlendMeshes, entry.dump() + " is not a mesh index or a part name");
+            AddFatal(Keys::NoneBlendMeshes, entry.dump() + " is not a mesh index");
             continue;
         }
-        meshes.emplace_back(static_cast<int>(mesh));
+        meshes.push_back(static_cast<int>(mesh));
     }
 }
 
@@ -556,11 +548,6 @@ void ReadSharedItemModelsJson(std::string_view text, const std::string& source, 
                           models.push_back(std::move(model));
                       }
                   });
-}
-
-std::string LayOutItemModelJson(const OrderedJson& root)
-{
-    return DumpModelFile(root);
 }
 
 std::string WriteSharedItemModelsJson(std::span<const SharedItemModel> models)

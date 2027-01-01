@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Data/GameData/Common/MeshRef.h"
 #include <array>
 #include "Core/Utilities/Random.h"
 #include <cstdint>
@@ -58,9 +57,8 @@ struct CreateParams
     std::optional<float> scale;
     std::optional<float> velocity;
     std::optional<float> gravity;
-    // A number or a part name of the effect's model (Data::Effects::EffectCreateParams).
-    std::optional<Data::MeshRef> hiddenMesh;
-    std::optional<Data::MeshRef> blendMesh;
+    std::optional<int> hiddenMesh;
+    std::optional<int> blendMesh;
     std::optional<float> blendMeshLight;
     std::optional<float> alpha;
 

@@ -1,7 +1,6 @@
 ﻿#include "stdafx.h"
 #include "Camera/CameraManager.h"
 #include "Data/DataHandler/CameraData/PlayerZoomStorage.h"
-#include "Data/DataHandler/InputData/KeyActionsStorage.h"
 #include "Data/GameData/CameraData/PlayerZoom.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Platform/UserFolder.h"
@@ -44,7 +43,7 @@
 #include "GameLogic/Quests/QuestMng.h"
 #include "Network/Server/ServerListManager.h"
 #include "GameLogic/Social/MonkSystem.h"
-#include "Data/DataHandler/SkillData/SkillStorage.h"
+#include "Data/DataHandler/SkillData/SkillDataHandler.h"
 
 #include "Data/DataHandler/EffectData/EffectDataHandler.h"
 #include "Data/DataHandler/ModelData/ModelFileDataHandler.h"
@@ -55,19 +54,15 @@
 #include "Data/DataHandler/MonsterData/MonsterModelLoader.h"
 #include "Data/DataHandler/BuffData/BuffStorage.h"
 #include "Data/DataHandler/SkillData/MasterSkillStorage.h"
-#include "Data/DataHandler/SkillData/MasterSkillTreeStorage.h"
-#include "Data/DataHandler/MixData/MixRecipeStorage.h"
 #include "Data/DataHandler/MapData/MapObjectSoundStorage.h"
 #include "Data/DataHandler/MapData/WarpStorage.h"
 #include "I18N/All.h"
 #include "Data/GameData/MapData/WarpDatabase.h"
-#include "Data/DataHandler/MapData/MapTableStorage.h"
 #include "Data/DataHandler/SoundData/SoundEventStorage.h"
 #include "Data/DataHandler/SoundData/SoundFileStorage.h"
 #include "Data/GameData/MonsterData/MonsterModelSlots.h"
 #include "Audio/SoundNumbers.h"
 #include "Data/GameData/EffectData/EffectTypeCatalogue.h"
-#include "Render/Effects/Systems/GameSystems.h"
 #include "Render/Effects/EffectRegistry.h"
 #include "Render/Items/ItemEffects.h"
 #include "Render/Items/LookDrawing.h"
@@ -129,8 +124,7 @@ void OpenPlayers()
     for (int i = 0; i < 1; i++)
         gLoadData.AccessModel(MODEL_SHADOW_BODY + i, L"Data\\Player\\", L"Shadow", i + 1);
 
-    // The head the file names (attach.head), else the Biped's (Bip01 Head).
-    Models[MODEL_PLAYER].BoneHead = Models[MODEL_PLAYER].AttachmentOr("head", 20);
+    Models[MODEL_PLAYER].BoneHead = 20;
     Models[MODEL_PLAYER].BoneFoot[0] = 6;
     Models[MODEL_PLAYER].BoneFoot[1] = 13;
 
@@ -373,12 +367,12 @@ static void OpenSoundData()
     }
 }
 
-// Loads the map table (Data/Maps/Maps.json) and the sounds of map objects
-// (Data/Maps/ObjectSounds.json); errors stop the game.
+// Loads the sounds of map objects (Data/Maps/ObjectSounds.json); errors stop
+// the game.
 static void OpenMapData()
 {
     std::string errorMessage;
-    if (!Data::Maps::LoadMapTable(errorMessage) || !Data::Maps::LoadMapObjectSounds(errorMessage))
+    if (!Data::Maps::LoadMapObjectSounds(errorMessage))
     {
         StopOnDataError("Map data error", errorMessage);
     }
@@ -420,27 +414,6 @@ static void OpenCameraData()
     CameraManager::Instance().SetZoomLocked(Data::CameraData::CurrentPlayerZoom().lockedAtStart);
 }
 
-// Loads the player actions and their default keys (Data/Input/KeyActions.json), then the player's own keys from
-// config.ini; errors stop the game.
-static void OpenKeyActionData()
-{
-    std::string errorMessage;
-    if (!Data::InputData::LoadKeyActions(errorMessage))
-    {
-        StopOnDataError("Key binding data error", errorMessage);
-    }
-}
-
-// Loads the skill table (Data/Skills/Skills.json); errors stop the game.
-static void OpenSkillData()
-{
-    std::string errorMessage;
-    if (!Data::Skills::LoadSkills(errorMessage))
-    {
-        StopOnDataError("Skill data error", errorMessage);
-    }
-}
-
 // Loads the master skills' buff parts (Data/Skills/MasterSkills.json), after the
 // buffs and the skill data it is checked against; errors stop the game.
 static void OpenMasterSkillData()
@@ -450,33 +423,6 @@ static void OpenMasterSkillData()
     {
         StopOnDataError("Master skill data error", errorMessage);
     }
-}
-
-// Loads the chaos-mix recipes (Data/Mix/MixRecipes.json) into the mix window; errors stop the game.
-static void OpenMixRecipeData()
-{
-    Data::Mix::MixRecipesLoadResult recipes;
-    std::string errorMessage;
-    if (!Data::Mix::LoadMixRecipes(recipes, errorMessage))
-    {
-        StopOnDataError("Chaos-mix recipe data error", errorMessage);
-        return;
-    }
-    g_MixRecipeMgr.SetRecipes(recipes.recipes);
-}
-
-// Loads the master skill tree and its tooltips (Data/Skills/MasterSkillTree.json,
-// MasterSkillTooltips.json) into the master level window; errors stop the game.
-static void OpenMasterSkillTreeData()
-{
-    Data::Skills::MasterSkillTreeLoadResult tree;
-    std::string errorMessage;
-    if (!Data::Skills::LoadMasterSkillTree(tree, errorMessage))
-    {
-        StopOnDataError("Master skill tree data error", errorMessage);
-        return;
-    }
-    mu::ui::window::CMasterLevel::SetTreeData(std::move(tree.nodes), std::move(tree.tooltips));
 }
 
 // Loads the effect types (Data/Effects) and builds the effect registry from
@@ -502,10 +448,6 @@ static void OpenEffectTypeData()
         return;
     }
     Render::Effects::BuildRegistry(g_EffectTypeCatalogue.GetCreateParams());
-    if (!Render::Effects::Systems::LoadGameSystems(errorMessage))
-    {
-        StopOnDataError("Effect system data error", errorMessage);
-    }
 }
 
 // Loads the item models (Data/Items/Models); without them no item could be
@@ -2319,12 +2261,12 @@ static void OpenBasicDataStep9()
     OpenMapData();
     OpenBuffData();
     OpenCameraData();
-    OpenKeyActionData();
 
     mu_swprintf(Text, L"Data\\Local\\%ls\\Quest_%ls.bmd", g_strSelectedML.c_str(), g_strSelectedML.c_str());
     g_csQuest.OpenQuestScript(Text);
 
-    OpenSkillData();
+    mu_swprintf(Text, L"Data\\Local\\%ls\\Skill_%ls.bmd", g_strSelectedML.c_str(), g_strSelectedML.c_str());
+    g_SkillDataHandler.Load(Text);
     OpenMasterSkillData();
 
     mu_swprintf(Text, L"Data\\Local\\%ls\\SocketItem_%ls.bmd", g_strSelectedML.c_str(), g_strSelectedML.c_str());
@@ -2338,13 +2280,14 @@ static void OpenBasicDataStep9()
 
     OpenGateScript(L"Data\\Gate.bmd");
 
-    OpenMixRecipeData();
+    g_MixRecipeMgr.LoadData();
 
     OpenFilterFile(L"Data\\Local\\Filter.bmd");
 
     OpenNameFilterFile(L"Data\\Local\\FilterName.bmd");
 
-    OpenMasterSkillTreeData();
+    g_pMasterLevelInterface->OpenMasterSkillTreeData(L"Data\\Local\\MasterSkillTreeData.bmd");
+    g_pMasterLevelInterface->OpenMasterSkillTooltip(L"Data\\Local\\Eng\\MasterSkillTooltip_eng.bmd");
 }
 
 static void OpenBasicDataStep10()

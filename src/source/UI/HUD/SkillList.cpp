@@ -1,9 +1,7 @@
 #include "stdafx.h"
 #include "UI/HUD/SkillList.h"
-#include "Core/Input/KeyBindings.h"
 #include "GameLogic/Items/ItemCategories.h"
 #include <algorithm>
-#include <array>
 #include "I18N/All.h"
 
 #include "UI/Options/OptionWindow.h"
@@ -23,7 +21,6 @@
 #include "Character/CharacterManager.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "UI/HUD/Skills/SkillIconAtlas.h"
-#include "UI/HUD/Skills/SkillRowIcon.h"
 #include "UI/HUD/Skills/SkillTooltip.h"
 #include "UI/Scaling/UITransform.h"
 #include "Core/Time/CTimCheck.h"
@@ -49,8 +46,6 @@
 #include "GameLogic/Quests/QuestMng.h"
 #include "UI/Social/FriendWindow.h"
 #include "Engine/Object/ZzzOpenData.h"
-#include "Data/GameData/SkillData/SkillDatabase.h"
-#include "UI/Core/UiExtension.h"
 
 mu::ui::window::CSkillList::CSkillList()
 {
@@ -148,59 +143,57 @@ bool mu::ui::window::CSkillList::UpdateMouseEvent()
     return true;
 }
 
-namespace
-{
-// Skill slot actions in slot order; SkillSlot10 is the game's hotkey 0.
-constexpr std::array<Core::Input::KeyAction, 10> SkillSlots{
-    Core::Input::KeyAction::SkillSlot1, Core::Input::KeyAction::SkillSlot2, Core::Input::KeyAction::SkillSlot3,
-    Core::Input::KeyAction::SkillSlot4, Core::Input::KeyAction::SkillSlot5, Core::Input::KeyAction::SkillSlot6,
-    Core::Input::KeyAction::SkillSlot7, Core::Input::KeyAction::SkillSlot8, Core::Input::KeyAction::SkillSlot9,
-    Core::Input::KeyAction::SkillSlot10};
-constexpr std::array<Core::Input::KeyAction, 4> PetCommands{
-    Core::Input::KeyAction::PetCommand1, Core::Input::KeyAction::PetCommand2, Core::Input::KeyAction::PetCommand3,
-    Core::Input::KeyAction::PetCommand4};
-
-int HotKeyOfSlot(std::size_t slot)
-{
-    return static_cast<int>((slot + 1) % SkillSlots.size());
-}
-} // namespace
-
 bool mu::ui::window::CSkillList::UpdateKeyEvent()
 {
-    for (std::size_t slot = 0; slot < SkillSlots.size(); ++slot)
+    for (int i = 0; i < 9; ++i)
     {
-        if (Core::Input::IsActionPressed(SkillSlots[slot]))
+        if (mu::ui::window::IsPress('1' + i))
         {
-            UseHotKey(HotKeyOfSlot(slot));
+            UseHotKey(i + 1);
         }
+    }
+
+    if (mu::ui::window::IsPress('0'))
+    {
+        UseHotKey(0);
     }
 
     // m_iHoveredGridSkillIndex arms Ctrl+digit assignment; set by OnGridCellHover()/OnPetCellHover(), cleared by OnUnhover().
     if (m_iHoveredGridSkillIndex != -1)
     {
-        if (Core::Input::IsActionDown(Core::Input::KeyAction::AssignHotkey))
+        if (mu::ui::window::IsRepeat(VK_CONTROL))
         {
-            for (std::size_t slot = 0; slot < SkillSlots.size(); ++slot)
+            for (int i = 0; i < 9; ++i)
             {
-                if (Core::Input::IsActionPressed(SkillSlots[slot]))
+                if (mu::ui::window::IsPress('1' + i))
                 {
                     // Saved as it changes, so a crash or a disconnect doesn't lose it.
-                    if (SetHotKey(HotKeyOfSlot(slot), m_iHoveredGridSkillIndex))
+                    if (SetHotKey(i + 1, m_iHoveredGridSkillIndex))
                         SaveOptionsIfInGame();
 
                     return false;
                 }
             }
+
+            if (mu::ui::window::IsPress('0'))
+            {
+                if (SetHotKey(0, m_iHoveredGridSkillIndex))
+                    SaveOptionsIfInGame();
+
+                return false;
+            }
         }
     }
 
-    for (std::size_t i = 0; i < PetCommands.size(); ++i)
+    if (mu::ui::window::IsRepeat(VK_SHIFT))
     {
-        if (Core::Input::IsActionPressed(PetCommands[i]))
+        for (int i = 0; i < 4; ++i)
         {
-            Hero->CurrentSkill = AT_PET_COMMAND_DEFAULT + static_cast<int>(i);
-            return false;
+            if (mu::ui::window::IsPress('1' + i))
+            {
+                Hero->CurrentSkill = AT_PET_COMMAND_DEFAULT + i;
+                return false;
+            }
         }
     }
 
@@ -320,11 +313,6 @@ bool mu::ui::window::CSkillList::Update()
             m_bHotKeySkillListUp = false;
         }
     }
-    // The hotkey set button shows the other set until the current skill changes; held down, it opens the skill list.
-    if (const auto shown = m_HotkeySetFlip.ShownSet(Hero->CurrentSkill))
-        m_bHotKeySkillListUp = *shown;
-    if (!m_bSkillList && m_HotkeySetFlip.HeldToOpenList(GetTickCount64()))
-        OnCurrentSkillClick();
 
     if (Hero->m_pPet == NULL)
     {
@@ -339,10 +327,6 @@ bool mu::ui::window::CSkillList::Update()
     if (m_bSkillList)
     {
         RebuildGridSnapshot();
-        m_HotkeyAssign.Update(GetTickCount64());
-        // The cells' tooltips open above them, over the digit buttons.
-        if (IsHotkeyAssignOpen())
-            HideTooltip();
     }
 
     return true;
@@ -439,7 +423,7 @@ bool IsHudSkillUsable(ActionSkillType bySkillType)
 {
     bool bCantSkill = false;
 
-    const BYTE bySkillUseType = g_SkillDatabase.Get(bySkillType).SkillUseType;
+    const BYTE bySkillUseType = SkillAttribute[bySkillType].SkillUseType;
 
     if (!gSkillManager.AreSkillAttributeRequirementsMet(bySkillType))
     {
@@ -531,8 +515,8 @@ bool IsHudSkillUsable(ActionSkillType bySkillType)
 
     if (bySkillType == AT_SKILL_FIRE_SLASH || bySkillType == AT_SKILL_FIRE_SLASH_STR)
     {
-        int Strength;
-        const int wRequireStrength = 596;
+        WORD Strength;
+        const WORD wRequireStrength = 596;
         Strength = CharacterAttribute->Strength + CharacterAttribute->AddStrength;
         if (Strength < wRequireStrength)
         {
@@ -550,8 +534,8 @@ bool IsHudSkillUsable(ActionSkillType bySkillType)
     case AT_SKILL_ICE_ARROW:
     case AT_SKILL_ICE_ARROW_STR:
     {
-        int Dexterity;
-        const int wRequireDexterity = 646;
+        WORD Dexterity;
+        const WORD wRequireDexterity = 646;
         Dexterity = CharacterAttribute->Dexterity + CharacterAttribute->AddDexterity;
         if (Dexterity < wRequireDexterity)
         {
@@ -651,7 +635,10 @@ Rml::String mu::ui::window::CSkillList::GetSkillIconDecorator(int iIndex)
     }
 
     const UI::Skills::Icon::SkillIcon icon =
-        UI::Skills::Icon::ResolveRowIcon(bySkillType, g_SkillDatabase.Get(bySkillType), IsHudSkillUsable(bySkillType));
+        UI::Skills::Icon::ResolveSkillIcon({.skillType = bySkillType,
+                                            .skillUseType = SkillAttribute[bySkillType].SkillUseType,
+                                            .magicIcon = SkillAttribute[bySkillType].Magic_Icon,
+                                            .usable = IsHudSkillUsable(bySkillType)});
     const std::string sprite = UI::Skills::Icon::IconSpriteName(icon);
     return sprite.empty() ? Rml::String("none") : "image(" + sprite + ")";
 }
@@ -713,7 +700,7 @@ namespace
         if (iSkillType == AT_SKILL_PLASMA_STORM_FENRIR && !CheckAttack())
             return 0.f;
 
-        int iSkillMaxDelay = g_SkillDatabase.Get(iSkillType).Delay;
+        int iSkillMaxDelay = SkillAttribute[iSkillType].Delay;
         if (iSkillMaxDelay == 0)
             return 0.f; // avoid a divide-by-zero the original's own float division would also hit
 
@@ -746,7 +733,7 @@ void mu::ui::window::CSkillList::RebuildGridSnapshot()
         if (iSkillType == 0 || (iSkillType >= AT_SKILL_STUN && iSkillType <= AT_SKILL_REMOVAL_BUFF))
             continue;
 
-        BYTE bySkillUseType = g_SkillDatabase.Get(iSkillType).SkillUseType;
+        BYTE bySkillUseType = SkillAttribute[iSkillType].SkillUseType;
         if (bySkillUseType == SKILL_USE_TYPE_MASTER || bySkillUseType == SKILL_USE_TYPE_MASTERLEVEL)
             continue;
 
@@ -850,7 +837,7 @@ void mu::ui::window::CSkillList::OnHotkeySlotClick(int iSlotIndex)
     WORD bySkillType = CharacterAttribute->Skill[m_iHotKeySkillType[iIndex]];
     if (bySkillType == 0 || (bySkillType >= AT_SKILL_STUN && bySkillType <= AT_SKILL_REMOVAL_BUFF))
         return;
-    if (g_SkillDatabase.Get(bySkillType).SkillUseType == SKILL_USE_TYPE_MASTERLEVEL)
+    if (SkillAttribute[bySkillType].SkillUseType == SKILL_USE_TYPE_MASTERLEVEL)
         return;
 
     m_wHeroPriorSkill = CharacterAttribute->Skill[Hero->CurrentSkill];
@@ -876,7 +863,7 @@ void mu::ui::window::CSkillList::OnHotkeySlotHover(int iSlotIndex, float slotLef
     WORD bySkillType = CharacterAttribute->Skill[m_iHotKeySkillType[iIndex]];
     if (bySkillType == 0 || (bySkillType >= AT_SKILL_STUN && bySkillType <= AT_SKILL_REMOVAL_BUFF))
         return;
-    if (g_SkillDatabase.Get(bySkillType).SkillUseType == SKILL_USE_TYPE_MASTERLEVEL)
+    if (SkillAttribute[bySkillType].SkillUseType == SKILL_USE_TYPE_MASTERLEVEL)
         return;
 
     QueueTooltip(m_iHotKeySkillType[iIndex], slotLeft + kSlotTooltipOffsetX, slotTop - kTooltipGapAbove);
@@ -885,28 +872,17 @@ void mu::ui::window::CSkillList::OnHotkeySlotHover(int iSlotIndex, float slotLef
 void mu::ui::window::CSkillList::OnCurrentSkillClick()
 {
     m_bSkillList = !m_bSkillList;
-    m_HotkeyAssign.Disarm();
-    // A pointer without a right button may stay where it was lifted, on the slot: its tooltip would
-    // stay over the list it opens.
-    if (m_bSkillList && !PointerHasSecondaryButton())
-        HideTooltip();
     PlayBuffer(SOUND_CLICK01);
 }
 
 void mu::ui::window::CSkillList::OnCurrentSkillHover(float iconLeft, float iconTop)
 {
-    if (m_bSkillList && !PointerHasSecondaryButton())
-        return;
     QueueTooltip(Hero->CurrentSkill, iconLeft - kCurrentSkillBoxInsetX + kSlotTooltipOffsetX,
                  iconTop - kCurrentSkillBoxInsetY - kTooltipGapAbove);
 }
 
 void mu::ui::window::CSkillList::OnGridCellClick(int iSkillIndex)
 {
-    // The click that ends a press held long enough to arm the skill for the digit buttons picks nothing.
-    if (!m_HotkeyAssign.TakeClick())
-        return;
-    m_HotkeyAssign.Disarm();
     m_wHeroPriorSkill = CharacterAttribute->Skill[Hero->CurrentSkill];
     Hero->CurrentSkill = iSkillIndex;
     m_bSkillList = false;
@@ -916,16 +892,11 @@ void mu::ui::window::CSkillList::OnGridCellClick(int iSkillIndex)
 void mu::ui::window::CSkillList::OnGridCellHover(int iSkillIndex, float cellLeft, float cellTop)
 {
     m_iHoveredGridSkillIndex = iSkillIndex;
-    if (!IsHotkeyAssignOpen())
-        QueueTooltip(iSkillIndex, cellLeft + kGridTooltipOffsetX, cellTop - kTooltipGapAbove);
+    QueueTooltip(iSkillIndex, cellLeft + kGridTooltipOffsetX, cellTop - kTooltipGapAbove);
 }
 
 void mu::ui::window::CSkillList::OnPetCellClick(int iSkillIndex)
 {
-    // The click that ends a press held long enough to arm the skill for the digit buttons picks nothing.
-    if (!m_HotkeyAssign.TakeClick())
-        return;
-    m_HotkeyAssign.Disarm();
     m_wHeroPriorSkill = CharacterAttribute->Skill[Hero->CurrentSkill];
     Hero->CurrentSkill = iSkillIndex;
     m_bSkillList = false;
@@ -936,8 +907,7 @@ void mu::ui::window::CSkillList::OnPetCellHover(int iSkillIndex, float cellLeft,
 {
     // Pet-row entries arm Ctrl+digit assignment the same way grid entries do (legacy behavior, preserved).
     m_iHoveredGridSkillIndex = iSkillIndex;
-    if (!IsHotkeyAssignOpen())
-        QueueTooltip(iSkillIndex, cellLeft + kGridTooltipOffsetX, cellTop - kTooltipGapAbove);
+    QueueTooltip(iSkillIndex, cellLeft + kGridTooltipOffsetX, cellTop - kTooltipGapAbove);
 }
 
 void mu::ui::window::CSkillList::OnUnhover()
@@ -945,47 +915,6 @@ void mu::ui::window::CSkillList::OnUnhover()
     m_bTooltipPending = false;
     m_iTooltipSkillIndex = -1;
     m_iHoveredGridSkillIndex = -1;
-    m_HotkeyAssign.Leave();
-}
-
-void mu::ui::window::CSkillList::OnCellPress(int iSkillIndex)
-{
-    m_HotkeyAssign.Press(iSkillIndex, GetTickCount64());
-}
-
-bool mu::ui::window::CSkillList::IsHotkeyAssignOpen() const
-{
-    return m_bSkillList && m_HotkeyAssign.Armed() != UI::Skills::HotkeyAssign::NoSkill;
-}
-
-void mu::ui::window::CSkillList::OnHotkeyAssignClick(int iHotKey)
-{
-    const int iSkillIndex = m_HotkeyAssign.Armed();
-    if (iSkillIndex == UI::Skills::HotkeyAssign::NoSkill || iHotKey < 0 || iHotKey >= SKILLHOTKEY_COUNT)
-        return;
-    // Saved as it changes, as Ctrl and a digit do.
-    if (SetHotKey(iHotKey, iSkillIndex))
-        SaveOptionsIfInGame();
-    m_HotkeyAssign.Disarm();
-    PlayBuffer(SOUND_CLICK01);
-}
-
-void mu::ui::window::CSkillList::OnHotkeySetFlipEvent(std::string_view phase)
-{
-    const bool ready = Hero != nullptr;
-    m_HotkeySetFlip.OnEvent(phase, GetTickCount64(), ready ? std::optional<int>(Hero->CurrentSkill) : std::nullopt,
-                            m_bHotKeySkillListUp);
-}
-
-void mu::ui::window::CSkillList::HideTooltip()
-{
-    m_bTooltipPending = false;
-    m_iTooltipSkillIndex = -1;
-}
-
-bool mu::ui::window::CSkillList::PointerHasSecondaryButton()
-{
-    return mu::ui::PointerCapabilitiesFor(mu::ui::UiExtensions()).secondaryButton;
 }
 
 bool mu::ui::window::CSkillList::IsSkillListUp()

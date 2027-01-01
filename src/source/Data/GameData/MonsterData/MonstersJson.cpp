@@ -3,7 +3,6 @@
 #include "MonstersJson.h"
 
 #include "Data/GameData/ItemData/ItemJsonCommon.h"
-#include "Data/GameData/SkillData/SkillNumber.h"
 #include "Data/GameData/MonsterData/MonsterAnimations.h"
 #include "Data/GameData/MonsterData/MonsterJsonCommon.h"
 #include "Data/GameData/MonsterData/MonsterModelSlots.h"
@@ -55,6 +54,8 @@ constexpr const char* SoundAtMonsterKey = "soundAtMonster";
 constexpr const char* NoAnimationName = "none";
 // `otherwise`'s value for the generic pattern (Q-MN69).
 constexpr const char* GenericPatternName = "generic";
+// The skill numbers the packets carry (a WORD; 65535 is "no skill").
+constexpr long long MaxSkillNumber = 65534;
 // The version before monsters had numbers (D61): each entry is one number.
 constexpr int OneNumberEntriesFormatVersion = 1;
 
@@ -305,10 +306,10 @@ bool ReadAttackEntries(const OrderedJson& json, const char* key, const std::stri
         {
             skill = std::stoll(skillText);
         }
-        if (!isNumber || skill > Data::Skills::MaxSkillNumber)
+        if (!isNumber || skill > MaxSkillNumber)
         {
             issues.Fatal(field + "." + skillText,
-                         "must be a skill number from 0 to " + std::to_string(Data::Skills::MaxSkillNumber) +
+                         "must be a skill number from 0 to " + std::to_string(MaxSkillNumber) +
                              ", without leading zeros",
                          number);
             valid = false;

@@ -11,7 +11,6 @@
 #include "Engine/Object/ItemTooltipText.h"
 #include "Engine/Object/ItemTooltipValues.h"
 #include "Engine/Object/ZzzInfomation.h"
-#include "Data/GameData/SkillData/SkillDatabase.h"
 
 #include <cwchar>
 #include <filesystem>
@@ -146,7 +145,8 @@ TEST_CASE("A tooltip text's skill name is looked up when the text is written [da
     TooltipText::Clear();
 
     // Compiled while the skill list isn't there: written then, the rest of the line stays as written.
-    std::vector<SKILL_ATTRIBUTE> previous = g_SkillDatabase.Replace({});
+    SKILL_ATTRIBUTE* const previous = SkillAttribute;
+    SkillAttribute = nullptr;
     // A skill's name is a line's value, as the wings' skill lines bind it.
     const std::string text = "Skill: {skill} (wings)";
     const Bindings bound = {{"skill", "skillName:30"}};
@@ -156,9 +156,9 @@ TEST_CASE("A tooltip text's skill name is looked up when the text is written [da
     CHECK(std::wstring(row, TooltipText::Write(compiled, 0, values, row, std::size(row))) == L"Skill: {skill} (wings)");
 
     // Once the skill list is there, the same compiled text writes the skill's name.
-    std::vector<SKILL_ATTRIBUTE> skills(31);
+    std::vector<SKILL_ATTRIBUTE> skills(MAX_SKILLS);
     std::wcscpy(skills[30].Name, L"Twister");
-    g_SkillDatabase.Replace(std::move(skills));
+    SkillAttribute = skills.data();
     CHECK(std::wstring(row, TooltipText::Write(compiled, 0, values, row, std::size(row))) == L"Skill: Twister (wings)");
-    g_SkillDatabase.Replace(std::move(previous));
+    SkillAttribute = previous;
 }

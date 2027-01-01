@@ -355,20 +355,9 @@ void ReadCopies(ItemModelValueReader& reader, const std::string& objectKey, cons
     }
 }
 
-void ReadMeshNumber(ItemModelValueReader& reader, const char* key, std::optional<Data::MeshRef>& value)
+void ReadMeshNumber(ItemModelValueReader& reader, const char* key, std::optional<int>& value)
 {
-    if (const OrderedJson* field = reader.ReadJson(key);
-        field != nullptr && field->is_string() && Data::IsPartName(field->get_ref<const std::string&>()))
-    {
-        value = Data::MeshRef(field->get<std::string>());
-        return;
-    }
-    std::optional<int> number;
-    ReadInteger(reader, key, SmallestMeshNumber, LargestMeshNumber, number);
-    if (number)
-    {
-        value = Data::MeshRef(*number);
-    }
+    ReadInteger(reader, key, SmallestMeshNumber, LargestMeshNumber, value);
 }
 
 void WriteValue(OrderedJson& json, const char* key, const std::optional<double>& value)
@@ -383,14 +372,7 @@ template <typename T> void WriteExact(OrderedJson& json, const char* key, const 
 {
     if (value)
     {
-        if constexpr (std::is_same_v<T, Data::MeshRef>)
-        {
-            json[key] = value->IsPart() ? OrderedJson(value->part) : OrderedJson(value->number);
-        }
-        else
-        {
-            json[key] = *value;
-        }
+        json[key] = *value;
     }
 }
 

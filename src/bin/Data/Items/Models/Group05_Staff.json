@@ -4,7 +4,7 @@
   "models": [
     {
       "number": 0,
-      "file": "Data/Item/Staff01.glb",
+      "file": "Data/Item/Staff01.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -19,7 +19,7 @@
     },
     {
       "number": 1,
-      "file": "Data/Item/Staff02.glb",
+      "file": "Data/Item/Staff02.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -32,7 +32,7 @@
     },
     {
       "number": 2,
-      "file": "Data/Item/Staff03.glb",
+      "file": "Data/Item/Staff03.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -45,7 +45,7 @@
     },
     {
       "number": 3,
-      "file": "Data/Item/Staff04.glb",
+      "file": "Data/Item/Staff04.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -58,7 +58,7 @@
     },
     {
       "number": 4,
-      "file": "Data/Item/Staff05.glb",
+      "file": "Data/Item/Staff05.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -71,7 +71,7 @@
     },
     {
       "number": 5,
-      "file": "Data/Item/Staff06.glb",
+      "file": "Data/Item/Staff06.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -83,18 +83,18 @@
       },
       "glow": {
         "color": "blue",
-        "hiddenMesh": "a_2",
+        "hiddenMesh": 1,
         "shineColor": "blue",
-        "shineHiddenMesh": "a_2"
+        "shineHiddenMesh": 1
       },
       "effect": "shimmeringGlow",
-      "effectValues": {"glowMesh": "shield11_a"}
+      "effectValues": {"glowMesh": 2}
     },
     {
       "number": 6,
-      "file": "Data/Item/Staff07.glb",
+      "file": "Data/Item/Staff07.bmd",
       "textureFolders": ["Item"],
-      "noneBlendMeshes": ["wwe"],
+      "noneBlendMeshes": [2],
       "inventory": {
         "anchor": [0.6, 0.55],
         "rotation": [180, 270, 15],
@@ -108,7 +108,7 @@
     },
     {
       "number": 7,
-      "file": "Data/Item/Staff08.glb",
+      "file": "Data/Item/Staff08.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -122,7 +122,7 @@
     },
     {
       "number": 8,
-      "file": "Data/Item/Staff09.glb",
+      "file": "Data/Item/Staff09.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -137,7 +137,7 @@
     },
     {
       "number": 9,
-      "file": "Data/Item/Staff10.glb",
+      "file": "Data/Item/Staff10.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -150,12 +150,11 @@
       "glow": {
         "color": "white"
       },
-      "effect": "glowingMesh",
-      "effectValues": {"glowMesh": "Ds_B"}
+      "effect": "glowingMesh"
     },
     {
       "number": 10,
-      "file": "Data/Item/Staff11.glb",
+      "file": "Data/Item/Staff11.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -169,7 +168,7 @@
     },
     {
       "number": 11,
-      "file": "Data/Item/Staff12.glb",
+      "file": "Data/Item/Staff12.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -187,7 +186,7 @@
     },
     {
       "number": 12,
-      "file": "Data/Item/HDK_Staff.glb",
+      "file": "Data/Item/HDK_Staff.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -206,7 +205,7 @@
     },
     {
       "number": 13,
-      "file": "Data/Item/CW_Staff.glb",
+      "file": "Data/Item/CW_Staff.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -224,7 +223,7 @@
     },
     {
       "number": 14,
-      "file": "Data/Item/Staff15.glb",
+      "file": "Data/Item/Staff15.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -241,7 +240,7 @@
     },
     {
       "number": 15,
-      "file": "Data/Item/Staff16.glb",
+      "file": "Data/Item/Staff16.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -257,7 +256,7 @@
     },
     {
       "number": 16,
-      "file": "Data/Item/Staff17.glb",
+      "file": "Data/Item/Staff17.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -273,7 +272,7 @@
     },
     {
       "number": 17,
-      "file": "Data/Item/Staff18.glb",
+      "file": "Data/Item/Staff18.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -290,7 +289,7 @@
     },
     {
       "number": 18,
-      "file": "Data/Item/Staff19.glb",
+      "file": "Data/Item/Staff19.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -308,7 +307,7 @@
     },
     {
       "number": 19,
-      "file": "Data/Item/Staff20.glb",
+      "file": "Data/Item/Staff20.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -326,7 +325,7 @@
     },
     {
       "number": 20,
-      "file": "Data/Item/Staff21.glb",
+      "file": "Data/Item/Staff21.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -343,7 +342,7 @@
     },
     {
       "number": 21,
-      "file": "Data/Item/Book_of_Sahamutt.glb",
+      "file": "Data/Item/Book_of_Sahamutt.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -356,7 +355,7 @@
     },
     {
       "number": 22,
-      "file": "Data/Item/Book_of_Neil.glb",
+      "file": "Data/Item/Book_of_Neil.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -372,7 +371,7 @@
     },
     {
       "number": 23,
-      "file": "Data/Item/Book_of_Rargle.glb",
+      "file": "Data/Item/Book_of_Rargle.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -385,7 +384,7 @@
     },
     {
       "number": 30,
-      "file": "Data/Item/Staff_31.glb",
+      "file": "Data/Item/Staff_31.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -397,13 +396,13 @@
       },
       "glow": {
         "color": "red",
-        "glowAgainInWhite": "GRA"
+        "glowAgainInWhite": 1
       },
       "renderStyle": "deadlyStaff"
     },
     {
       "number": 31,
-      "file": "Data/Item/Staff_32.glb",
+      "file": "Data/Item/Staff_32.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -420,7 +419,7 @@
     },
     {
       "number": 32,
-      "file": "Data/Item/Staff_33.glb",
+      "file": "Data/Item/Staff_33.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -431,13 +430,13 @@
         "rotation": [0, 270, -45]
       },
       "glow": {
-        "meshes": ["soketel_soulbringer"]
+        "meshes": [1]
       },
       "renderStyle": "staff32"
     },
     {
       "number": 33,
-      "file": "Data/Item/gamble_wand.glb",
+      "file": "Data/Item/gamble_wand.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -450,12 +449,12 @@
       },
       "glow": {
         "color": "goldenrod",
-        "meshes": ["gamble_wand"]
+        "meshes": [0]
       }
     },
     {
       "number": 34,
-      "file": "Data/Item/gamble_stick.glb",
+      "file": "Data/Item/gamble_stick.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],
@@ -468,12 +467,12 @@
       },
       "glow": {
         "color": "white",
-        "meshes": ["gamble_stick"]
+        "meshes": [0]
       }
     },
     {
       "number": 36,
-      "file": "Data/Item/Archangelus.glb",
+      "file": "Data/Item/Archangelus.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.55],

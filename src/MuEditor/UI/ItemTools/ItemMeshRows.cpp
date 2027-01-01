@@ -21,24 +21,19 @@ namespace
 using Data::Items::ItemGlowMeshes;
 using Data::Items::ItemModelDefinition;
 
-bool Contains(const std::vector<Data::MeshRef>& meshes, int mesh, std::string_view part)
+bool Contains(const std::vector<int>& meshes, int mesh)
 {
-    return std::ranges::any_of(meshes, [&](const Data::MeshRef& ref) { return ref.Reaches(mesh, part); });
+    return std::find(meshes.begin(), meshes.end(), mesh) != meshes.end();
 }
 
-bool Reaches(const std::optional<Data::MeshRef>& ref, int mesh, std::string_view part)
-{
-    return ref && ref->Reaches(mesh, part);
-}
-
-MeshUses FindGlowMeshUses(const ItemGlowMeshes& meshes, int mesh, std::string_view part, MeshUses only, MeshUses allBut)
+MeshUses FindGlowMeshUses(const ItemGlowMeshes& meshes, int mesh, MeshUses only, MeshUses allBut)
 {
     MeshUses uses = 0;
-    if (Contains(meshes.only, mesh, part))
+    if (Contains(meshes.only, mesh))
     {
         uses |= only;
     }
-    if (Reaches(meshes.hidden, mesh, part))
+    if (meshes.hidden == mesh)
     {
         uses |= allBut;
     }
@@ -97,10 +92,6 @@ std::vector<ItemMeshRow> DescribeMeshes(const BMD& model)
         const Mesh_t& mesh = model.Meshs[index];
         ItemMeshRow row;
         row.mesh = index;
-        if (static_cast<std::size_t>(index) < model.PartNames.size())
-        {
-            row.part = model.PartNames[index];
-        }
         row.vertices = mesh.NumVertices;
         row.triangles = mesh.NumTriangles;
         DescribeTexture(model, mesh, row);
@@ -110,20 +101,20 @@ std::vector<ItemMeshRow> DescribeMeshes(const BMD& model)
     return rows;
 }
 
-MeshUses FindMeshUses(const ItemModelDefinition& entry, int mesh, std::string_view part)
+MeshUses FindMeshUses(const ItemModelDefinition& entry, int mesh)
 {
     MeshUses uses = 0;
-    if (Contains(entry.noneBlendMeshes, mesh, part))
+    if (Contains(entry.noneBlendMeshes, mesh))
     {
         uses |= MeshUse::NoneBlend;
     }
-    uses |= FindGlowMeshUses(entry.glow.meshes, mesh, part, MeshUse::Glow, MeshUse::GlowAllBut);
-    uses |= FindGlowMeshUses(entry.glow.shineMeshes, mesh, part, MeshUse::Shine, MeshUse::ShineAllBut);
-    if (Reaches(entry.glow.excellentMesh, mesh, part))
+    uses |= FindGlowMeshUses(entry.glow.meshes, mesh, MeshUse::Glow, MeshUse::GlowAllBut);
+    uses |= FindGlowMeshUses(entry.glow.shineMeshes, mesh, MeshUse::Shine, MeshUse::ShineAllBut);
+    if (entry.glow.excellentMesh == mesh)
     {
         uses |= MeshUse::Excellent;
     }
-    if (Reaches(entry.glow.excellentMeshWithoutSkin, mesh, part))
+    if (entry.glow.excellentMeshWithoutSkin == mesh)
     {
         uses |= MeshUse::ExcellentWithoutSkin;
     }

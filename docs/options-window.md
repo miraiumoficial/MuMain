@@ -59,21 +59,17 @@ Every change applies at once and stays on the display the game is on. The
 game always uses the size the window really got, so the UI reflows to the
 desktop size in borderless and to the closest real display mode in fullscreen.
 
-A platform whose window always fills the screen at its own resolution has no
-choice to offer: there the window hides the Display mode and Resolution rows
-(the model's `window_mode_shown` and `resolution_shown`, true on the PC).
-
 ## Layout
 
 The window has five tabs:
 
 | Tab | Settings |
 |---|---|
-| Display | Resolution, display mode, VSync, FPS limit, UI scale, text size |
+| Display | Resolution, display mode, VSync, FPS limit, UI scale |
 | Graphics | Quality: Enhanced graphics, Enhanced movement, anti-aliasing, anisotropic filtering, render level. Effects: the effect toggles. Shadows: the shadow toggles |
 | Audio | Sound and music volume, whisper sound |
 | Gameplay | Auto attack, slide help |
-| Interface | Language, translate item names, font, UI theme, texture pack, buff countdown, S6 player models, FPS counter, debug info |
+| Interface | Language, translate item names, font, UI theme, S6 player models, FPS counter, debug info |
 
 Each setting is a row with its name on the left and its control on the
 right, aligned in two columns. A tab's settings scroll when they don't fit,
@@ -88,15 +84,7 @@ so a tab can take more rows.
 - **Modern theme:** a full-screen settings page with the tabs on the left.
   The page scrolls when its rows don't fit.
 
-**Slide help** shows the ticker, the line of text that scrolls across the top
-of the screen: hints for characters up to level 50, and notices of the server
-(on OpenMU a game master sends one with `/slidenotice`). Turning it off hides
-both. A notice goes before a hint. The start of a line crosses the screen in
-about 10 seconds in every resolution (640 units of the original's screen at 2.5
-units per 1/25 second); in the original it got faster with the resolution.
-While the pointer is over the line, it slows down and stops.
-
-Rows with a hint (UI Scale, Text Size, Anti-aliasing, Edge smoothing, Render scale, Sharpness, Anisotropic filtering and the
+Rows with a hint (UI Scale, Anti-aliasing, Edge smoothing, Render scale, Sharpness, Anisotropic filtering and the
 Enhanced tuning sliders) show it while the pointer is over the row.
 
 ## What it stores in `config.ini`
@@ -142,13 +130,6 @@ window writes to these sections:
     mount lean, stride matching, slope lean, foot placement or pose fades);
     see [`characters/animation-pipeline.md`](characters/animation-pipeline.md).
     It takes effect on the next frame.
-  - Walking with the keyboard has no setting of its own: the walking actions of
-    the Controls tab (none by default) walk the hero forward, back and sideways
-    relative to the camera (snapped to the 8 tile directions, sliding along a
-    wall on a diagonal). Typing in the chat or a text box, or a window that
-    forbids moving, stops it. An older `WasdMovement=1` becomes the walking
-    actions on W, S, A and D the first time the game reads it, and the line is
-    removed.
   - `DisableEffects`, `DisableParticles`, `DisableSkillEffectModels`,
     `DisableBoids`, `DisableBodyShadows`, `DisableWingShadow`: the Graphics
     tab's toggles. A toggle another one already covers shows ticked and
@@ -182,17 +163,6 @@ window writes to these sections:
   English while the rest of the UI is in the chosen language. Monster and NPC
   names follow the language either way; only the monster in a transformation
   ring's name follows the checkbox.
-  `BuffCountdownSeconds` (default `10`, `0` to `30`): the Interface tab's
-  "Buff countdown" row, applied at once; under that many seconds left a buff
-  icon shows its seconds, `0` shows none.
-  `TextScalePercent` (default `100`, `60` to `130`): the Display tab's "Text
-  Size" row (`75` to `130`), applied at once; the size of the game's text
-  against what the display's scale gives it, while windows keep their size (in
-  every theme: the native text and the themes' own font sizes, `--text-scale`
-  in [layout-and-scaling.md](rmlui-ui-system/layout-and-scaling.md)) -- for a
-  dense display where the text outgrows window rows, or a player who wants
-  smaller or larger text. The row offers a fixed set of sizes; a hand-edited
-  value in between shows the nearest one.
   `EnableAnimationTaskPool` (`0`/`1`, set by hand only, like the
   `--enable-taskpool` command-line flag) animates characters on worker
   threads.

@@ -7,15 +7,11 @@
 #include "Engine/Object/ZzzCharacter.h"
 #include "Engine/Object/ZzzInfomation.h"
 #include "Engine/Object/ZzzInventory.h"   // PartyNumber, STRP_*
-#include "Data/GameData/SkillData/MasterSkillDatabase.h"
 #include "GameLogic/Buffs/SkillBuffValues.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "UI/HUD/Skills/SkillBuffLines.h"
-#include "UI/HUD/Skills/SkillDamageLine.h"
 #include "UI/Inventory/UIJewelHarmony.h"     // StrengthenCapability
 #include "UI/Core/UIManager.h"          // g_pUIJewelHarmonyinfo
-#include "Data/GameData/SkillData/SkillDatabase.h"
-#include "GameLogic/Skills/MasterSkillLevels.h"
 
 // Forward declaration: defined in ZzzInventory.cpp, no header.
 bool GetAttackDamage(int* iMinDamage, int* iMaxDamage);
@@ -217,9 +213,11 @@ DamageContext BuildDamageContext(int skillType)
     return ctx;
 }
 
-// DamageLine::Magical: Soul Barrier specifics + regular magical damage.
+// Wizard/Summoner: Soul Barrier specifics + regular magical damage.
 void EmitMagicalDamage(Model& m, int skillType, const DamageContext& ctx)
 {
+    if (ctx.heroClass != CLASS_WIZARD && ctx.heroClass != CLASS_SUMMONER) return;
+
     // Soul Barrier's lines come from its buff's data (EmitBuffValues).
     if (skillType == AT_SKILL_SOUL_BARRIER
         || skillType == AT_SKILL_SOUL_BARRIER_STR
@@ -251,9 +249,13 @@ void EmitMagicalDamage(Model& m, int skillType, const DamageContext& ctx)
                  ctx.magicMax + ctx.skillAttackPowerRate);
 }
 
-// DamageLine::Physical: physical skill damage.
+// Knight/Dark/Elf/Dark Lord/Rage Fighter: physical skill damage.
 void EmitPhysicalDamage(Model& m, int skillType, const DamageContext& ctx)
 {
+    if (ctx.heroClass != CLASS_KNIGHT && ctx.heroClass != CLASS_DARK
+        && ctx.heroClass != CLASS_ELF && ctx.heroClass != CLASS_DARK_LORD
+        && ctx.heroClass != CLASS_RAGEFIGHTER) return;
+
     switch (skillType)
     {
     case AT_SKILL_TELEPORT:
@@ -351,7 +353,7 @@ void EmitElfBuffValues(Model& m, int skillType, const DamageContext& ctx)
     case AT_SKILL_HEALING_STR:
     {
         int value = (ctx.energy / 5) + 5;
-        auto boostPercent = g_MasterSkillLevels.Get(AT_SKILL_HEALING_STR).GetSkillValue();
+        auto boostPercent = CharacterAttribute->MasterSkillInfo[AT_SKILL_HEALING_STR].GetSkillValue();
         value += static_cast<int>((value * boostPercent) / 100.0);
         AddFormatted(m, I18N::Game::HealingD, LineColor::White, value);
         return;
@@ -378,26 +380,9 @@ void EmitBuffValues(Model& m, int skillType)
 {
     GameLogic::Buffs::SkillBuffValues values;
     const GameLogic::Buffs::BuffCasterStats stats = GameLogic::Buffs::GetHeroCasterStats();
-    if (GameLogic::Buffs::ComputeSkillBuff(skillType, g_MasterSkillLevels, stats, values))
+    if (GameLogic::Buffs::ComputeSkillBuff(skillType, *CharacterAttribute, stats, values))
     {
         AddSkillBuffLines(m, values, stats);
-    }
-}
-
-// The magical or the physical damage line, as the skill's damage type (or else the hero's class) calls for.
-void EmitSkillDamage(Model& m, int skillType, const DamageContext& ctx)
-{
-    const auto damageType = static_cast<SkillDamageType>(g_SkillDatabase.Get(skillType).DamageType);
-    switch (ChooseDamageLine(damageType, ctx.heroClass))
-    {
-    case DamageLine::Magical:
-        EmitMagicalDamage(m, skillType, ctx);
-        return;
-    case DamageLine::Physical:
-        EmitPhysicalDamage(m, skillType, ctx);
-        return;
-    default:
-        return;
     }
 }
 
@@ -405,7 +390,8 @@ void EmitBodyDamage(Model& m, int skillType)
 {
     const int before = m.count;
     const DamageContext ctx = BuildDamageContext(skillType);
-    EmitSkillDamage(m, skillType, ctx);
+    EmitMagicalDamage(m, skillType, ctx);
+    EmitPhysicalDamage(m, skillType, ctx);
     EmitPlasmaStormFenrirDamage(m, skillType, ctx);
     EmitElfBuffValues(m, skillType, ctx);
     EmitBuffValues(m, skillType);
@@ -453,11 +439,11 @@ void EmitRequirements(Model& m, const BuildOptions& options, int skillType)
         curCha = CharacterAttribute->Charisma + CharacterAttribute->AddCharisma;
     }
 
-    AddRequirementLine(m, g_SkillDatabase.Get(skillType).Level, curLevel, I18N::Game::MinimumLevelRequirementD);
-    AddRequirementLine(m, g_SkillDatabase.Get(skillType).Strength, curStr, I18N::Game::StrengthRequirementD);
-    AddRequirementLine(m, g_SkillDatabase.Get(skillType).Dexterity, curDex, I18N::Game::AgilityRequirementD);
+    AddRequirementLine(m, SkillAttribute[skillType].Level, curLevel, I18N::Game::MinimumLevelRequirementD);
+    AddRequirementLine(m, SkillAttribute[skillType].Strength, curStr, I18N::Game::StrengthRequirementD);
+    AddRequirementLine(m, SkillAttribute[skillType].Dexterity, curDex, I18N::Game::AgilityRequirementD);
     AddRequirementLine(m, reqEnergy, curEnergy, I18N::Game::EnergyRequirementD);
-    AddRequirementLine(m, g_SkillDatabase.Get(skillType).Charisma, curCha, I18N::Game::CharismaRequirementD);
+    AddRequirementLine(m, SkillAttribute[skillType].Charisma, curCha, I18N::Game::CharismaRequirementD);
     EndSection(m, before);
 }
 
@@ -504,19 +490,18 @@ void EmitBottomBanners(Model& m, const BuildOptions& options, int skillType)
     }
 
     // Skill brand / master info (both modes - data-only).
-    const int BrandType = g_MasterSkillDatabase.Get(skillType).brand;
-    const int SkillUseType = g_SkillDatabase.Get(skillType).SkillUseType;
+    const int BrandType = SkillAttribute[skillType].SkillBrand;
+    const int SkillUseType = SkillAttribute[skillType].SkillUseType;
     if (SkillUseType == SKILL_USE_TYPE_BRAND)
     {
-        AddFormattedWide(m, I18N::Game::ReceiveSkillFromS, LineColor::DarkRed, g_SkillDatabase.Get(BrandType).Name);
-        AddFormatted(m, I18N::Game::CanOnlyBeUsedForDSeconds, LineColor::DarkRed,
-                     g_SkillDatabase.Get(BrandType).Damage);
+        AddFormattedWide(m, I18N::Game::ReceiveSkillFromS, LineColor::DarkRed, SkillAttribute[BrandType].Name);
+        AddFormatted(m, I18N::Game::CanOnlyBeUsedForDSeconds, LineColor::DarkRed, SkillAttribute[BrandType].Damage);
     }
     if (SkillUseType == SKILL_USE_TYPE_MASTER)
     {
         AddRaw(m, I18N::Game::ThisIsAMasterSkillInGuildBattleAndCastleSiege, LineColor::DarkRed);
         AddFormatted(m, I18N::Game::CanBeUsedWhenTheDKillCountIsCompleted, LineColor::DarkRed,
-                     g_SkillDatabase.Get(skillType).KillCount);
+                     SkillAttribute[skillType].KillCount);
     }
 
     // Dark Lord party teleport warning (character-specific).
@@ -587,9 +572,8 @@ void BuildModel(const BuildOptions& options, Model& outModel)
     if (options.includeCharacterSpecific && (!Hero || !CharacterAttribute || !CharacterMachine)) return;
 
     const int SkillType = options.skillType;
-    const SKILL_ATTRIBUTE* skill = g_SkillDatabase.Find(SkillType);
-    if (skill == nullptr || skill->Name[0] == L'\0')
-        return;
+    if (SkillType < 0 || SkillType >= MAX_SKILLS) return;
+    if (SkillAttribute[SkillType].Name[0] == L'\0') return;
 
     // Resolve display strings + raw fields.
     wchar_t lpszName[256];
@@ -612,7 +596,7 @@ void BuildModel(const BuildOptions& options, Model& outModel)
     EmitHeader(outModel, lpszName);
     EmitTopBanners(outModel, SkillType);
     if (options.includeCharacterSpecific) EmitBodyDamage(outModel, SkillType);
-    EmitBodyStats(outModel, SkillType, iDistance, iMana, iSkillMana, g_SkillDatabase.Get(SkillType).Delay);
+    EmitBodyStats(outModel, SkillType, iDistance, iMana, iSkillMana, SkillAttribute[SkillType].Delay);
     EmitRequirements(outModel, options, SkillType);
     EmitBottomBanners(outModel, options, SkillType);
     EmitBlueTags(outModel, SkillType);

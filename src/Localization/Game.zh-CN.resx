@@ -338,7 +338,7 @@
     <value>地图色彩调整的应用程度。设为 0 % 时不应用色彩调整，但保留泛光。</value>
   </data>
   <data name="Tuning More Settings" xml:space="preserve">
-    <value>高级</value>
+    <value>更多设置</value>
   </data>
   <data name="Tuning Reset" xml:space="preserve">
     <value>重置</value>
@@ -429,12 +429,6 @@
   </data>
   <data name="UI Scale Tooltip" xml:space="preserve">
     <value>在自动适应窗口大小的基础上应用的缩放倍率</value>
-  </data>
-  <data name="Text Size" xml:space="preserve">
-    <value>文字大小</value>
-  </data>
-  <data name="Text Size Tooltip" xml:space="preserve">
-    <value>游戏文字的大小；窗口保持原有尺寸</value>
   </data>
   <data name="Texture Pack" xml:space="preserve">
     <value>纹理包</value>
@@ -1077,9 +1071,6 @@
   <data name="Reinforced item can't be sold." xml:space="preserve">
     <value>强化物品无法出售。</value>
   </data>
-  <data name="Equipped items can't be sold." xml:space="preserve">
-    <value>已装备的物品无法出售。</value>
-  </data>
   <data name="Life: %d/%d" xml:space="preserve">
     <value>生命值：%d/%d</value>
   </data>
@@ -1298,20 +1289,5 @@
   </data>
   <data name="Warp resets %d" xml:space="preserve">
     <value>转生 %d</value>
-  </data>
-  <data name="Socket items hint" xml:space="preserve">
-    <value>拾取镶嵌孔数量不少于此值的物品 (1-5)。</value>
-  </data>
-  <data name="Buff countdown" xml:space="preserve">
-    <value>增益倒计时</value>
-  </data>
-  <data name="SkillListTitle" xml:space="preserve">
-    <value>技能</value>
-  </data>
-  <data name="SkillListHint" xml:space="preserve">
-    <value>单击 = 选择 · 长按 = 分配</value>
-  </data>
-  <data name="SkillAssignTo" xml:space="preserve">
-    <value>分配到:</value>
   </data>
 </root>

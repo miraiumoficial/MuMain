@@ -1,13 +1,8 @@
 #pragma once
 
-#include "Data/GameData/Common/BoneRef.h"
 #include "Data/GameData/Common/DataValues.h"
-#include "Data/GameData/Common/MeshRef.h"
-#include "Data/GameData/Common/MeshLimits.h"
 
 #include <array>
-#include <cstdint>
-#include <memory>
 #include <map>
 #include <optional>
 #include <string>
@@ -21,11 +16,8 @@
 // by the same names when no file has them.
 namespace Data::Looks
 {
-using Data::BoneRef;
 using Data::Chance;
 using Data::ChanceDraw;
-using Data::MeshRef;
-using Data::NoSuchMesh;
 using Data::Number;
 using Data::Shape;
 using Data::ShapeKind;
@@ -85,7 +77,7 @@ struct MeshSet
     // mesh (`evenHidden`: drawing it too). A list: those meshes, one after the other. allBut: every mesh but those,
     // with the texture scripts. `none`: no mesh, a layer that draws nothing, as the default of a layer the values of
     // some items turn on (design L12).
-    std::vector<MeshRef> meshes;
+    std::vector<int> meshes;
     bool allBut = false;
     bool evenHidden = false;
     bool none = false;
@@ -125,7 +117,7 @@ struct AllGlowMeshes
 {
     bool operator==(const AllGlowMeshes&) const = default;
 };
-using GlowMesh = std::variant<ItemGlowMesh, NoGlowMesh, AllGlowMeshes, MeshRef>;
+using GlowMesh = std::variant<ItemGlowMesh, NoGlowMesh, AllGlowMeshes, int>;
 
 // The light a layer is drawn in, red, green and blue. Without one a layer is drawn in the light the layer before left
 // on the model: for the first layer the model's light, the one the drawing hands the look (the item's, darker at +14
@@ -197,7 +189,7 @@ struct OnlyWhen
     // The level the item is drawn like (DrawLook::level), from and to, both included.
     std::optional<std::pair<int, int>> level;
     // The item's hidden mesh in this drawing (DrawLook::hiddenMesh); -1 for none.
-    std::optional<MeshRef> hiddenMesh;
+    std::optional<int> hiddenMesh;
     std::optional<LookBuff> buff;
     // A buff the character must not have.
     std::optional<LookBuff> withoutBuff;
@@ -243,7 +235,7 @@ struct Layer
     std::optional<LayerLight> light;
     // The mesh that scrolls while this layer draws (BMD::StreamMesh): drawn without the light of the scene, at full
     // opacity. Without one the model's stays.
-    std::optional<MeshRef> scrollingMesh;
+    std::optional<int> scrollingMesh;
     // A reflection that lights the mesh as a light map (RENDER_LIGHTMAP, MN8): the Drakan's second chrome.
     bool lightMap = false;
     // Drawn with the depth test off, over the model's other meshes and the world (MN8): the PK Field's Zombie Fighter
@@ -278,13 +270,12 @@ struct NotFor
 struct ItemValues
 {
     std::optional<Number> opacity;
-    // -2: every mesh glowing.
-    std::optional<MeshRef> glowMesh;
+    std::optional<int> glowMesh;
     std::optional<Number> glowStrength;
     std::optional<Number> scrollU;
     std::optional<Number> scrollV;
-    std::optional<MeshRef> hiddenMesh;
-    std::optional<MeshRef> scrollingMesh;
+    std::optional<int> hiddenMesh;
+    std::optional<int> scrollingMesh;
     // The model's light after the look (design L46): a color, or a tint of the light the drawing handed the look.
     // Without one the model keeps the light of the last layer.
     std::optional<LayerLight> light;
@@ -332,8 +323,8 @@ enum class BoneThingKind
 // to the second), or at the item object's own place.
 struct BonePlaces
 {
-    std::vector<BoneRef> bones;
-    std::vector<std::pair<BoneRef, BoneRef>> between;
+    std::vector<int> bones;
+    std::vector<std::pair<int, int>> between;
     bool origin = false;
 
     bool operator==(const BonePlaces&) const = default;
@@ -371,39 +362,6 @@ struct OnBones
     bool operator==(const OnBones&) const = default;
 };
 
-struct LookDefinition;
-
-// A look's part and bone names turned into numbers, for each model the look was drawn on (Render::Items::Looks): kept
-// with the look, so it goes when the look goes. A copy starts empty, and two looks compare equal whatever they keep
-// here.
-class MeshNumbers
-{
-public:
-    MeshNumbers() = default;
-    MeshNumbers(const MeshNumbers&) {}
-    MeshNumbers& operator=(const MeshNumbers&)
-    {
-        Clear();
-        return *this;
-    }
-    bool operator==(const MeshNumbers&) const
-    {
-        return true;
-    }
-
-    // Forgets them, for a look changed in place.
-    void Clear() const
-    {
-        namesByName.reset();
-        byModel.clear();
-    }
-
-    // Whether the look names a part (NamesByName), once known.
-    mutable std::optional<bool> namesByName;
-    // The look with numbers, by the model's names (BMD::NamesId).
-    mutable std::vector<std::pair<std::uint32_t, std::shared_ptr<const LookDefinition>>> byModel;
-};
-
 struct LookDefinition
 {
     std::string name;
@@ -425,7 +383,6 @@ struct LookDefinition
     // How fast the update plays the item object's animation (BMD::PlayAnimation), as the Cursed Castle Water's ground
     // item moves (design L29); without one the update plays none.
     std::optional<float> animationSpeed;
-    MeshNumbers meshNumbers;
 
     bool operator==(const LookDefinition&) const = default;
 };

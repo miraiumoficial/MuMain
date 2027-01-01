@@ -1120,9 +1120,6 @@
   <data name="Sellable when the rental expired" xml:space="preserve">
     <value>Można sprzedać po wygaśnięciu wypożyczenia</value>
   </data>
-  <data name="Stacks in a mix window" xml:space="preserve">
-    <value>Łączy się w stos w oknie mieszania</value>
-  </data>
   <data name="Share the model" xml:space="preserve">
     <value>Współdziel model</value>
   </data>
@@ -1185,9 +1182,6 @@
   </data>
   <data name="Potion priority" xml:space="preserve">
     <value>Priorytet mikstury</value>
-  </data>
-  <data name="Maximum sockets" xml:space="preserve">
-    <value>Maksymalna liczba gniazd</value>
   </data>
   <data name="Stats" xml:space="preserve">
     <value>Statystyki</value>
@@ -1308,12 +1302,6 @@
   </data>
   <data name="Specular" xml:space="preserve">
     <value>Odblask</value>
-  </data>
-  <data name="Roughness" xml:space="preserve">
-    <value>Chropowatość</value>
-  </data>
-  <data name="Metallic" xml:space="preserve">
-    <value>Metaliczność</value>
   </data>
   <data name="Glow color" xml:space="preserve">
     <value>Kolor poświaty</value>
@@ -4174,14 +4162,8 @@
   <data name="Sound kind everything else" xml:space="preserve">
     <value>Wszystko inne</value>
   </data>
-  <data name="Skills" xml:space="preserve">
-    <value>Umiejętności</value>
-  </data>
   <data name="Buffs" xml:space="preserve">
     <value>Buffy</value>
-  </data>
-  <data name="Mix recipes" xml:space="preserve">
-    <value>Przepisy mieszania</value>
   </data>
   <data name="Warp List" xml:space="preserve">
     <value>Lista teleportów</value>

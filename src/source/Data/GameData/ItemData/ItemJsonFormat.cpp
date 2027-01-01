@@ -78,7 +78,6 @@ template <typename TDefinition, typename TVisitor> void VisitStatFields(TDefinit
     visit("statProfile", definition.statProfile, std::string{});
     visit("potionPriority", definition.potionPriority, BYTE{0});
     visit("twoHanded", definition.twoHanded, false);
-    visit("maximumSockets", definition.maximumSockets, BYTE{0});
     visit("skill", definition.skill, WORD{0});
     visit("level", definition.level, WORD{0});
     visit("durability", definition.durability, BYTE{0});
@@ -105,7 +104,6 @@ template <typename TDefinition, typename TVisitor> void VisitStatFields(TDefinit
     visit("droppableWhileRented", definition.droppableWhileRented, true);
     visit("personalShopSellableWhileRented", definition.personalShopSellableWhileRented, true);
     visit("sellableWhenRentalExpired", definition.sellableWhenRentalExpired, false);
-    visit("mixStackable", definition.mixStackable, false);
 }
 
 // Same order as ItemRequirement and VisitRequirementFields.
@@ -1607,11 +1605,6 @@ std::string WriteItemGroupJson(int group, std::span<const ItemDefinition> items)
         root[Keys::Items].push_back(WriteItemObject(*definition));
     }
 
-    return LayOutItemGroupJson(root);
-}
-
-std::string LayOutItemGroupJson(const OrderedJson& root)
-{
     // Names are UTF-8 already; replace (instead of throwing on) anything that
     // is not, so a bad name can never stop a save half-way.
     return LayOutItemJsonText(root.dump(Json::Indent, ' ', false, OrderedJson::error_handler_t::replace)) + "\n";

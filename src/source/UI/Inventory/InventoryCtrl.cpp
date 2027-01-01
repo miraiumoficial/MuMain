@@ -2,10 +2,6 @@
 #include "stdafx.h"
 #include "UI/Core/UIManager.h"
 #include "UI/Inventory/InventoryCtrl.h"
-#include "UI/Inventory/InventoryActionController.h"
-#include "UI/Inventory/JewelDropRules.h"
-#include "UI/Inventory/ThemeGridLayout.h"
-#include "Render/Items/ScopedItemDrawScale.h"
 #include "UI/RmlBridge/RmlElementBox.h"
 #include "UI/RmlBridge/RmlPanelGeometry.h"
 #include "UI/Inventory/ItemMng.h"
@@ -281,9 +277,6 @@ void mu::ui::window::CPickedItem::Render3D()
     {
         const POINT pointer = CInventoryCtrl::PointerPos();
         m_Pos = TopLeftIn(SizingGrid(), pointer.x, pointer.y);
-        // The held item has the size of the cells it is over, like the box SizeIn() gives it.
-        const CInventoryCtrl* grid = SizingGrid();
-        const Render::Items::ScopedItemDrawScale drawScale(grid ? grid->Geometry().ItemScale() : 1.f);
         RenderItem3D(m_Pos.x, m_Pos.y, m_Size.cx, m_Size.cy, m_pPickedItem->Type, m_pPickedItem->Level,
                      m_pPickedItem->ExcellentFlags, m_pPickedItem->AncientDiscriminator, true);
     }
@@ -1124,27 +1117,6 @@ bool mu::ui::window::CInventoryCtrl::DropActsOn(ITEM* pPickItem, ITEM* pTargetIt
     return bSuccess;
 }
 
-bool mu::ui::window::CInventoryCtrl::IsInventorySystemGrid() const
-{
-    return m_pOwner != nullptr && (m_pOwner == g_pMyInventory || m_pOwner == g_pMyInventoryExt);
-}
-
-const ITEM* mu::ui::window::CInventoryCtrl::ItemTheReleaseActsOn()
-{
-    const DropOutcome outcome = CInventoryActionController::DropOutcomeOn(this);
-    if (outcome != DropOutcome::ApplyJewel && outcome != DropOutcome::Stack)
-        return nullptr;
-    return FindItem(ms_pPickedItem->GetTargetLinealPos(this));
-}
-
-bool mu::ui::window::CInventoryCtrl::PreviewActsOn(ITEM* pPickItem, ITEM* pTargetItem, const ITEM* pActedOn)
-{
-    if (pTargetItem == nullptr)
-        return false;
-    // The inventory shows what its release does; other windows keep their own rule.
-    return IsInventorySystemGrid() ? pTargetItem == pActedOn : DropActsOn(pPickItem, pTargetItem);
-}
-
 // Render()'s cell pass, as state: the tint under each item, the drop preview under the item on the
 // cursor, and each item's stack count.
 void mu::ui::window::CInventoryCtrl::UpdateCells()
@@ -1227,17 +1199,22 @@ void mu::ui::window::CInventoryCtrl::UpdateCells()
     // The window's "normal" colour turns red where it refuses the item (the mix and lucky item
     // windows set it), and a box hanging off the grid is all red.
     const bool blocked = m_afColorStateNormal[0] >= 0.9f && m_afColorStateNormal[1] <= 0.3f;
-    const ITEM* pActedOn = IsInventorySystemGrid() ? ItemTheReleaseActsOn() : nullptr;
     for (int y = 0; y < nItemRow; y++)
     {
         for (int x = 0; x < nItemColumn; x++)
         {
             const int iCurSquareIndex = (iRowY + y) * m_nColumn + (iColumnX + x);
-            UI::Inventory::DropCell cell{bWarning, blocked, m_pdwItemCheckBox[iCurSquareIndex] > 1, false};
-            if (cell.occupied && !cell.boxOffGrid)
-                cell.dropActsOnIt =
-                    PreviewActsOn(pPickItem, FindItemByKey(m_pdwItemCheckBox[iCurSquareIndex]), pActedOn);
-            m_Cells[iCurSquareIndex].drop = UI::Inventory::DropPreviewClass(cell);
+            const char* state = blocked ? "drop-blocked" : "drop-free";
+            if (bWarning)
+            {
+                state = "drop-invalid";
+            }
+            else if (m_pdwItemCheckBox[iCurSquareIndex] > 1)
+            {
+                ITEM* pTargetItem = FindItemByKey(m_pdwItemCheckBox[iCurSquareIndex]);
+                state = pTargetItem && DropActsOn(pPickItem, pTargetItem) ? "drop-valid" : "drop-invalid";
+            }
+            m_Cells[iCurSquareIndex].drop = state;
         }
     }
 }
@@ -1273,11 +1250,6 @@ bool UI::Items::DrawnGridGeometry(Rml::Element* grid, int columns, int rows, flo
         }
     }
     geometry = {offset.x, offset.y, pitchX, pitchY, columns, rows};
-    // What else the theme's layout asks: larger items, a split, a clipping pane.
-    const ThemeGridLayout layout = ReadThemeGridLayout(grid, columns, rows, pitchX, pitchY);
-    geometry.SetItemScale(layout.itemScale);
-    geometry.SetSplit(layout.split.row, layout.split.dx, layout.split.dy);
-    geometry.SetShown(layout.shown);
     return true;
 }
 
@@ -1634,11 +1606,7 @@ void mu::ui::window::CInventoryCtrl::Render3D()
         const ITEM* pItem = (*li);
         const ITEM_ATTRIBUTE* pItemAttr = &ItemAttribute[pItem->Type];
 
-        // Drawn as large as the theme's cells; an item across a split grid's blocks smaller, inside one of them.
-        float fit = 1.f;
-        const UI::Items::GridRect box =
-            m_Geometry.ItemRect(pItem->x, pItem->y, pItemAttr->Width, pItemAttr->Height, fit);
-        const Render::Items::ScopedItemDrawScale drawScale(m_Geometry.ItemScale() * fit);
+        const UI::Items::GridRect box = m_Geometry.CellsRect(pItem->x, pItem->y, pItemAttr->Width, pItemAttr->Height);
 
         RenderItem3D(box.x, box.y, box.width, box.height, pItem->Type, pItem->Level, pItem->ExcellentFlags, pItem->AncientDiscriminator,
                      false);

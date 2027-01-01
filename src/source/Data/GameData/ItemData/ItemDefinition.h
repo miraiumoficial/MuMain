@@ -228,8 +228,6 @@ enum class ItemAction : BYTE
     DropWhileRented,
     SellInPersonalShopWhileRented,
     SellWhenRentalExpired,
-    // Several of the item count as one stack in a mix window.
-    StackInMix,
 
     Count
 };
@@ -370,8 +368,6 @@ struct ItemDefinition
     // see ItemDatabase::GetItemTypesWithTagInUseOrder.
     BYTE potionPriority = 0;
     bool twoHanded = false;
-    // How many socket slots for seed spheres the item can have (OpenMU's MaximumSockets); 0: no socket item.
-    BYTE maximumSockets = 0;
     WORD skill = 0;
     WORD level = 0;
 
@@ -422,9 +418,6 @@ struct ItemDefinition
     bool personalShopSellableWhileRented = true;
     // Sellable to an NPC once the rental time ran out, even when sellable is false.
     bool sellableWhenRentalExpired = false;
-    // In a mix window, the item's durability is how many of it there are, and items of another durability count as
-    // the same item.
-    bool mixStackable = false;
 
     // An item the game knows: it has a name.
     bool Exists() const
@@ -460,8 +453,6 @@ struct ItemDefinition
             return personalShopSellableWhileRented;
         case ItemAction::SellWhenRentalExpired:
             return sellableWhenRentalExpired;
-        case ItemAction::StackInMix:
-            return mixStackable;
         default:
             return true;
         }

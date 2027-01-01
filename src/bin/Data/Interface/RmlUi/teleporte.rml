@@ -1,0 +1,69 @@
+<!--
+  Caixa do NPC Teleporte do MU Antiga Forja — janela RmlUi preparada
+  em 30/12/2026, no mesmo padrão da janela do Banco de Joias
+  (400dp, fonte do tema, três temas). Esta é menor (340dp) porque
+  só tem três botões de cidade.
+
+  Como abre (protocolo [TP1], igual ao [JB1] do Banco de Joias):
+    - O cliente novo avisa o servidor ao entrar no mundo com o
+      comando escondido "/teleporte cliente1" (sem eco no chat).
+    - Clicando no NPC Teleporte (definição 700, em 124,136 ao lado
+      do ferreiro Hanzo), o servidor responde só "[TP1] abrir" para
+      quem tem o cliente novo; o cliente intercepta a linha, não
+      mostra no chat e abre esta janela.
+    - Cliente antigo não avisa nada, então continua recebendo o
+      texto de opções de hoje e usando /teleporte lorencia|noria|
+      elbeland digitado. Nada muda para ele.
+
+  Botões (o C++ liga cada id ao comando, com contador #tpN contra
+  clique duplo, igual ao #id do Banco de Joias):
+    - cidade-lorencia  -> /teleporte lorencia #tpN
+    - cidade-noria     -> /teleporte noria #tpN
+    - cidade-elbeland  -> /teleporte elbeland #tpN
+    - botao-fechar / botao-cancelar / Esc -> fecha sem enviar nada.
+  Ao clicar numa cidade a janela fecha na hora e os botões são
+  desligados; se o servidor recusar (longe do NPC), o aviso aparece
+  no chat como hoje e basta clicar no Teleporte de novo.
+
+  Temas: teleporte.rcss (escuro, padrão), teleporte-claro.rcss e
+  teleporte-forja.rcss. Na integração, o C++ carrega o arquivo do
+  tema atual do cliente, do mesmo jeito que faz com o Banco de
+  Joias, e troca o font-family placeholder pela fonte do tema.
+-->
+<rml>
+<head>
+	<title>Teleporte</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="teleporte.rcss"/>
+</head>
+<body data-model="teleporte" data-takes-keys="true" data-event-keydown="tp_key()">
+<div id="janela-teleporte">
+	<div id="titulo-barra">
+		<span id="titulo">Teleporte</span>
+		<button id="botao-fechar" data-event-click="tp_click('botao-fechar')">X</button>
+	</div>
+
+	<div id="pergunta">Para onde você quer ir?</div>
+
+	<div id="cidades">
+		<button class="botao-cidade" id="cidade-lorencia" data-event-click="tp_click('cidade-lorencia')">
+			<span class="icone-cidade lorencia">◆</span>
+			<span class="nome-cidade">Lorencia</span>
+		</button>
+		<button class="botao-cidade" id="cidade-noria" data-event-click="tp_click('cidade-noria')">
+			<span class="icone-cidade noria">◆</span>
+			<span class="nome-cidade">Noria</span>
+		</button>
+		<button class="botao-cidade" id="cidade-elbeland" data-event-click="tp_click('cidade-elbeland')">
+			<span class="icone-cidade elbeland">◆</span>
+			<span class="nome-cidade">Elbeland</span>
+		</button>
+	</div>
+
+	<div id="rodape">
+		<button id="botao-cancelar" data-event-click="tp_click('botao-cancelar')">Cancelar</button>
+	</div>
+	<div id="mensagem"></div>
+</div>
+</body>
+</rml>

@@ -4,8 +4,6 @@
 #include "Render/Text/CUIRenderTextSDLTtf.h"
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "UI/HUD/ChatLogWindow.h"
-#include "UI/Chat/ChatLineMeasure.h"
-#include "UI/Chat/ChatLineSplit.h"
 #include "UI/Core/WindowManager.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Core/WindowGeometry.h"
@@ -26,7 +24,6 @@
 #include "Render/Text/CUIRenderText.h"
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Element.h>
-#include <memory>
 
 using namespace SEASON3B;
 using namespace mu::ui::window;
@@ -114,13 +111,12 @@ void mu::ui::window::CChatLogWindow::AddText(const type_string& strID, const typ
         return;
     }
 
-    // A message may add several lines, so more than one may have to go.
-    while (GetNumberOfLines(MsgType) >= MAX_NUMBER_OF_LINES)
+    if (GetNumberOfLines(MsgType) >= MAX_NUMBER_OF_LINES)
     {
         RemoveFrontLine(MsgType);
     }
 
-    while (GetNumberOfLines(TYPE_ALL_MESSAGE) >= MAX_NUMBER_OF_LINES)
+    if (GetNumberOfLines(TYPE_ALL_MESSAGE) >= MAX_NUMBER_OF_LINES)
     {
         RemoveFrontLine(TYPE_ALL_MESSAGE);
     }
@@ -157,23 +153,138 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
         return;
     }
 
-    const bool alsoInErrorTab =
-        MsgType == TYPE_ERROR_MESSAGE && ErrMsgType != TYPE_ERROR_MESSAGE && ErrMsgType != TYPE_ALL_MESSAGE;
-    type_vector_msgs* pErrvecMsgs = alsoInErrorTab ? GetMsgs(ErrMsgType) : nullptr;
-    assert(!alsoInErrorTab || pErrvecMsgs != nullptr);
-
-    const std::vector<type_string> lines = SplitLines(strID, strText, MsgType);
-    for (size_t i = 0; i < lines.size(); ++i)
+    int nScrollLines = 0;
+    if (strText.size() >= 20)
     {
-        const type_string sender = i == 0 ? strID : type_string();
-        AppendLine(*pvecMsgs, sender, lines[i], MsgType);
-        AppendLine(m_vecAllMsgs, sender, lines[i], MsgType);
-        if (pErrvecMsgs != nullptr)
-            AppendLine(*pErrvecMsgs, sender, lines[i], MsgType);
-    }
+        type_string	strText1, strText2;
+        SeparateText(strID, strText, MsgType, strText1, strText2);
+        if (!strText1.empty())
+        {
+            const auto pMsgText = new CMessageText;
+            if (!pMsgText->Create(strID, strText, MsgType))
+                delete pMsgText;
+            else
+            {
+                pvecMsgs->push_back(pMsgText);
+            }
 
-    const bool shown = GetCurrentMsgType() == TYPE_ALL_MESSAGE || GetCurrentMsgType() == MsgType;
-    const int nScrollLines = shown ? static_cast<int>(lines.size()) : 0;
+            const auto pAllMsgText = new CMessageText;
+            if (!pAllMsgText->Create(strID, strText1, MsgType))
+            {
+                delete pAllMsgText;
+            }
+            else
+            {
+                m_vecAllMsgs.push_back(pAllMsgText);
+            }
+
+            if ((MsgType == TYPE_ERROR_MESSAGE) && (ErrMsgType != TYPE_ERROR_MESSAGE && ErrMsgType != TYPE_ALL_MESSAGE))
+            {
+                type_vector_msgs* pErrvecMsgs = GetMsgs(ErrMsgType);
+                if (pErrvecMsgs == nullptr)
+                {
+                    assert(!"Error Chat");
+                    return;
+                }
+
+                const auto pErrMsgText = new CMessageText;
+                if (!pErrMsgText->Create(strID, strText1, MsgType))
+                    delete pErrMsgText;
+                else
+                {
+                    pErrvecMsgs->push_back(pErrMsgText);
+                }
+            }
+
+            if (GetCurrentMsgType() == TYPE_ALL_MESSAGE || GetCurrentMsgType() == MsgType)
+            {
+                nScrollLines++;
+            }
+        }
+        if (!strText2.empty())
+        {
+            const auto pMsgText = new CMessageText;
+            if (!pMsgText->Create(L"", strText2, MsgType))
+                delete pMsgText;
+            else
+            {
+                pvecMsgs->push_back(pMsgText);
+            }
+
+            const auto pAllMsgText = new CMessageText;
+            if (!pAllMsgText->Create(L"", strText2, MsgType))
+                delete pAllMsgText;
+            else
+            {
+                m_vecAllMsgs.push_back(pAllMsgText);
+            }
+
+            if ((MsgType == TYPE_ERROR_MESSAGE) && (ErrMsgType != TYPE_ERROR_MESSAGE && ErrMsgType != TYPE_ALL_MESSAGE))
+            {
+                type_vector_msgs* pErrvecMsgs = GetMsgs(ErrMsgType);
+                if (pErrvecMsgs == nullptr)
+                {
+                    assert(!"Error chat 2");
+                    return;
+                }
+
+                const auto pErrMsgText = new CMessageText;
+                if (!pErrMsgText->Create(L"", strText2, MsgType))
+                    delete pErrMsgText;
+                else
+                {
+                    pErrvecMsgs->push_back(pErrMsgText);
+                }
+            }
+
+            if (GetCurrentMsgType() == TYPE_ALL_MESSAGE || GetCurrentMsgType() == MsgType)
+            {
+                nScrollLines++;
+            }
+        }
+    }
+    else
+    {
+        const auto pMsgText = new CMessageText;
+        if (!pMsgText->Create(strID, strText, MsgType))
+            delete pMsgText;
+        else
+        {
+            pvecMsgs->push_back(pMsgText);
+        }
+
+        const auto pAllMsgText = new CMessageText;
+        if (!pAllMsgText->Create(strID, strText, MsgType))
+            delete pAllMsgText;
+        else
+        {
+            m_vecAllMsgs.push_back(pAllMsgText);
+        }
+
+        if ((MsgType == TYPE_ERROR_MESSAGE)
+            && (ErrMsgType != TYPE_ERROR_MESSAGE && ErrMsgType != TYPE_ALL_MESSAGE))
+        {
+            type_vector_msgs* pErrvecMsgs = GetMsgs(ErrMsgType);
+            if (pErrvecMsgs == nullptr)
+            {
+                assert(!"Error chat 3");
+                return;
+            }
+
+            const auto pErrMsgText = new CMessageText;
+            if (!pErrMsgText->Create(strID, strText, MsgType))
+                delete pErrMsgText;
+            else
+            {
+                pErrvecMsgs->push_back(pErrMsgText);
+            }
+        }
+
+        if (GetCurrentMsgType() == TYPE_ALL_MESSAGE || GetCurrentMsgType() == MsgType)
+        {
+            nScrollLines++;
+        }
+    }
 
     pvecMsgs = GetMsgs(GetCurrentMsgType());
     if (pvecMsgs == nullptr)
@@ -679,8 +790,9 @@ void mu::ui::window::CChatLogWindow::RebuildLineModel()
         ChatLogLineEntry entry;
         entry.kind = slug;
         entry.hasId = !pMsgText->GetID().empty();
-        const type_string composed =
-            entry.hasId ? pMsgText->GetID() + UI::Chat::SenderSeparator + pMsgText->GetText() : pMsgText->GetText();
+        const type_string composed = entry.hasId
+            ? pMsgText->GetID() + L" : " + pMsgText->GetText()
+            : pMsgText->GetText();
         entry.text = StringUtils::WideToNarrow(composed.c_str());
         model.lines.push_back(std::move(entry));
     }
@@ -824,36 +936,45 @@ float mu::ui::window::CChatLogWindow::GetKeyEventOrder()
     return 8.0f;
 }
 
-void mu::ui::window::CChatLogWindow::AppendLine(type_vector_msgs& messages, const type_string& sender,
-                                                const type_string& text, MESSAGE_TYPE type)
+void mu::ui::window::CChatLogWindow::SeparateText(IN const type_string& strID, IN const type_string& strText,
+                                                 MESSAGE_TYPE MsgType, OUT type_string& strText1,
+                                                 OUT type_string& strText2)
 {
-    auto message = std::make_unique<CMessageText>();
-    if (message->Create(sender, text, type))
-        messages.push_back(message.release());
-}
+    g_pRenderText->SetFont(MsgType == TYPE_GM_MESSAGE ? g_hFontBold : g_hFont);
+    int max_first_line_size = CLIENT_WIDTH;
+    if (!strID.empty())
+    {
+        const type_string strIDPart = strID + L" : ";
+        max_first_line_size -= g_pRenderText->MeasureText(
+            strIDPart.c_str(), static_cast<int>(strIDPart.length())).cx;
+    }
 
-std::vector<mu::ui::window::CChatLogWindow::type_string>
-mu::ui::window::CChatLogWindow::SplitLines(const type_string& sender, const type_string& text, MESSAGE_TYPE type)
-{
-    // Measured in window pixels, as the log is drawn. Messages arrive outside the windows' measuring space, where a
-    // unit is the original's screen stretched over the window: on a wide screen a line measured narrower than it is.
-    const int windowWidth = static_cast<int>(WindowWidth);
-    const int windowHeight = static_cast<int>(WindowHeight);
-    const UI::Scaling::ScopedWindowPixels pixels(windowWidth, windowHeight);
-    const int lineWidthPx =
-        static_cast<int>(UI::Chat::ChatLineWidth * UI::Scaling::TypographyScale(windowWidth, windowHeight));
-    const float fontPx = UI::RmlBridge::NativeTextPx(UI::Scaling::FontRole::Normal);
-    const bool bold = type == TYPE_GM_MESSAGE;
-    Rml::Element* lines = m_RmlView.Document() ? m_RmlView.Document()->GetElementById("lines") : nullptr;
-    g_pRenderText->SetFont(bold ? g_hFontBold : g_hFont);
-    return UI::Chat::SplitChatLines(
-        sender, text, lineWidthPx,
-        [lines, fontPx, bold](const wchar_t* line, size_t length) -> int
+    int required_size = g_pRenderText->MeasureText(strText.c_str(), static_cast<int>(strText.length())).cx;
+
+    if (required_size <= max_first_line_size)
+    {
+        strText1 = strText;
+        strText2 = L"";
+        return;
+    }
+
+    BOOL bSpaceExist = (strText.find_last_of(L" ") != std::wstring::npos) ? TRUE : FALSE;
+    int iLocToken = strText.length();
+
+    while ((required_size > max_first_line_size) && (iLocToken > -1))
+    {
+        iLocToken = (bSpaceExist) ? strText.find_last_of(L" ", iLocToken - 1) : iLocToken - 1;
+        if (iLocToken <= 0)
         {
-            const int drawn = lines ? UI::Chat::DrawnLineWidth(*lines, std::wstring(line, length), fontPx, bold) : 0;
-            // A message may come before the log's document is loaded.
-            return drawn > 0 ? drawn : g_pRenderText->MeasureText(line, static_cast<int>(length)).cx;
-        });
+            strText1.clear();
+            strText2 = strText;
+            return;
+        }
+        required_size = g_pRenderText->MeasureText(strText.c_str(), iLocToken).cx;
+    }
+
+    strText1 = strText.substr(0, iLocToken);
+    strText2 = strText.substr(iLocToken, strText.length() - iLocToken);
 }
 
 bool mu::ui::window::CChatLogWindow::CheckFilterText(const type_string& strTestText)

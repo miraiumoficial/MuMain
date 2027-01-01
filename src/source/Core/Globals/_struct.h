@@ -245,6 +245,34 @@ typedef struct
 // SKILL_ATTRIBUTE_FILE and SKILL_ATTRIBUTE definitions moved to GameData/SkillData/SkillStructs.h
 // This is now the single source of truth for ALL builds (editor and release)
 #include "Data/GameData/SkillData/SkillStructs.h"
+/*
+typedef struct
+{
+    wchar_t Name[32];
+    BYTE Level;
+    WORD Damage;
+    WORD Mana;
+    WORD AbilityGuage;
+    BYTE Distance;
+    int  Delay;
+
+    int Energy;
+
+    WORD Charisma;
+    BYTE MasteryType;
+    BYTE SkillUseType;
+    BYTE SkillBrand;
+    BYTE KillCount;
+    BYTE RequireDutyClass[MAX_DUTY_CLASS];
+    BYTE RequireClass[MAX_CLASS];
+    WORD Magic_Icon;
+
+    BYTE TypeSkill;
+
+    int Strength;
+    int Dexterity;
+} SKILL_ATTRIBUTE;
+*/
 
 typedef struct
 {
@@ -259,6 +287,7 @@ typedef struct
     BYTE LevelMana;
     BYTE VitalityToLife;
     BYTE EnergyToMana;
+    BYTE ClassSkill[MAX_SKILLS];
 } CLASS_ATTRIBUTE;
 
 class CSkillTreeInfo
@@ -299,13 +328,11 @@ typedef struct
     WORD Level;
     DWORD Resets;
 
-    // 32-bit, as the server keeps them: base stats above 65535 come with F3 32 (PRECEIVE_SET_POINTS_EXTENDED).
-    // Signed, so that sums and comparisons with them stay signed like they were with the former WORD.
-    int Strength;
-    int Dexterity;
-    int Vitality;
-    int Energy;
-    int Charisma;
+    WORD Strength;
+    WORD Dexterity;
+    WORD Vitality;
+    WORD Energy;
+    WORD Charisma;
     DWORD Life;
     DWORD Mana;
     DWORD LifeMax;
@@ -353,10 +380,12 @@ typedef struct
     uint64_t Experience;
     uint64_t NextExperience;
 
-    ActionSkillType Skill[MAX_SKILL_SLOTS];
-    int SkillDelay[MAX_SKILL_SLOTS];
-    BYTE SkillLevel[MAX_SKILL_SLOTS]; // Do we even need this array when we have the map of CSkillTreeInfo?
+    ActionSkillType Skill[MAX_SKILLS];
+    int  SkillDelay[MAX_SKILLS];
+    BYTE SkillLevel[MAX_SKILLS]; // Do we even need this array when we have the map of CSkillTreeInfo?
 
+    CSkillTreeInfo MasterSkillInfo[AT_SKILL_MASTER_END + 1]; // Index = ActionSkillType
+    
 } CHARACTER_ATTRIBUTE;
 
 typedef struct _MASTER_LEVEL_VALUE

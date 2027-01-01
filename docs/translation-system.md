@@ -130,7 +130,7 @@ that slug to the same identifier are a build error from the loader.
 ### Texts chosen by a number
 
 Some texts are still chosen by a number that comes from outside the code: a
-server packet's message number, or a recipe's name in `MixRecipes.json`. The code
+server packet's message number, or a recipe's name in `mix.bmd`. The code
 turns that number into a key where it arrives, with a table of slots, and
 shows no text for a number outside the table:
 
@@ -680,14 +680,6 @@ Buff names and descriptions are not in the `.resx` files either. They are in
 `src/bin/Data/Buffs/Buffs.json` ([buff-data.md](buff-data.md)): each buff's
 `displayName` and `description` hold the texts by language code. The game
 shows them in the UI language and falls back to English.
-
-## Skill names
-
-Skill names are in `src/bin/Data/Skills/Skills.json`
-([skill-data.md](skill-data.md)): each skill's `displayName` holds the names by
-language code (`en`, `es` and `pt`, from the original client's skill files).
-The game shows them in the UI language and falls back to English; the skill
-table is renamed when the language changes.
 
 ## Warp names
 

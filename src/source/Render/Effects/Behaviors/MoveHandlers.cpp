@@ -1,5 +1,4 @@
 #include "stdafx.h"
-#include "GameLogic/Buffs/PartyBuffs.h"
 #include "Core/Utilities/Random.h"
 #include "Render/Textures/ZzzOpenglUtil.h"
 #include "Render/Models/ZzzBMD.h"
@@ -17,11 +16,9 @@
 #include "GameLogic/Skills/SkillEffectMgr.h"
 #include "GameLogic/Skills/SkillManager.h"
 #include "Character/CharacterManager.h"
-#include "Camera/CameraState.h"
 #include "UI/Core/WindowSystem.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "MoveHandlers.h"
-#include "Render/Effects/EffectClock.h"
 #include "PhoenixShotMoves.h"
 
 namespace Render::Effects::Behaviors
@@ -1739,8 +1736,7 @@ namespace Render::Effects::Behaviors
             BMD* pTargetModel = &Models[o->Owner->Type];
             int iNumBones = pTargetModel->NumBones;
             float fRandom;
-            vec3_t vLight, vRelativePos, vPos;
-            vec3_t vAngle{}; // the light particles ignore it; set so no stack garbage is read
+            vec3_t vLight, vRelativePos, vPos, vAngle;
             Vector(0.0f, 0.0f, 0.0f, vRelativePos);
             for (int i = 0; i < iNumBones; ++i)
             {
@@ -2537,8 +2533,7 @@ namespace Render::Effects::Behaviors
                 BMD* pTargetModel = &Models[o->Owner->Type];
                 int iNumBones = pTargetModel->NumBones;
                 float fRandom;
-                vec3_t vLight, vRelativePos, vPos;
-                vec3_t vAngle{}; // the light particles ignore it; set so no stack garbage is read
+                vec3_t vLight, vRelativePos, vPos, vAngle;
                 Vector(0.0f, 0.0f, 0.0f, vRelativePos);
                 for (int i = 0; i < iNumBones; i++)
                 {
@@ -5457,9 +5452,7 @@ namespace Render::Effects::Behaviors
     bool Move_MODEL_DEASULER(OBJECT* o, int index, float Luminosity)
     {
     {
-        // Where no interpolation covers the rate, the angle stays as it is.
-        vec3_t v3RotateAngleRelative = {o->Angle[0] - o->HeadAngle[0], o->Angle[1] - o->HeadAngle[1],
-                                        o->Angle[2] - o->HeadAngle[2]};
+        vec3_t	v3RotateAngleRelative;
         o->Visible = true;
 
         float	fCurrentRate = 1.0f - ((float)o->LifeTime / (float)o->ExtState);
@@ -5523,10 +5516,7 @@ namespace Render::Effects::Behaviors
                         vec3_t* arrEachBonePos;
                         arrEachBonePos = new vec3_t[b->NumBones];
 
-                        // From the current pose: a rate no interpolation covers leaves the sample as it was.
-                        vec3_t v3CurBlurAngle = {o->Angle[0] - o->HeadAngle[0], o->Angle[1] - o->HeadAngle[1],
-                                                 o->Angle[2] - o->HeadAngle[2]};
-                        vec3_t v3CurBlurPos = {o->Position[0], o->Position[1], o->Position[2]};
+                        vec3_t v3CurBlurAngle, v3CurBlurPos;
                         int	iAccess = 20;
                         int iBone01, iBone02;
                         int iBlurIdentity, iTypeBlur;
@@ -5600,7 +5590,7 @@ namespace Render::Effects::Behaviors
     // MODEL_DEATH_SPI_SKILL
     bool Move_MODEL_DEATH_SPI_SKILL(OBJECT* o, int index, float Luminosity)
     {
-        vec3_t Position{}; // the first pass creates the magic sprite before Position is computed
+        vec3_t Position;
         float Matrix[3][4];
         vec3_t p;
     {
@@ -5968,6 +5958,7 @@ namespace Render::Effects::Behaviors
     {
         vec3_t Light;
         Vector(1.f, 1.f, 1.f, Light);
+        vec3_t Angle;
         vec3_t Position;
         if (o->SubType == 1)
         {
@@ -5995,7 +5986,7 @@ namespace Render::Effects::Behaviors
                     if (rand_fps_check(2) && o->LifeTime > 5 && o->LifeTime < 15)
                     {
                         Vector(o->Position[0] - 200.f, o->Position[1], o->Position[2] + 700.f, Position);
-                        CreateJoint(BITMAP_JOINT_THUNDER, Position, o->Position, o->Angle, 0, o, 20.f);
+                        CreateJoint(BITMAP_JOINT_THUNDER, Position, o->Position, Angle, 0, o, 20.f);
                     }
                 }
         return true;
@@ -6311,7 +6302,7 @@ namespace Render::Effects::Behaviors
                     {
                         o->Position[2] = 800.f;
                     }
-                    g_Camera.SetFocusOverride(o->Position);
+                    g_pCatapultWindow->SetCameraPos(o->Position[0], o->Position[1], o->Position[2]);
                 }
             }
 
@@ -6319,7 +6310,7 @@ namespace Render::Effects::Behaviors
             {
                 if (o->SubType == 99 && o->Owner == (&Hero->Object))
                 {
-                    g_Camera.SetFocusOverride(o->Position);
+                    g_pCatapultWindow->SetCameraPos(o->Position[0], o->Position[1], o->Position[2]);
                 }
 
                 if (o->LifeTime > o->DamageTime)
@@ -6474,7 +6465,7 @@ namespace Render::Effects::Behaviors
                 {
                     o->Position[2] = 800.f;
                 }
-                g_Camera.SetFocusOverride(o->Position);
+                g_pCatapultWindow->SetCameraPos(o->Position[0], o->Position[1], o->Position[2]);
             }
         }
 
@@ -6483,7 +6474,7 @@ namespace Render::Effects::Behaviors
         {
             if (o->SubType == 99 && o->Owner == (&Hero->Object))
             {
-                g_Camera.SetFocusOverride(o->Position);
+                g_pCatapultWindow->SetCameraPos(o->Position[0], o->Position[1], o->Position[2]);
             }
 
             if (o->LifeTime > o->DamageTime)
@@ -6649,6 +6640,7 @@ namespace Render::Effects::Behaviors
     {
         vec3_t Light;
         Vector(1.f, 1.f, 1.f, Light);
+        vec3_t Position;
         float Height;
         VectorAddScaled(o->Position, o->Direction, o->Position, FPS_ANIMATION_FACTOR);
         VectorScale(o->Direction, powf(0.9f, FPS_ANIMATION_FACTOR), o->Direction);
@@ -6673,7 +6665,7 @@ namespace Render::Effects::Behaviors
 
         if (rand_fps_check(10))
         {
-            CreateParticle(BITMAP_SMOKE + 1, o->Position, o->Angle, Light);
+            CreateParticle(BITMAP_SMOKE + 1, Position, o->Angle, Light);
         }
         return true;
     }
@@ -6868,12 +6860,12 @@ namespace Render::Effects::Behaviors
             if (o->Alpha <= 0.0f)
                 o->Live = false;
 
-            if (Render::Effects::Clock::Now() - o->m_dwTime > 200)
+            if (timeGetTime() - o->m_dwTime > 200)
             {
                 o->m_iAnimation++;
                 if (o->m_iAnimation > 4)
                     o->Live = false;
-                o->m_dwTime = Render::Effects::Clock::Now();
+                o->m_dwTime = timeGetTime();
             }
         }
         return true;
@@ -6895,7 +6887,7 @@ namespace Render::Effects::Behaviors
             o->Light[1] *= pow(1.0f / (1.02f), FPS_ANIMATION_FACTOR);
             o->Light[2] *= pow(1.0f / (1.02f), FPS_ANIMATION_FACTOR);
 
-            if (Render::Effects::Clock::Now() - o->m_dwTime > 1000)
+            if (timeGetTime() - o->m_dwTime > 1000)
             {
                 if (o->m_iAnimation == 0)
                 {
@@ -6906,7 +6898,7 @@ namespace Render::Effects::Behaviors
                     o->m_iAnimation = 0;
                 }
 
-                o->m_dwTime = Render::Effects::Clock::Now();
+                o->m_dwTime = timeGetTime();
             }
 
             if (o->m_iAnimation == 0)
@@ -8148,13 +8140,6 @@ namespace Render::Effects::Behaviors
         return true;
     }
 
-    // The sword bone table below covers the five Gaion swords; the frame strike shares the handler but has no bone.
-    bool IsGaionSword(int type)
-    {
-        return type >= MODEL_SWORDLEFT01_EMPIREGUARDIAN_BOSS_GAION_ &&
-               type <= MODEL_SWORDMAIN01_EMPIREGUARDIAN_BOSS_GAION_;
-    }
-
     // MODEL_SWORDLEFT01_EMPIREGUARDIAN_BOSS_GAION_, MODEL_SWORDRIGHT01_EMPIREGUARDIAN_BOSS_GAION_, MODEL_SWORDLEFT02_EMPIREGUARDIAN_BOSS_GAION_, MODEL_SWORDRIGHT02_EMPIREGUARDIAN_BOSS_GAION_, MODEL_SWORDMAIN01_EMPIREGUARDIAN_BOSS_GAION_, MODEL_EMPIREGUARDIANBOSS_FRAMESTRIKE
     bool Move_MODEL_SWORDLEFT01_EMPIREGUARDIAN_BOSS_GAION_(OBJECT* o, int index, float Luminosity)
     {
@@ -8169,9 +8154,7 @@ namespace Render::Effects::Behaviors
         {
             float	fEPSILON = 0.000001f;
             float	fRateAlpha_EraseOver = 0.7f;
-            // Where no interpolation covers the rate, the angle stays as it is.
-            vec3_t v3RotateAngleRelative = {o->Angle[0] - o->HeadAngle[0], o->Angle[1] - o->HeadAngle[1],
-                                            o->Angle[2] - o->HeadAngle[2]};
+            vec3_t	v3RotateAngleRelative;
             o->Visible = true;
 
             float	fCurrentRate = 1.0f - ((float)o->LifeTime / (float)o->ExtState);
@@ -8301,10 +8284,7 @@ namespace Render::Effects::Behaviors
                         vec3_t* arrEachBonePos;
                         arrEachBonePos = new vec3_t[b->NumBones];
 
-                        // From the current pose: a rate no interpolation covers leaves the sample as it was.
-                        vec3_t v3CurBlurAngle = {o->Angle[0] - o->HeadAngle[0], o->Angle[1] - o->HeadAngle[1],
-                                                 o->Angle[2] - o->HeadAngle[2]};
-                        vec3_t v3CurBlurPos = {o->Position[0], o->Position[1], o->Position[2]};
+                        vec3_t v3CurBlurAngle, v3CurBlurPos;
                         int	iAccess = 10;
                         int iBone01, iBone02;
                         int iBlurIdentity, iTypeBlur;
@@ -8719,9 +8699,7 @@ namespace Render::Effects::Behaviors
         else if (o->SubType == 3)
         {
             o->Visible = true;		// MoveEffect
-            // Where no interpolation covers the rate, the angle stays as it is.
-            vec3_t v3RotateAngleRelative = {o->Angle[0] - o->HeadAngle[0], o->Angle[1] - o->HeadAngle[1],
-                                            o->Angle[2] - o->HeadAngle[2]};
+            vec3_t	v3RotateAngleRelative;
 
             // 2. RATE %
             float	fCurrentRate = 1.0f - ((float)o->LifeTime / (float)o->ExtState);
@@ -8893,7 +8871,7 @@ namespace Render::Effects::Behaviors
             }
 
             // 13. APPEAR EFFECT들
-            if (fCurrentRate >= 0.0f && fCurrentRate <= 0.5f && IsGaionSword(o->Type))
+            if (fCurrentRate >= 0.0f && fCurrentRate <= 0.5f)
             {
                 o->Visible = true;		// MoveEffect CreateEffect
                 BMD* b = &Models[o->Type];
@@ -8997,7 +8975,7 @@ namespace Render::Effects::Behaviors
             }
 
             // 3. APPEAR EFFECT들
-            if (fCurrentRate >= 0.0f && fCurrentRate <= 0.6f && IsGaionSword(o->Type))
+            if (fCurrentRate >= 0.0f && fCurrentRate <= 0.6f)
             {
                 o->Visible = true;		// MoveEffect CreateEffect
                 BMD* b = &Models[o->Type];
@@ -9054,8 +9032,7 @@ namespace Render::Effects::Behaviors
             o->Visible = true;		// MoveEffect CreateEffect Move
             //float	fRateStatic = 0.6f;
             float	fCurrentRate = (float)(o->LifeTime) / (float)(o->ExtState);
-            // Where no interpolation covers the rate, the angle stays as it is.
-            vec3_t v3RotateAngleRelative = {o->Angle[0], o->Angle[1], o->Angle[2]};
+            vec3_t	v3RotateAngleRelative;
 
             if (o->m_Interpolates.m_vecInterpolatesAngle.size() > 0)
             {
@@ -9324,35 +9301,22 @@ namespace Render::Effects::Behaviors
         return true;
     }
 
-    // The character a skill's owner is aiming at, or nullptr when there is none: no target index, FindCharacterIndex's
-    // "not found" (MAX_CHARACTERS_CLIENT), or a slot whose character is gone. Only the index is stored, so a slot that
-    // another character has taken since still gives that character.
-    // Callers guard only what they create at the target with it; their sounds and LifeTime steps run without one.
-    static CHARACTER* SkillTargetOf(const OBJECT* owner)
-    {
-        const int index = owner->m_sTargetIndex;
-        if (index < 0 || index >= MAX_CHARACTERS_CLIENT || !CharactersClient[index].Object.Live)
-            return nullptr;
-
-        return &CharactersClient[index];
-    }
-
     // BITMAP_SBUMB
     bool Move_BITMAP_SBUMB(OBJECT* o, int index, float Luminosity)
     {
     {
         if (o->LifeTime < 17)
         {
-            if (const CHARACTER* target = SkillTargetOf(o->Owner))
-            {
-                vec3_t vLight, vPosition;
-                Vector(1.0f, 1.0f, 1.0f, vLight);
-                VectorCopy(target->Object.Position, vPosition);
-                Vector(vPosition[0] + Random::Rand() % 80 - 40, vPosition[1] + Random::Rand() % 80 - 40,
-                       vPosition[2] + Random::Rand() % 120 + 30, vPosition);
-                float Scale = 1.5f + (Random::Rand() % 10 * 0.02f);
-                CreateParticleFpsChecked(BITMAP_SBUMB, vPosition, o->Angle, vLight, 0, Scale * o->Scale, o->Owner);
-            }
+            vec3_t vLight, vPosition;
+            Vector(1.0f, 1.0f, 1.0f, vLight);
+            if (o->Owner->m_sTargetIndex < 0)
+                return true;
+
+            VectorCopy(CharactersClient[o->Owner->m_sTargetIndex].Object.Position, vPosition);
+            Vector(vPosition[0] + Random::Rand() % 80 - 40, vPosition[1] + Random::Rand() % 80 - 40,
+                   vPosition[2] + Random::Rand() % 120 + 30, vPosition);
+            float Scale = 1.5f + (Random::Rand() % 10 * 0.02f);
+            CreateParticleFpsChecked(BITMAP_SBUMB, vPosition, o->Angle, vLight, 0, Scale * o->Scale, o->Owner);
         }
         if ((int)o->LifeTime == 15 || (int)o->LifeTime == 9 || (int)o->LifeTime == 6)
         {
@@ -9364,99 +9328,93 @@ namespace Render::Effects::Behaviors
     }
 
     // MODEL_DOWN_ATTACK_DUMMY_L
-    // Beast Uppercut's fists. CreateBomb3 creates MODEL_STONE1/2 effects without an owner; a fist which is already
-    // marked dead when it calls CreateBomb3 can have its slot taken by such a stone, and reading o->Owner after that
-    // read through null. So each fist stays alive while it creates the bomb and reads its owner, and is marked dead
-    // as its last step.
     bool Move_MODEL_DOWN_ATTACK_DUMMY_L(OBJECT* o, int index, float Luminosity)
     {
-        if (o->Owner == nullptr || !o->Owner->Live)
-        {
-            o->Live = false;
-            return false;
-        }
-
-        OBJECT* owner = o->Owner;
-        BMD* pModel = &Models[o->Type];
-        pModel->Animation(BoneTransform, o->AnimationFrame, o->PriorAnimationFrame, o->PriorAction, o->Angle,
-                          o->HeadAngle, false, false);
-
-        if (o->AnimationFrame >= 5.0f && o->LifeTime > 50)
-        {
-            if (CHARACTER* target = SkillTargetOf(owner))
-            {
-                CreateBomb3(target->Object.Position, 3, 0.9f);
-            }
-            StopBuffer(SOUND_RAGESKILL_STAMP_ATTACK, true);
-            PlayBuffer(SOUND_RAGESKILL_STAMP_ATTACK);
-            o->LifeTime = 40;
-        }
-
-        vec3_t _StartPos, _EndPos;
-        pModel->TransformByObjectBone(_StartPos, o, 0);
-        CreateJointFpsChecked(BITMAP_FORCEPILLAR, _StartPos, _StartPos, o->Angle, 0, o, 50.0f);
-
-        VectorCopy(owner->Angle, o->Angle);
-        VectorCopy(owner->Position, o->Position);
-
         vec3_t Light;
-        Vector(0.47f, 0.36f, 0.24f, Light);
-        pModel->TransformByObjectBone(_EndPos, o, 0);
-        CreateSprite(BITMAP_FLARE, _EndPos, 5.0f, Light, o);
+        Vector(1.f, 1.f, 1.f, Light);
+    {
+        if (o->Owner->Live)
+        {
+            BMD* pModel = &Models[o->Type];
+            pModel->Animation(BoneTransform, o->AnimationFrame, o->PriorAnimationFrame, o->PriorAction, o->Angle, o->HeadAngle, false, false);
 
-        if (o->AnimationFrame >= 8.0f)
+            if (o->AnimationFrame >= 8.0f || !o->Owner->Live)
+                o->Live = false;
+
+            if (o->AnimationFrame >= 5.0f && o->LifeTime > 50)
+            {
+                if (o->Owner->m_sTargetIndex < 0)
+                    return true;
+                CreateBomb3(CharactersClient[o->Owner->m_sTargetIndex].Object.Position, 3, 0.9f);
+                StopBuffer(SOUND_RAGESKILL_STAMP_ATTACK, true);
+                PlayBuffer(SOUND_RAGESKILL_STAMP_ATTACK);
+                o->LifeTime = 40;
+            }
+
+            vec3_t _StartPos, _EndPos;
+            pModel->TransformByObjectBone(_StartPos, o, 0);
+            CreateJointFpsChecked(BITMAP_FORCEPILLAR, _StartPos, _StartPos, o->Angle, 0, o, 50.0f);
+
+            VectorCopy(o->Owner->Angle, o->Angle);
+            VectorCopy(o->Owner->Position, o->Position);
+
+            vec3_t Light;
+            Vector(0.47f, 0.36f, 0.24f, Light);
+            pModel->TransformByObjectBone(_EndPos, o, 0);
+            CreateSprite(BITMAP_FLARE, _EndPos, 5.0f, Light, o);
+        }
+        else
         {
             o->Live = false;
         }
+    }
         return true;
     }
 
     // MODEL_DOWN_ATTACK_DUMMY_R
     bool Move_MODEL_DOWN_ATTACK_DUMMY_R(OBJECT* o, int index, float Luminosity)
     {
-        if (o->Owner == nullptr || !o->Owner->Live)
-        {
-            o->Live = false;
-            return false;
-        }
-
-        OBJECT* owner = o->Owner;
-        BMD* pModel = &Models[o->Type];
-        pModel->Animation(BoneTransform, o->AnimationFrame, o->PriorAnimationFrame, o->PriorAction, o->Angle,
-                          o->HeadAngle, false, false);
-
-        if (o->AnimationFrame >= 3.0f && o->LifeTime > 50)
-        {
-            if (CHARACTER* target = SkillTargetOf(owner))
-            {
-                CreateBomb3(target->Object.Position, 3, 0.9f);
-            }
-            StopBuffer(SOUND_RAGESKILL_STAMP_ATTACK, true);
-            PlayBuffer(SOUND_RAGESKILL_STAMP_ATTACK);
-            o->LifeTime = 40;
-        }
-
-        vec3_t _StartPos, _EndPos;
-        pModel->TransformByObjectBone(_StartPos, o, 0);
-        CreateJointFpsChecked(BITMAP_FORCEPILLAR, _StartPos, _StartPos, o->Angle, 1, o, 50.0f);
-
-        VectorCopy(owner->Angle, o->Angle);
-        VectorCopy(owner->Position, o->Position);
-
         vec3_t Light;
-        Vector(0.47f, 0.36f, 0.24f, Light);
-        pModel->TransformByObjectBone(_EndPos, o, 0);
-        CreateSprite(BITMAP_FLARE, _EndPos, 5.0f, Light, o);
-
-        if (o->AnimationFrame >= 6.0f)
+        Vector(1.f, 1.f, 1.f, Light);
+    {
+        if (o->Owner->Live)
         {
-            // The right fist is done and the left one follows, created every time (once, so no FPS check). It may
-            // take this very slot, so nothing of `o` is used after it, and false keeps MoveEffect's shared tail off
-            // the new effect.
-            o->Live = false;
-            CreateEffect(MODEL_DOWN_ATTACK_DUMMY_L, owner->Position, owner->Angle, owner->Light, 0, owner);
-            return false;
+            BMD* pModel = &Models[o->Type];
+            pModel->Animation(BoneTransform, o->AnimationFrame, o->PriorAnimationFrame, o->PriorAction, o->Angle, o->HeadAngle, false, false);
+
+            if (o->AnimationFrame >= 6.0f || !o->Owner->Live)
+            {
+                o->Live = false;
+                CreateEffectFpsChecked(MODEL_DOWN_ATTACK_DUMMY_L, o->Owner->Position, o->Owner->Angle, o->Owner->Light, 0, o->Owner);
+            }
+
+            if (o->AnimationFrame >= 3.0f && o->LifeTime > 50)
+            {
+                if (o->Owner->m_sTargetIndex < 0)
+                    return true;
+                CreateBomb3(CharactersClient[o->Owner->m_sTargetIndex].Object.Position, 3, 0.9f);
+                StopBuffer(SOUND_RAGESKILL_STAMP_ATTACK, true);
+                PlayBuffer(SOUND_RAGESKILL_STAMP_ATTACK);
+                o->LifeTime = 40;
+            }
+
+            vec3_t _StartPos, _EndPos;
+            pModel->TransformByObjectBone(_StartPos, o, 0);
+            CreateJointFpsChecked(BITMAP_FORCEPILLAR, _StartPos, _StartPos, o->Angle, 1, o, 50.0f);
+
+            VectorCopy(o->Owner->Angle, o->Angle);
+            VectorCopy(o->Owner->Position, o->Position);
+
+            vec3_t Light;
+            Vector(0.47f, 0.36f, 0.24f, Light);
+            pModel->TransformByObjectBone(_EndPos, o, 0);
+            CreateSprite(BITMAP_FLARE, _EndPos, 5.0f, Light, o);
         }
+        else
+        {
+            o->Live = false;
+        }
+    }
         return true;
     }
 
@@ -9467,9 +9425,8 @@ namespace Render::Effects::Behaviors
         Vector(1.f, 1.f, 1.f, Light);
         vec3_t Angle;
     {
-        // Marked dead as the last step: the effects created below could otherwise take this slot (see the fists).
-        const bool finished =
-            o->Owner->AnimationFrame > Models[o->Owner->Type].Actions[PLAYER_SKILL_GIANTSWING].NumAnimationKeys;
+        if (o->Owner->AnimationFrame > Models[o->Owner->Type].Actions[PLAYER_SKILL_GIANTSWING].NumAnimationKeys)
+            o->Live = false;
 
         BMD* b = &Models[o->Owner->Type];
         vec3_t _StartPos, _EndPos;
@@ -9491,9 +9448,10 @@ namespace Render::Effects::Behaviors
             CreateEffectFpsChecked(MODEL_SHOCKWAVE01, position, Angle, Light, 0, o->Owner, -1, 0, 0, 0, 1.0f);
             CreateEffectFpsChecked(MODEL_WOLF_HEAD_EFFECT2, o->Position, o->Angle, o->Light, 3, o->Owner);
 
-            if (CHARACTER* target = SkillTargetOf(o->Owner))
-                CreateEffectFpsChecked(BITMAP_DAMAGE1, target->Object.Position, Angle, Light, 0, o->Owner, -1, 0, 0, 0,
-                                       1.4f);
+            if (o->Owner->m_sTargetIndex < 0)
+                return true;
+
+            CreateEffectFpsChecked(BITMAP_DAMAGE1, CharactersClient[o->Owner->m_sTargetIndex].Object.Position, Angle, Light, 0, o->Owner, -1, 0, 0, 0, 1.4f);
             StopBuffer(SOUND_RAGESKILL_GIANTSWING_ATTACK, true);
             PlayBuffer(SOUND_RAGESKILL_GIANTSWING_ATTACK);
             o->LifeTime = 45;
@@ -9518,16 +9476,15 @@ namespace Render::Effects::Behaviors
             CreateEffectFpsChecked(MODEL_SHOCKWAVE_SPIN01, vPosition, Angle, Light, 0, o->Owner, -1, 0, 0, 0, 0.5f);
             CreateEffectFpsChecked(MODEL_SHOCKWAVE_SPIN01, vPosition, Angle, Light, 1, o->Owner, -1, 0, 0, 0, 0.9f);
 
-            if (CHARACTER* target = SkillTargetOf(o->Owner))
-                CreateEffectFpsChecked(BITMAP_SHINY + 4, target->Object.Position, o->Angle, Light, 0, o->Owner, -1, 0,
-                                       0, 0, 1.9f);
+            if (o->Owner->m_sTargetIndex < 0)
+                return true;
+
+            VectorCopy(CharactersClient[o->Owner->m_sTargetIndex].Object.Position, vPosition);
+            CreateEffectFpsChecked(BITMAP_SHINY + 4, vPosition, o->Angle, Light, 0, o->Owner, -1, 0, 0, 0, 1.9f);
             StopBuffer(SOUND_RAGESKILL_GIANTSWING_ATTACK, true);
             PlayBuffer(SOUND_RAGESKILL_GIANTSWING_ATTACK);
             o->LifeTime = 20;
         }
-
-        if (finished)
-            o->Live = false;
     }
         return true;
     }
@@ -9617,11 +9574,10 @@ namespace Render::Effects::Behaviors
             vec3_t vLight, vPosition;
             Vector(0.6f, 0.94f, 1.0f, vLight);
 
-            const CHARACTER* target = SkillTargetOf(o->Owner);
-            if (target == nullptr)
+            if (o->Owner->m_sTargetIndex < 0)
                 return true;
 
-            VectorCopy(target->Object.Position, vPosition);
+            VectorCopy(CharactersClient[o->Owner->m_sTargetIndex].Object.Position, vPosition);
             Vector(vPosition[0] + Random::Rand() % 90 - 40, vPosition[1] + Random::Rand() % 90 - 40,
                    vPosition[2] + Random::Rand() % 100 + 50, vPosition);
             float Scale = 1.5f + (Random::Rand() % 5 * 0.01f);
@@ -9710,9 +9666,10 @@ namespace Render::Effects::Behaviors
         }
         else if (o->SubType == 1)		//지속적인거
         {
-            if (o->Owner != NULL && o->Owner->Live == true &&
-                (g_isCharacterBuff(o->Owner, eBuff_Att_up_Ourforces) || GameLogic::Buffs::HasIncreaseHealth(o->Owner) ||
-                 GameLogic::Buffs::HasIncreaseBlock(o->Owner)))
+            if (o->Owner != NULL && o->Owner->Live == true
+                && (g_isCharacterBuff(o->Owner, eBuff_Att_up_Ourforces)
+                    || g_isCharacterBuff(o->Owner, eBuff_Hp_up_Ourforces)
+                    || g_isCharacterBuff(o->Owner, eBuff_Def_up_Ourforces)))
             {
                 o->LifeTime = 10;
             }
@@ -9771,13 +9728,14 @@ namespace Render::Effects::Behaviors
         vec3_t Angle;
         vec3_t Position;
     {
-        if (o->Owner != NULL && o->Owner->Live == true &&
-            (GameLogic::Buffs::HasIncreaseHealth(o->Owner) || g_isCharacterBuff(o->Owner, eBuff_Att_up_Ourforces) ||
-             GameLogic::Buffs::HasIncreaseBlock(o->Owner)))
+        if (o->Owner != NULL && o->Owner->Live == true
+            && (g_isCharacterBuff(o->Owner, eBuff_Hp_up_Ourforces)
+                || g_isCharacterBuff(o->Owner, eBuff_Att_up_Ourforces)
+                || g_isCharacterBuff(o->Owner, eBuff_Def_up_Ourforces)))
         {
             o->LifeTime = 10;
 
-            if (GameLogic::Buffs::HasIncreaseBlock(o->Owner))
+            if (g_isCharacterBuff(o->Owner, eBuff_Def_up_Ourforces))
             {
                 if (Random::Rand() % 70 == 7)
                 {
@@ -9836,7 +9794,8 @@ namespace Render::Effects::Behaviors
     bool Move_MODEL_WINDFOCE_MIRROR(OBJECT* o, int index, float Luminosity)
     {
     {
-        if (o->Owner == NULL || o->Owner->Live == false || !GameLogic::Buffs::HasIncreaseBlock(o->Owner))
+        if (o->Owner == NULL || o->Owner->Live == false
+            || !g_isCharacterBuff(o->Owner, eBuff_Def_up_Ourforces))
         {
             o->Live = false;
             return true;

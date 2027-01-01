@@ -1,6 +1,5 @@
 
 #include "stdafx.h"
-#include "Core/Input/KeyBindings.h"
 
 #include "UI/Inventory/SetItemExplanation.h"
 #include "UI/Core/WindowSystem.h"
@@ -60,7 +59,7 @@ bool mu::ui::window::CSetItemExplanation::UpdateKeyEvent()
 {
     if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_SETITEM_EXPLANATION))
     {
-        if (IsPress(VK_ESCAPE) == true || Core::Input::IsActionPressed(Core::Input::KeyAction::Help))
+        if (IsPress(VK_ESCAPE) == true || IsPress(VK_F1) == true)
         {
             g_pNewUISystem->Hide(mu::ui::window::INTERFACE_SETITEM_EXPLANATION);
             PlayBuffer(SOUND_CLICK01);

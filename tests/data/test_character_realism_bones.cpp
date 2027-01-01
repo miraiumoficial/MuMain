@@ -2,8 +2,6 @@
 
 #include "doctest.h"
 
-#include "../render/GameModelFile.h"
-
 #include "MovementTestScopes.h"
 #include "TestModelSlots.h"
 
@@ -88,7 +86,7 @@ struct PlayerModel
     PlayerModel() : slots(), model(Models[MODEL_PLAYER])
     {
         const std::wstring folder = PlayerFolder.wstring() + L"/";
-        REQUIRE(OpenGameModelFile(model, folder, L"player"));
+        REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
         REQUIRE(model.NumBones > 0);
         model.BoneHead = 20;
         model.BodyScale = 1.f;

@@ -9,7 +9,6 @@
 #include "Engine/Object/ZzzInfomation.h"
 #include "GameLogic/Items/ItemCategories.h"
 #include "Network/Server/WSclient.h"
-#include "Data/GameData/SkillData/SkillDatabase.h"
 
 #include <algorithm>
 #include <array>
@@ -215,11 +214,6 @@ int CCharacterManager::GetHeroMasterLevel()
     return Master_Level_Data.nMLevel;
 }
 
-int CCharacterManager::GetHeroTotalLevel()
-{
-    return CharacterAttribute != nullptr ? CharacterAttribute->Level + this->GetHeroMasterLevel() : 0;
-}
-
 void CCharacterManager::ForgetHeroMasterLevel()
 {
     Master_Level_Data = {};
@@ -356,7 +350,7 @@ void CCharacterManager::GetMagicSkillDamage(int iType, int* piMinDamage, int* pi
         return;
     }
 
-    const SKILL_ATTRIBUTE* p = &g_SkillDatabase.Get(iType);
+    SKILL_ATTRIBUTE* p = &SkillAttribute[iType];
 
     int Damage = p->Damage;
 
@@ -389,7 +383,7 @@ void CCharacterManager::GetCurseSkillDamage(int iType, int* piMinDamage, int* pi
 
     if (AT_SKILL_SUMMON_EXPLOSION <= iType && iType <= AT_SKILL_SUMMON_REQUIEM)
     {
-        const SKILL_ATTRIBUTE* p = &g_SkillDatabase.Get(iType);
+        SKILL_ATTRIBUTE* p = &SkillAttribute[iType];
         *piMinDamage = CharacterMachine->Character.CurseDamageMin + p->Damage;
         *piMaxDamage = CharacterMachine->Character.CurseDamageMax + p->Damage + p->Damage / 2;
     }
@@ -402,7 +396,7 @@ void CCharacterManager::GetCurseSkillDamage(int iType, int* piMinDamage, int* pi
 
 void CCharacterManager::GetSkillDamage(int iType, int* piMinDamage, int* piMaxDamage)
 {
-    const SKILL_ATTRIBUTE* p = &g_SkillDatabase.Get(iType);
+    SKILL_ATTRIBUTE* p = &SkillAttribute[iType];
 
     int Damage = p->Damage;
 

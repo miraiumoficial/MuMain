@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Data/GameData/Common/BoneRef.h"
-#include "Data/GameData/Common/MeshRef.h"
 #include <array>
 #include <map>
 #include <optional>
@@ -52,10 +50,10 @@ struct ItemGroundDisplay
 // hidden mesh it is drawn on all meshes.
 struct ItemGlowMeshes
 {
-    // Only these meshes (numbers or part names).
-    std::vector<Data::MeshRef> only;
+    // Only these meshes.
+    std::vector<int> only;
     // All meshes but this one.
-    std::optional<Data::MeshRef> hidden;
+    std::optional<int> hidden;
 
     bool operator==(const ItemGlowMeshes&) const = default;
 };
@@ -81,7 +79,7 @@ struct ItemGlow
     ItemGlowMeshes meshes;
     // The glow of items +7 and up draws this mesh again after the others, in white light (the Deadly Staff); the
     // drawing after it keeps the mesh as its glowing mesh.
-    std::optional<Data::MeshRef> glowAgainInWhite;
+    std::optional<int> glowAgainInWhite;
     // The shine of items +11 and up tints the light of the item with this
     // color, or is plain white.
     std::string shineColor = DefaultShineColor;
@@ -95,8 +93,8 @@ struct ItemGlow
     bool excellent = true;
     // The only mesh with the excellent glow, and the one when the model is
     // drawn without the character skin (in the inventory, on the ground).
-    std::optional<Data::MeshRef> excellentMesh;
-    std::optional<Data::MeshRef> excellentMeshWithoutSkin;
+    std::optional<int> excellentMesh;
+    std::optional<int> excellentMeshWithoutSkin;
 
     bool operator==(const ItemGlow&) const = default;
 };
@@ -116,10 +114,6 @@ struct ItemMaterial
 {
     // Strength of the view-dependent highlight, 0 (none, the default) to 1.
     double specular = 0.0;
-    // glTF's metallic-roughness values, 0 to 1, for a surface shading that uses them (FrameExtension's
-    // AdjustSurfaceMaterial); the built-in shading reads only `specular`. Nothing: the shading's own default.
-    std::optional<double> roughness;
-    std::optional<double> metallic;
 
     bool operator==(const ItemMaterial&) const = default;
 };
@@ -143,7 +137,7 @@ struct ItemModelDefinition
     // has it.
     std::vector<std::string> textureFolders;
     // Indexes of the meshes that are drawn without blending.
-    std::vector<Data::MeshRef> noneBlendMeshes;
+    std::vector<int> noneBlendMeshes;
     // A name for each mesh by its number ("Shaft", "Crystal"), for the editor's lists (design L38); a mesh without
     // one shows its number and texture. The shared model's for an item that names one, as the file is.
     std::map<int, std::string> meshNames;

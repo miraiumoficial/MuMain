@@ -728,26 +728,6 @@ TEST_CASE("An item's excellent bonus is kept through write and read, and warns w
     CHECK_FALSE(HasIssue(issues, ItemDataIssueSeverity::Warning, "excellentBonus"));
 }
 
-TEST_CASE("An item's maximum sockets are kept through write and read, and more than an item holds is an error "
-          "[data][items]")
-{
-    ItemDefinition sword = MakeKris();
-    sword.maximumSockets = MAX_SOCKETS;
-    const ReadResult result = Read(WriteItemGroupJson(0, std::vector<ItemDefinition>{sword}));
-    REQUIRE(result.issues.empty());
-    REQUIRE(result.items.size() == 1);
-    CHECK(result.items.front().maximumSockets == MAX_SOCKETS);
-
-    std::vector<ItemDataIssue> issues;
-    ValidateItems(std::vector<ItemDefinition>{sword}, issues);
-    CHECK_FALSE(HasIssue(issues, ItemDataIssueSeverity::Error, "maximumSockets"));
-
-    sword.maximumSockets = MAX_SOCKETS + 1;
-    issues.clear();
-    ValidateItems(std::vector<ItemDefinition>{sword}, issues);
-    CHECK(HasIssue(issues, ItemDataIssueSeverity::Error, "maximumSockets"));
-}
-
 TEST_CASE("An item's excellentRaisesLevel is kept through write and read, and warns without a level requirement "
           "[data][items]")
 {
@@ -1061,21 +1041,6 @@ TEST_CASE("Rental rules are kept through write and read [data][items]")
     CHECK(result.items.front().IsAllowed(ItemAction::SellWhenRentalExpired));
 }
 
-TEST_CASE("The mix window stacking flag is kept through write and read [data][items]")
-{
-    ItemDefinition kris = MakeKris();
-    CHECK(WriteItemGroupJson(0, std::vector<ItemDefinition>{kris}).find("mixStackable") == std::string::npos);
-
-    kris.mixStackable = true;
-    const std::string text = WriteItemGroupJson(0, std::vector<ItemDefinition>{kris});
-    CHECK(text.find(R"("mixStackable": true)") != std::string::npos);
-
-    const ReadResult result = Read(text);
-    REQUIRE(result.items.size() == 1);
-    CHECK(result.items.front().mixStackable);
-    CHECK(result.items.front().IsAllowed(ItemAction::StackInMix));
-}
-
 TEST_CASE("A slot saved as a number before phase 3 still loads [data][items]")
 {
     const ReadResult result = Read(GroupFile(0, R"({"number": 0, "name": "Kris", "slot": 7})"));
@@ -1085,14 +1050,4 @@ TEST_CASE("A slot saved as a number before phase 3 still loads [data][items]")
     CHECK(HasIssue(result.issues, ItemDataIssueSeverity::Warning, "slot"));
     CHECK_FALSE(HasFatal(result.issues));
     CHECK(WriteItemGroupJson(0, result.items).find(R"("slot": "wings")") != std::string::npos);
-}
-
-TEST_CASE("Item JSON keeps a total level requirement of 1600 [data][items]")
-{
-    ItemDefinition item = MakeKris();
-    item.requirements.level = 1600;
-    const ReadResult result = Read(WriteItemGroupJson(0, std::vector<ItemDefinition>{item}));
-    REQUIRE_FALSE(HasFatal(result.issues));
-    REQUIRE(result.items.size() == 1);
-    CHECK(result.items.front().requirements.level == 1600);
 }

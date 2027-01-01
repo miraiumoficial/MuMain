@@ -3,10 +3,8 @@
 #include "Core/Utilities/SpinLock.h"
 #include "Engine/Object/Movement/CharacterMotion.h"
 
-#include <algorithm>
 #include <array>
 #include <cstdint>
-#include <iterator>
 
 typedef struct _PATH_t
 {
@@ -42,38 +40,6 @@ typedef struct _PATH_t
         Direction = 0;
         Run = 0;
         Count = 0;
-    }
-
-    // A copy gets its own lock, unlocked: the lock guards one path while a thread fills it, not the data.
-    _PATH_t(const _PATH_t& other)
-    {
-        CopyPath(other);
-    }
-
-    _PATH_t& operator=(const _PATH_t& other)
-    {
-        if (this != &other)
-        {
-            CopyPath(other);
-        }
-        return *this;
-    }
-
-private:
-    void CopyPath(const _PATH_t& other)
-    {
-        CurrentPath = other.CurrentPath;
-        CurrentPathFloat = other.CurrentPathFloat;
-        PathNum = other.PathNum;
-        std::copy(std::begin(other.PathX), std::end(other.PathX), std::begin(PathX));
-        std::copy(std::begin(other.PathY), std::end(other.PathY), std::begin(PathY));
-        Success = other.Success;
-        Error = other.Error;
-        x = other.x;
-        y = other.y;
-        Direction = other.Direction;
-        Run = other.Run;
-        Count = other.Count;
     }
 } PATH_t;
 
@@ -152,8 +118,6 @@ public:
     // A new character in this slot (Initialize, CreateCharacterPointer): none of the last one's movement state, its
     // turn or the lean, bank, bow and hover it added, so nothing of it stays as a tilt. Facing Object.Angle[2].
     void ResetMovement();
-    // No attack, skill or cast in progress: the combat state Initialize starts a character with.
-    void ResetCombatState();
     void            ClearDisplayName();
     void			Destroy();
     void			InitPetInfo(int iPetType);
@@ -212,8 +176,6 @@ public:
     BYTE        TargetAngle;
     float        Dead; // Number of reference frames after death
     WORD		Skill;
-    // The last Summoner curse skill this character cast; its cast lights keep drawing it after `Skill` is cleared.
-    WORD CastEffectSkill;
     BYTE        SwordCount;
     // The attacks a monster's rotation (its attacks' `otherwise`, Q-MN69)
     // played since the monster was created.

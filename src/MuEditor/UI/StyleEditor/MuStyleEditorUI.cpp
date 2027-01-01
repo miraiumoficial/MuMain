@@ -154,7 +154,7 @@ void RenderIssue(const ItemDataIssue& issue)
 }
 
 // The layers a row of the parts list shows: the base's, whatever meshes they draw, or the effects on the part.
-std::vector<std::size_t> RowLayers(const LookDefinition& look, int part, std::string_view partName = {})
+std::vector<std::size_t> RowLayers(const LookDefinition& look, int part)
 {
     std::vector<std::size_t> layers;
     if (part == BasePart)
@@ -168,7 +168,7 @@ std::vector<std::size_t> RowLayers(const LookDefinition& look, int part, std::st
         }
         return layers;
     }
-    for (const std::size_t index : MuEditor::Looks::LayersOn(look, part, partName))
+    for (const std::size_t index : MuEditor::Looks::LayersOn(look, part))
     {
         if (Data::Looks::DescribeEffect(look.layers[index]).kind != EffectKind::Base)
         {
@@ -875,8 +875,7 @@ void CMuStyleEditorUI::RenderLayers()
     ImGui::PushID(m_draftOf.c_str());
     ImGui::PushID(static_cast<int>(m_line));
     // The mesh fields offer the picked item's parts by name (design L42).
-    const std::vector<LookPart> parts =
-        MuEditor::Looks::PartsForLook(g_ItemSelection.GetItemType(), m_draft.name, m_draftKind);
+    const std::vector<LookPart> parts = MuEditor::Looks::PartsOf(g_ItemSelection.GetItemType());
     if (m_line < m_draft.layers.size())
     {
         MuEditor::Looks::Fields::Layer(m_draft.layers[m_line], parts);
@@ -1060,8 +1059,7 @@ void CMuStyleEditorUI::RenderEffect()
     ImGui::PushID("Entry");
     ImGui::PushID(m_draftOf.c_str());
     ImGui::PushID(static_cast<int>(m_line));
-    const std::vector<LookPart> parts =
-        MuEditor::Looks::PartsForLook(g_ItemSelection.GetItemType(), m_draft.name, m_draftKind);
+    const std::vector<LookPart> parts = MuEditor::Looks::PartsOf(g_ItemSelection.GetItemType());
     m_pointedBone.reset();
     if (m_line < entries.size())
     {
@@ -1130,24 +1128,8 @@ void CMuStyleEditorUI::RenderBoneMarks(const MuEditor::Effects::EffectPreviewReq
     marks.dots = m_showBones || picking;
     if (entry != nullptr)
     {
-        // A bone the entry names by name is marked at the shown bone of that name.
-        const auto number = [&bones](const Data::BoneRef& bone)
-        {
-            if (!bone.IsName())
-            {
-                return bone.number;
-            }
-            const auto shown = std::ranges::find(bones, bone.name, &BoneMarks::ShownBone::name);
-            return shown != bones.end() ? shown->number : -1;
-        };
-        for (const Data::BoneRef& bone : entry->places.bones)
-        {
-            marks.bones.push_back(number(bone));
-        }
-        for (const auto& [from, to] : entry->places.between)
-        {
-            marks.pairs.emplace_back(number(from), number(to));
-        }
+        marks.bones = entry->places.bones;
+        marks.pairs = entry->places.between;
         marks.ringed = m_pointedBone;
         marks.from = m_pairFrom;
     }
@@ -1159,17 +1141,7 @@ void CMuStyleEditorUI::RenderBoneMarks(const MuEditor::Effects::EffectPreviewReq
     }
     if (hit && picking)
     {
-        // A picked bone is written by its name when the look is this item's alone and the model has one bone of that
-        // name; else by number (tools/BmdToGlb/name_data.py names it with every model that uses the look in view).
-        const bool byName = !MuEditor::Looks::IsLookShared(m_draft.name, m_draftKind);
-        const auto refOf = [&bones, byName](int number) -> Data::BoneRef
-        {
-            const auto shown = std::ranges::find(bones, number, &BoneMarks::ShownBone::number);
-            const bool unique = shown != bones.end() && !shown->name.empty() &&
-                                std::ranges::count(bones, shown->name, &BoneMarks::ShownBone::name) == 1;
-            return byName && unique ? Data::BoneRef(shown->name) : Data::BoneRef(number);
-        };
-        m_pickTakeBack.Pick(entry->places, m_entryBetween, m_pairFrom, *hit, ImGui::GetTime(), refOf);
+        m_pickTakeBack.Pick(entry->places, m_entryBetween, m_pairFrom, *hit, ImGui::GetTime());
     }
 }
 
@@ -1222,11 +1194,11 @@ std::vector<LookPart> CMuStyleEditorUI::PartRows() const
         {
             continue;
         }
-        for (const Data::Looks::MeshRef& mesh : layer.meshes.meshes)
+        for (const int mesh : layer.meshes.meshes)
         {
-            if (!mesh.IsPart() && std::ranges::find(rows, mesh.number, &LookPart::mesh) == rows.end())
+            if (std::ranges::find(rows, mesh, &LookPart::mesh) == rows.end())
             {
-                rows.push_back({.mesh = mesh.number});
+                rows.push_back({.mesh = mesh});
             }
         }
     }
@@ -1256,19 +1228,7 @@ void CMuStyleEditorUI::AddEffect(EffectKind kind)
     {
         meshes.push_back(m_part);
     }
-    Data::Looks::Layer layer = Data::Looks::MakeEffectLayer(kind, std::move(meshes));
-    // The part by its name where the fields would write it so.
-    const std::vector<LookPart> parts =
-        MuEditor::Looks::PartsForLook(g_ItemSelection.GetItemType(), m_draft.name, m_draftKind);
-    for (Data::Looks::MeshRef& mesh : layer.meshes.meshes)
-    {
-        mesh = MuEditor::Looks::RefOf(mesh.number, parts);
-    }
-    if (Data::Looks::MeshRef* glow = std::get_if<Data::Looks::MeshRef>(&layer.glowMesh))
-    {
-        *glow = MuEditor::Looks::RefOf(glow->number, parts);
-    }
-    InsertLayer(m_draft.layers.size(), std::move(layer));
+    InsertLayer(m_draft.layers.size(), Data::Looks::MakeEffectLayer(kind, std::move(meshes)));
 }
 
 void CMuStyleEditorUI::RenderParts()
@@ -1307,7 +1267,7 @@ void CMuStyleEditorUI::RenderParts()
         for (const LookPart& part : parts)
         {
             const std::string label = MuEditor::Looks::PartLabel(part);
-            RenderPartRow(label.c_str(), part.mesh, RowLayers(m_draft, part.mesh, part.part));
+            RenderPartRow(label.c_str(), part.mesh, RowLayers(m_draft, part.mesh));
             if (part.mesh == m_part)
             {
                 pickedLabel = label;
@@ -1447,8 +1407,7 @@ void CMuStyleEditorUI::RenderEffectSettings()
     // Each effect of each look keeps its own field state, such as "Each channel apart".
     ImGui::PushID(m_draftOf.c_str());
     ImGui::PushID(static_cast<int>(m_line));
-    const std::vector<LookPart> parts =
-        MuEditor::Looks::PartsForLook(g_ItemSelection.GetItemType(), m_draft.name, m_draftKind);
+    const std::vector<LookPart> parts = MuEditor::Looks::PartsOf(g_ItemSelection.GetItemType());
     if (m_allFields)
     {
         MuEditor::Looks::Fields::Layer(layer, parts);

@@ -1912,9 +1912,6 @@
   <data name="Sellable when the rental expired" xml:space="preserve">
     <value>Sellable when the rental expired</value>
   </data>
-  <data name="Stacks in a mix window" xml:space="preserve">
-    <value>Stacks in a mix window</value>
-  </data>
   <data name="Share the model" xml:space="preserve">
     <value>Share the model</value>
   </data>
@@ -1977,9 +1974,6 @@
   </data>
   <data name="Potion priority" xml:space="preserve">
     <value>Potion priority</value>
-  </data>
-  <data name="Maximum sockets" xml:space="preserve">
-    <value>Maximum sockets</value>
   </data>
   <data name="Stats" xml:space="preserve">
     <value>Stats</value>
@@ -2100,12 +2094,6 @@
   </data>
   <data name="Specular" xml:space="preserve">
     <value>Specular</value>
-  </data>
-  <data name="Roughness" xml:space="preserve">
-    <value>Roughness</value>
-  </data>
-  <data name="Metallic" xml:space="preserve">
-    <value>Metallic</value>
   </data>
   <data name="Glow color" xml:space="preserve">
     <value>Glow color</value>
@@ -5617,14 +5605,8 @@
   <data name="Name cases note" xml:space="preserve">
     <value>The cases each language declines item names in (Data/Items/Tooltips/NameCases.json).</value>
   </data>
-  <data name="Skills" xml:space="preserve">
-    <value>Skills</value>
-  </data>
   <data name="Buffs" xml:space="preserve">
     <value>Buffs</value>
-  </data>
-  <data name="Mix recipes" xml:space="preserve">
-    <value>Mix recipes</value>
   </data>
   <data name="Monster model items note" xml:space="preserve">
     <value>On a monster model only the weapons take items, on its model's link bones; the other slots take a body (a part model, as the merchants wear) or nothing, as an item there hangs at a random place.</value>

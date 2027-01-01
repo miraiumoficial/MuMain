@@ -4,7 +4,7 @@
   "models": [
     {
       "number": 0,
-      "file": "Data/Item/Mace01.glb",
+      "file": "Data/Item/Mace01.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -16,7 +16,7 @@
     },
     {
       "number": 1,
-      "file": "Data/Item/Mace02.glb",
+      "file": "Data/Item/Mace02.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -28,7 +28,7 @@
     },
     {
       "number": 2,
-      "file": "Data/Item/Mace03.glb",
+      "file": "Data/Item/Mace03.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -40,7 +40,7 @@
     },
     {
       "number": 3,
-      "file": "Data/Item/Mace04.glb",
+      "file": "Data/Item/Mace04.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -52,7 +52,7 @@
     },
     {
       "number": 4,
-      "file": "Data/Item/Mace05.glb",
+      "file": "Data/Item/Mace05.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -62,11 +62,11 @@
         "rotation": [0, 270, -45]
       },
       "effect": "pulsingGlow",
-      "effectValues": {"glowMesh": "maceB", "glowStrength": {"shape": "wave", "from": 0.6, "to": 1, "seconds": 1.5707963}}
+      "effectValues": {"glowStrength": {"shape": "wave", "from": 0.6, "to": 1, "seconds": 1.5707963}}
     },
     {
       "number": 5,
-      "file": "Data/Item/Mace06.glb",
+      "file": "Data/Item/Mace06.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -76,13 +76,13 @@
         "rotation": [0, 270, -45]
       },
       "effect": "glowingMesh",
-      "effectValues": {"glowMesh": "ni99"}
+      "effectValues": {"glowMesh": 0}
     },
     {
       "number": 6,
-      "file": "Data/Item/Mace07.glb",
+      "file": "Data/Item/Mace07.bmd",
       "textureFolders": ["Item"],
-      "noneBlendMeshes": ["ft72"],
+      "noneBlendMeshes": [1],
       "inventory": {
         "anchor": [0.8, 0.7],
         "rotation": [180, 270, 25]
@@ -90,12 +90,11 @@
       "ground": {
         "rotation": [0, 270, -45]
       },
-      "effect": "pulsingGlow",
-      "effectValues": {"glowMesh": "ft72"}
+      "effect": "pulsingGlow"
     },
     {
       "number": 7,
-      "file": "Data/Item/Mace08.glb",
+      "file": "Data/Item/Mace08.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -105,15 +104,14 @@
         "rotation": [0, 270, -45]
       },
       "glow": {
-        "hiddenMesh": "Estic2_R"
+        "hiddenMesh": 2
       },
       "renderStyle": "elementalMace",
-      "effect": "hideOnePart",
-      "effectValues": {"hiddenMesh": "Estic2_R"}
+      "effect": "hideMesh2"
     },
     {
       "number": 8,
-      "file": "Data/Item/Mace09.glb",
+      "file": "Data/Item/Mace09.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -130,7 +128,7 @@
     },
     {
       "number": 9,
-      "file": "Data/Item/Mace10.glb",
+      "file": "Data/Item/Mace10.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -147,7 +145,7 @@
     },
     {
       "number": 10,
-      "file": "Data/Item/Mace11.glb",
+      "file": "Data/Item/Mace11.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -164,7 +162,7 @@
     },
     {
       "number": 11,
-      "file": "Data/Item/Mace12.glb",
+      "file": "Data/Item/Mace12.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -178,7 +176,7 @@
     },
     {
       "number": 12,
-      "file": "Data/Item/Mace13.glb",
+      "file": "Data/Item/Mace13.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -194,7 +192,7 @@
     },
     {
       "number": 13,
-      "file": "Data/Item/saint.glb",
+      "file": "Data/Item/saint.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.6, 0.5],
@@ -207,7 +205,7 @@
     },
     {
       "number": 14,
-      "file": "Data/Item/HDK_Mace.glb",
+      "file": "Data/Item/HDK_Mace.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -224,7 +222,7 @@
     },
     {
       "number": 15,
-      "file": "Data/Item/CW_Mace.glb",
+      "file": "Data/Item/CW_Mace.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -240,7 +238,7 @@
     },
     {
       "number": 16,
-      "file": "Data/Item/Mace_17.glb",
+      "file": "Data/Item/Mace_17.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -254,7 +252,7 @@
     },
     {
       "number": 17,
-      "file": "Data/Item/Mace_18.glb",
+      "file": "Data/Item/Mace_18.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -270,7 +268,7 @@
     },
     {
       "number": 18,
-      "file": "Data/Item/gamble_safter01.glb",
+      "file": "Data/Item/gamble_safter01.bmd",
       "textureFolders": ["Item"],
       "inventory": {
         "anchor": [0.8, 0.7],
@@ -283,7 +281,7 @@
       },
       "glow": {
         "color": "white",
-        "meshes": ["GBctA"]
+        "meshes": [0]
       },
       "renderStyle": "strikerScepter"
     }

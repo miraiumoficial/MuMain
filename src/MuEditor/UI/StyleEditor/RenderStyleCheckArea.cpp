@@ -11,7 +11,6 @@
 #include "../MuEditor/Core/MuEditorCore.h"
 #include "../MuEditor/UI/Common/MuEditorWindowIds.h"
 #include "../MuEditor/UI/ItemTools/ItemSelection.h"
-#include "Core/Content/ContentStore.h"
 #include "Data/DataHandler/EffectData/EffectTypeStorage.h"
 #include "Data/GameData/ItemData/ItemDatabase.h"
 #include "Data/GameData/ItemData/ItemJsonCommon.h"
@@ -24,7 +23,10 @@
 #include "Render/Models/ZzzBMD.h"
 #include "imgui.h"
 
-#include <algorithm>
+#ifndef _WIN32
+#include "Core/Platform/PathResolve.h"
+#endif
+
 #include <charconv>
 #include <filesystem>
 #include <iterator>
@@ -39,30 +41,17 @@ using Data::Items::ItemDataIssue;
 
 bool TextureFileExists(const std::string& texture)
 {
-    return std::ranges::any_of(Data::Looks::GetTextureFilePaths(texture), [](const std::string& file)
-                               { return Content::Probe(std::filesystem::path(file)) == Content::Found::File; });
+    std::string file = Data::Looks::GetTextureFilePath(texture);
+#ifndef _WIN32
+    file = MuResolvePath(file.c_str());
+#endif
+    std::error_code error;
+    return std::filesystem::exists(file, error);
 }
 
 int MeshCount(int itemType)
 {
     return Models[Data::Items::ToModelSlot(itemType)].NumMeshs;
-}
-
-std::vector<std::string> PartNames(int itemType)
-{
-    return Models[Data::Items::ToModelSlot(itemType)].PartNames;
-}
-
-std::vector<std::string> BoneNames(int itemType)
-{
-    const BMD& model = Models[Data::Items::ToModelSlot(itemType)];
-    std::vector<std::string> names;
-    for (int bone = 0; bone < model.NumBones; ++bone)
-    {
-        const char* name = model.Bones[bone].Name;
-        names.emplace_back(name, strnlen(name, sizeof(model.Bones[bone].Name)));
-    }
-    return names;
 }
 
 int BoneCount(int itemType)
@@ -205,11 +194,9 @@ Data::Looks::RenderStyleCheckInput MakeEditorCheckInput()
             .partModels = g_ItemModelDatabase.GetPartModels(),
             .textureExists = TextureFileExists,
             .meshCount = MeshCount,
-            .partNames = PartNames,
             .monsterUses = MonsterUses,
             .typeExists = EffectTypeExists,
-            .boneCount = BoneCount,
-            .boneNames = BoneNames};
+            .boneCount = BoneCount};
 }
 
 std::unique_ptr<DataChecks::DataCheckArea> CreateRenderStyleCheckArea()

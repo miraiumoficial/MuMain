@@ -3,7 +3,6 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
-#include "Core/Input/KeyBindings.h"
 #include "App/Control/DrawPurityCheck.h"
 #include "Core/Utilities/DrawSpawnCheck.h"
 #include "Render/Renderer/PresentedFrameStats.h"
@@ -518,7 +517,7 @@ static void HandleScreenshotCapture()
 {
     ConsumeScreenshot();
 
-    if (Core::Input::IsActionPressed(Core::Input::KeyAction::Screenshot))
+    if (PressKey(VK_SNAPSHOT))
     {
         GrabEnable = !GrabEnable;
     }

@@ -1,6 +1,5 @@
 #include "stdafx.h"
 #include "UI/Inventory/InventoryExtension.h"
-#include "UI/Placement/WindowPlacement.h"
 #include "I18N/All.h"
 
 #include "UI/Core/WindowSystem.h"
@@ -88,9 +87,6 @@ void CInventoryExtension::BindRmlModel(Rml::DataModelConstructor& c, InventoryEx
     c.Bind("text_px", &model.textPx);
     c.Bind("title", &model.title);
     c.Bind("exit_tooltip", &model.exitTooltip);
-    c.Bind("over_bag", &model.overBag);
-    c.Bind("tab_bag", &model.tabBag);
-    c.Bind("tab_extension", &model.tabExtension);
     c.Bind("locked_pages", &model.lockedPages);
 
     c.BindEventCallback("inventory_extension_exit_click",
@@ -204,13 +200,7 @@ CInventoryCtrl* CInventoryExtension::TargetExtension() const
 
 bool CInventoryExtension::UpdateKeyEvent()
 {
-    // Ctrl+Q/W/E/R over a page's item binds it, as over the main grid: the hotkeys take items from the pages too.
-    if (!IsVisible() || !IsPointerOverPanel())
-    {
-        return true;
-    }
-
-    return CMyInventory::UpdateItemHotKeyBinding(TargetExtension());
+    return true;
 }
 
 bool CInventoryExtension::Update()
@@ -289,14 +279,6 @@ void CInventoryExtension::SyncRmlModel()
 
     syncWide(&InventoryExtensionRmlModel::title, "title", I18N::Game::ExpandedInventory);
     syncWide(&InventoryExtensionRmlModel::exitTooltip, "exit_tooltip", I18N::Game::Close388);
-    syncWide(&InventoryExtensionRmlModel::tabBag, "tab_bag", I18N::Game::Inventory);
-    syncWide(&InventoryExtensionRmlModel::tabExtension, "tab_extension", I18N::Game::ExpandedInventory);
-    const bool overBag = UI::Placement::IsWindowCovered("inventory");
-    if (model.overBag != overBag)
-    {
-        model.overBag = overBag;
-        m_RmlView.MarkDirty("over_bag");
-    }
 
     // Locked-page list -- rebuilt unconditionally every call, same "rebuild every
     // frame" convention as CBuffStrip's buff list (list is tiny: at most MAX_INVENTORY_EXT_COUNT

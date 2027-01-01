@@ -9,7 +9,6 @@
 #include "Data/DataHandler/ItemData/ItemDataHandler.h"
 #include "Data/GameConfig/GameConfig.h"
 #include "Data/GameConfig/GameConfigConstants.h"
-#include "Render/Look/GraphicsQuality.h"
 #include "Render/Look/LookPresetSetting.h"
 #include "Render/Look/LookProfileSetting.h"
 #include "Render/Look/TuningSetting.h"
@@ -18,9 +17,7 @@
 #include "Engine/Object/EnhancedMovement.h"
 #include "Engine/Object/ZzzOpenData.h"
 #include "Render/Lighting/LightMoodScales.h"
-#include "Render/PostProcessing/PlayerStyle.h"
 #include "Render/PostProcessing/PostProcessingSetting.h"
-#include "GameLogic/Buffs/BuffStripTime.h"
 #include "UI/Options/TuningRows.h"
 #include "Audio/AudioPlayer.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -148,12 +145,9 @@ bool UI::Options::ResolutionChoosable(WindowMode mode)
     return mode != WindowMode::Borderless;
 }
 
-namespace
+int UI::Options::FindClosestUIScaleIndex(int percent)
 {
-// The index of the entry of an ascending, non-empty percentage ladder nearest to `percent`; ties
-// resolve to the lower entry.
-int FindClosestPercentIndex(const std::vector<int>& choices, int percent)
-{
+    const auto& choices = UIScalePercentChoices();
     int bestIndex = 0;
     int bestDistance = std::abs(choices.front() - percent);
     for (size_t i = 1; i < choices.size(); ++i)
@@ -167,26 +161,6 @@ int FindClosestPercentIndex(const std::vector<int>& choices, int percent)
     }
 
     return bestIndex;
-}
-} // namespace
-
-int UI::Options::FindClosestUIScaleIndex(int percent)
-{
-    return FindClosestPercentIndex(UIScalePercentChoices(), percent);
-}
-
-const std::vector<int>& UI::Options::TextScalePercentChoices()
-{
-    // Ascending, inside GameConfig's clamp and up to its top (CfgMaxTextScalePercent), with 100 (the
-    // default) among them. Smaller text than 75% is hard to read on a monitor; config.ini still takes
-    // down to CfgMinTextScalePercent for a display whose density makes 75% too large.
-    static const std::vector<int> choices = {75, 85, 100, 115, 130};
-    return choices;
-}
-
-int UI::Options::FindClosestTextScaleIndex(int percent)
-{
-    return FindClosestPercentIndex(TextScalePercentChoices(), percent);
 }
 
 // I18N locale codes paired with each language's display name in that language, held as wide
@@ -387,7 +361,6 @@ mu::ui::window::COptionWindow::COptionWindow()
 
     m_bVsyncEnabled = GameConfig::GetInstance().GetVSyncEnabled();
     m_iFpsCapIndex = FindCurrentFpsCapIndex();
-    m_iBuffCountdownIndex = FindCurrentBuffCountdownIndex();
 
     m_bDisableEffects = GameConfig::GetInstance().GetDisableEffects();
     m_bDisableParticles = GameConfig::GetInstance().GetDisableParticles();
@@ -399,7 +372,6 @@ mu::ui::window::COptionWindow::COptionWindow()
     m_iThemeIndex = -1;
     m_iTexturePackIndex = 0;
     m_iUIScaleIndex = FindCurrentUIScaleIndex();
-    m_iTextScaleIndex = FindCurrentTextScaleIndex();
 }
 
 mu::ui::window::COptionWindow::~COptionWindow()
@@ -449,35 +421,6 @@ void mu::ui::window::COptionWindow::BindRenderOptionModel(Rml::DataModelConstruc
     c.Bind("sharpness_tooltip", &model.sharpnessTooltip);
     c.BindEventCallback("option_toggle_edge_smoothing", [this](Rml::DataModelHandle, Rml::Event&,
                                                                const Rml::VariantList&) { RmlToggleEdgeSmoothing(); });
-    c.Bind("graphics_quality_labels", &model.graphicsQualityLabels);
-    c.Bind("graphics_quality_index", &model.graphicsQualityIndex);
-    c.Bind("graphics_quality_row_label", &model.graphicsQualityRowLabel);
-    c.Bind("graphics_quality_value_label", &model.graphicsQualityValueLabel);
-    c.Bind("graphics_quality_tooltip", &model.graphicsQualityTooltip);
-    c.Bind("style_labels", &model.styleLabels);
-    c.Bind("style_brightness_index", &model.styleBrightnessIndex);
-    c.Bind("style_brightness_row_label", &model.styleBrightnessRowLabel);
-    c.Bind("style_brightness_value_label", &model.styleBrightnessValueLabel);
-    c.Bind("style_brightness_tooltip", &model.styleBrightnessTooltip);
-    c.Bind("style_warmth_index", &model.styleWarmthIndex);
-    c.Bind("style_warmth_row_label", &model.styleWarmthRowLabel);
-    c.Bind("style_warmth_value_label", &model.styleWarmthValueLabel);
-    c.Bind("style_warmth_tooltip", &model.styleWarmthTooltip);
-    c.Bind("style_contrast_index", &model.styleContrastIndex);
-    c.Bind("style_contrast_row_label", &model.styleContrastRowLabel);
-    c.Bind("style_contrast_value_label", &model.styleContrastValueLabel);
-    c.Bind("style_contrast_tooltip", &model.styleContrastTooltip);
-    c.Bind("bloom", &model.bloom);
-    c.Bind("bloom_label", &model.bloomLabel);
-    c.Bind("bloom_tooltip", &model.bloomTooltip);
-    c.Bind("ambient_occlusion", &model.ambientOcclusion);
-    c.Bind("ambient_occlusion_label", &model.ambientOcclusionLabel);
-    c.Bind("ambient_occlusion_tooltip", &model.ambientOcclusionTooltip);
-    c.BindEventCallback("option_toggle_bloom",
-                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlToggleBloom(); });
-    c.BindEventCallback("option_toggle_ambient_occlusion",
-                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
-                        { RmlToggleAmbientOcclusion(); });
 }
 
 void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, OptionRmlModel& model)
@@ -529,8 +472,6 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.Bind("window_mode_row_label", &model.windowModeRowLabel);
     c.Bind("window_mode_value_label", &model.windowModeValueLabel);
     c.Bind("window_mode_tooltip", &model.windowModeTooltip);
-    c.Bind("window_mode_shown", &model.windowModeShown);
-    c.Bind("resolution_shown", &model.resolutionShown);
     c.Bind("language_labels", &model.languageLabels);
     c.Bind("language_index", &model.languageIndex);
     c.Bind("language_row_label", &model.languageRowLabel);
@@ -551,10 +492,6 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.Bind("fps_cap_index", &model.fpsCapIndex);
     c.Bind("fps_cap_row_label", &model.fpsCapRowLabel);
     c.Bind("fps_cap_value_label", &model.fpsCapValueLabel);
-    c.Bind("buff_countdown_labels", &model.buffCountdownLabels);
-    c.Bind("buff_countdown_index", &model.buffCountdownIndex);
-    c.Bind("buff_countdown_row_label", &model.buffCountdownRowLabel);
-    c.Bind("buff_countdown_value_label", &model.buffCountdownValueLabel);
 
     // Graphics tab -- DXP-23's per-system effect-cost toggles.
     c.Bind("disable_effects", &model.disableEffects);
@@ -621,7 +558,6 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.Bind("tuning_save_message", &model.tuningSaveMessage);
     c.Bind("tuning_preview_note", &model.tuningPreviewNote);
     BindRenderOptionModel(c, model);
-    BindKeyBindingModel(c, model);
 
     // Interface/UI tab.
     c.Bind("show_fps_counter", &model.showFpsCounter);
@@ -637,11 +573,6 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.Bind("ui_scale_row_label", &model.uiScaleRowLabel);
     c.Bind("ui_scale_value_label", &model.uiScaleValueLabel);
     c.Bind("ui_scale_tooltip", &model.uiScaleTooltip);
-    c.Bind("text_scale_labels", &model.textScaleLabels);
-    c.Bind("text_scale_index", &model.textScaleIndex);
-    c.Bind("text_scale_row_label", &model.textScaleRowLabel);
-    c.Bind("text_scale_value_label", &model.textScaleValueLabel);
-    c.Bind("text_scale_tooltip", &model.textScaleTooltip);
     c.Bind("texture_pack_labels", &model.texturePackLabels);
     c.Bind("texture_pack_index", &model.texturePackIndex);
     c.Bind("texture_pack_row_label", &model.texturePackRowLabel);
@@ -837,13 +768,9 @@ void mu::ui::window::COptionWindow::Show(bool bShow)
         else
             m_RmlView.Document()->Hide();
     }
-    // Closing the window ends a tuning interaction too (a slider still held or focused), and a key
-    // capture.
+    // Closing the window ends a tuning interaction too (a slider still held or focused).
     if (!bShow)
-    {
         FinishTuningInteraction();
-        m_iCapturingKeyAction = -1;
-    }
 }
 
 bool mu::ui::window::COptionWindow::UpdateMouseEvent()
@@ -859,9 +786,6 @@ bool mu::ui::window::COptionWindow::UpdateMouseEvent()
 
 bool mu::ui::window::COptionWindow::UpdateKeyEvent()
 {
-    if (!UpdateKeyCapture())
-        return false;
-
     if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_OPTION) == true)
     {
         if (mu::ui::window::IsPress(VK_ESCAPE) == true)
@@ -879,11 +803,10 @@ bool mu::ui::window::COptionWindow::Update()
 {
     // Outside any RmlUi event dispatch -- safe to destroy/rebuild m_RmlView.Document() here if a theme or
     // font switch was requested (see m_bPendingThemeSwitch's own comment), and to resize the window for a new
-    // UI scale (m_bPendingUIScaleApply's own comment) or to reopen the fonts at a new text size.
+    // UI scale (m_bPendingUIScaleApply's own comment).
     ApplyPendingThemeSwitch();
     ApplyPendingFont();
     ApplyPendingUIScale();
-    ApplyPendingTextScale();
     SyncRmlModel();
     ScrollOpenDropdownToSelection();
     return true;
@@ -947,7 +870,6 @@ void mu::ui::window::COptionWindow::OpenningProcess()
 
     m_bVsyncEnabled = GameConfig::GetInstance().GetVSyncEnabled();
     m_iFpsCapIndex = FindCurrentFpsCapIndex();
-    m_iBuffCountdownIndex = FindCurrentBuffCountdownIndex();
 
     m_bDisableEffects = GameConfig::GetInstance().GetDisableEffects();
     m_bDisableParticles = GameConfig::GetInstance().GetDisableParticles();
@@ -958,7 +880,6 @@ void mu::ui::window::COptionWindow::OpenningProcess()
 
     RefreshThemeChoices();
     m_iUIScaleIndex = FindCurrentUIScaleIndex();
-    m_iTextScaleIndex = FindCurrentTextScaleIndex();
     RefreshTexturePackChoices();
 }
 
@@ -968,10 +889,9 @@ void mu::ui::window::COptionWindow::ClosingProcess()
 
 void mu::ui::window::COptionWindow::RmlClickSelectTab(int nTab)
 {
-    if (nTab < 0 || nTab > ControlsTab)
+    if (nTab < 0 || nTab > 4)
         return;
     m_iActiveTab = nTab;
-    m_iCapturingKeyAction = -1;
     PlayBuffer(SOUND_CLICK01);
 }
 
@@ -1023,9 +943,6 @@ void mu::ui::window::COptionWindow::RmlDropdownOptionClick(int dropdownId, int o
     case DropdownFpsCap:
         RmlFpsCapChanged(optionIndex);
         break;
-    case DropdownBuffCountdown:
-        RmlBuffCountdownChanged(optionIndex);
-        break;
     case DropdownTheme:
         RmlThemeChanged(optionIndex);
         break;
@@ -1037,9 +954,6 @@ void mu::ui::window::COptionWindow::RmlDropdownOptionClick(int dropdownId, int o
         break;
     case DropdownUIScale:
         RmlUIScaleChanged(optionIndex);
-        break;
-    case DropdownTextScale:
-        RmlTextScaleChanged(optionIndex);
         break;
     case DropdownAntialiasing:
         RmlAntialiasingChanged(optionIndex);
@@ -1058,14 +972,6 @@ void mu::ui::window::COptionWindow::RmlDropdownOptionClick(int dropdownId, int o
         break;
     case DropdownWindowMode:
         RmlWindowModeChanged(optionIndex);
-        break;
-    case DropdownGraphicsQuality:
-        RmlGraphicsQualityChanged(optionIndex);
-        break;
-    case DropdownStyleBrightness:
-    case DropdownStyleWarmth:
-    case DropdownStyleContrast:
-        RmlStyleChanged(dropdownId, optionIndex);
         break;
     default:
         break;
@@ -1251,23 +1157,6 @@ void mu::ui::window::COptionWindow::RmlFpsCapChanged(int index)
     GameConfig::GetInstance().Save();
 }
 
-void mu::ui::window::COptionWindow::RmlBuffCountdownChanged(int index)
-{
-    // See RmlResolutionChanged's own comment -- same settle-frame guard applies here.
-    if (m_rmlSyncCount < kRmlSelectSettleFrames)
-        return;
-    if (index < 0 || index >= static_cast<int>(std::size(GameLogic::Buffs::BuffCountdownChoices)))
-        return;
-    m_iBuffCountdownIndex = index;
-    // Compared by its seconds: the row also shows this choice for a hand-edited value it doesn't list (3 or 7 as
-    // "5 s").
-    if (GameLogic::Buffs::BuffCountdownChoices[index] == GameConfig::GetInstance().GetBuffCountdownSeconds())
-        return;
-    // The strip reads it every frame, so the change shows at once.
-    GameConfig::GetInstance().SetBuffCountdownSeconds(GameLogic::Buffs::BuffCountdownChoices[index]);
-    GameConfig::GetInstance().Save();
-}
-
 void mu::ui::window::COptionWindow::RmlToggleDisableEffects()
 {
     m_bDisableEffects = !m_bDisableEffects;
@@ -1359,61 +1248,6 @@ void mu::ui::window::COptionWindow::RmlToggleEnhancedMovement()
 void mu::ui::window::COptionWindow::RmlToggleEdgeSmoothing()
 {
     MuSetEdgeSmoothingPreference(!GameConfig::GetInstance().GetEdgeSmoothing());
-}
-
-void mu::ui::window::COptionWindow::RmlToggleBloom()
-{
-    GameConfig& config = GameConfig::GetInstance();
-    config.SetBloom(!config.GetBloom());
-    config.Save();
-}
-
-void mu::ui::window::COptionWindow::RmlToggleAmbientOcclusion()
-{
-    GameConfig& config = GameConfig::GetInstance();
-    config.SetAmbientOcclusion(!config.GetAmbientOcclusion());
-    config.Save();
-}
-
-void mu::ui::window::COptionWindow::RmlStyleChanged(int dropdown, int index)
-{
-    // See RmlResolutionChanged's own comment -- same settle-frame guard applies here.
-    if (m_rmlSyncCount < kRmlSelectSettleFrames)
-        return;
-    const int step = Render::PostProcessing::MinStyleStep + index;
-    if (step < Render::PostProcessing::MinStyleStep || step > Render::PostProcessing::MaxStyleStep)
-        return;
-    GameConfig& config = GameConfig::GetInstance();
-    Render::PostProcessing::PlayerStyle style = config.GetStyle();
-    if (dropdown == DropdownStyleBrightness)
-        style.brightness = step;
-    else if (dropdown == DropdownStyleWarmth)
-        style.warmth = step;
-    else
-        style.contrast = step;
-    config.SetStyle(style);
-    config.Save();
-}
-
-void mu::ui::window::COptionWindow::RmlGraphicsQualityChanged(int index)
-{
-    // See RmlResolutionChanged's own comment -- same settle-frame guard applies here.
-    if (m_rmlSyncCount < kRmlSelectSettleFrames)
-        return;
-    if (index < 0 || index >= static_cast<int>(Render::Look::GraphicsQualities.size()))
-        return;
-    const Render::Look::GraphicsQualitySettings settings =
-        Render::Look::QualitySettings(Render::Look::GraphicsQualities[index]);
-    GameConfig& config = GameConfig::GetInstance();
-    config.SetBloom(settings.bloom);
-    config.SetAmbientOcclusion(settings.ambientOcclusion);
-    // Both save the config, the switches above with them. Sunlight stays as it is while its row is locked.
-    if (Render::Look::EnhancedFeatureChosen(Render::Look::EnhancedFeature::Lighting) &&
-        Render::Look::EnhancedFeatureChosen(Render::Look::EnhancedFeature::DynamicLights))
-    {
-        Render::Look::ChooseEnhancedFeature(Render::Look::EnhancedFeature::Sun, settings.sunlight);
-    }
-    MuSetAntialiasingPreference(settings.antialiasing);
 }
 
 void mu::ui::window::COptionWindow::RmlToggleTuningGroup(int group)
@@ -1733,35 +1567,6 @@ void mu::ui::window::COptionWindow::ApplyPendingUIScale()
     m_iUIScaleIndex = FindCurrentUIScaleIndex();
 }
 
-void mu::ui::window::COptionWindow::RmlTextScaleChanged(int index)
-{
-    // See RmlResolutionChanged's own comment -- same settle-frame guard applies here.
-    if (m_rmlSyncCount < kRmlSelectSettleFrames)
-        return;
-    const auto& choices = UI::Options::TextScalePercentChoices();
-    if (index < 0 || index >= static_cast<int>(choices.size()) || index == m_iTextScaleIndex)
-        return;
-
-    m_iTextScaleIndex = index;
-    // Deferred to Update() -- see m_bPendingTextScaleApply's own comment (OptionWindow.h).
-    m_iPendingTextScalePercent = choices[index];
-    m_bPendingTextScaleApply = true;
-}
-
-void mu::ui::window::COptionWindow::ApplyPendingTextScale()
-{
-    if (!m_bPendingTextScaleApply)
-        return;
-    m_bPendingTextScaleApply = false;
-
-    GameConfig::GetInstance().SetTextScalePercent(m_iPendingTextScalePercent);
-    GameConfig::GetInstance().Save();
-    // The fonts open at the text size, so they are reopened and every window laid out around its
-    // text again, as after a change of the display's content scale.
-    RefreshScaledText();
-    m_iTextScaleIndex = FindCurrentTextScaleIndex();
-}
-
 void mu::ui::window::COptionWindow::RmlClickClose()
 {
     g_pNewUISystem->Hide(mu::ui::window::INTERFACE_OPTION);
@@ -1907,11 +1712,6 @@ void mu::ui::window::COptionWindow::ApplyFont()
     UI::RmlBridge::ApplySelectedFontFamily(StringUtils::WideToNarrow(s_Fonts[m_iFontIndex].name));
 }
 
-int mu::ui::window::COptionWindow::FindCurrentBuffCountdownIndex()
-{
-    return GameLogic::Buffs::FindBuffCountdownChoice(GameConfig::GetInstance().GetBuffCountdownSeconds());
-}
-
 int mu::ui::window::COptionWindow::FindCurrentFpsCapIndex()
 {
     const int fpsCap = GameConfig::GetInstance().GetFpsCap();
@@ -1981,11 +1781,6 @@ void mu::ui::window::COptionWindow::RefreshThemeChoices()
 int mu::ui::window::COptionWindow::FindCurrentUIScaleIndex()
 {
     return UI::Options::FindClosestUIScaleIndex(GameConfig::GetInstance().GetUIScalePercent());
-}
-
-int mu::ui::window::COptionWindow::FindCurrentTextScaleIndex()
-{
-    return UI::Options::FindClosestTextScaleIndex(GameConfig::GetInstance().GetTextScalePercent());
 }
 
 void mu::ui::window::COptionWindow::ApplyResolution()
@@ -2087,21 +1882,6 @@ void mu::ui::window::COptionWindow::SyncLabel(Rml::String& field, const char* fi
     }
 }
 
-void mu::ui::window::COptionWindow::SyncPercentLabels(std::vector<Rml::String>& labels, const char* labelsName,
-                                                      const std::vector<int>& choices)
-{
-    // Built once -- unlike the font/fps-cap/theme lists, no entry is a localized word, so a live
-    // language switch can't change these labels. The space before the sign is deliberate
-    // ("100 %"), matching the "60 FPS" spacing of the FPS Limit row.
-    if (!labels.empty())
-        return;
-
-    labels.reserve(choices.size());
-    for (const int percent : choices)
-        labels.push_back(StringUtils::WideToNarrow((std::to_wstring(percent) + L" %").c_str()));
-    m_RmlView.MarkDirty(labelsName);
-}
-
 void mu::ui::window::COptionWindow::SyncRenderOptionLabels(OptionRmlModel& model)
 {
     if (model.renderScaleLabels.empty())
@@ -2118,19 +1898,6 @@ void mu::ui::window::COptionWindow::SyncRenderOptionLabels(OptionRmlModel& model
     }
     model.renderOptionsOffText = off;
     model.antialiasingLabels = MultiplierLabels(s_AntialiasingValues);
-    model.graphicsQualityLabels = {StringUtils::WideToNarrow(I18N::Game::GraphicsQualityLow),
-                                   StringUtils::WideToNarrow(I18N::Game::GraphicsQualityMedium),
-                                   StringUtils::WideToNarrow(I18N::Game::GraphicsQualityHigh),
-                                   StringUtils::WideToNarrow(I18N::Game::GraphicsQualityUltra)};
-    m_RmlView.MarkDirty("graphics_quality_labels");
-    model.styleLabels.clear();
-    for (int step = Render::PostProcessing::MinStyleStep; step <= Render::PostProcessing::MaxStyleStep; ++step)
-    {
-        model.styleLabels.push_back(step == 0  ? StringUtils::WideToNarrow(I18N::Game::StyleDefault)
-                                    : step > 0 ? "+" + std::to_string(step)
-                                               : std::to_string(step));
-    }
-    m_RmlView.MarkDirty("style_labels");
     model.anisotropyLabels = MultiplierLabels(s_AnisotropyValues);
     model.sharpnessLabels = PercentLabels(s_SharpnessValues, true);
     m_RmlView.MarkDirty("antialiasing_labels");
@@ -2167,29 +1934,6 @@ void mu::ui::window::COptionWindow::SyncRenderOptionModel(OptionRmlModel& model)
     syncMultiplierRow(model.sharpnessLabels, model.sharpnessIndex, "sharpness_index", model.sharpnessValueLabel,
                       "sharpness_value_label",
                       FindValueIndex(s_SharpnessValues, GameConfig::GetInstance().GetSharpness()));
-    const Render::PostProcessing::PlayerStyle style = GameConfig::GetInstance().GetStyle();
-    const auto styleIndex = [](int step) { return step - Render::PostProcessing::MinStyleStep; };
-    syncMultiplierRow(model.styleLabels, model.styleBrightnessIndex, "style_brightness_index",
-                      model.styleBrightnessValueLabel, "style_brightness_value_label", styleIndex(style.brightness));
-    syncMultiplierRow(model.styleLabels, model.styleWarmthIndex, "style_warmth_index", model.styleWarmthValueLabel,
-                      "style_warmth_value_label", styleIndex(style.warmth));
-    syncMultiplierRow(model.styleLabels, model.styleContrastIndex, "style_contrast_index",
-                      model.styleContrastValueLabel, "style_contrast_value_label", styleIndex(style.contrast));
-    const std::optional<Render::Look::GraphicsQuality> quality =
-        Render::Look::MatchingQuality(Render::Look::SavedQualitySettings());
-    const int qualityIndex = quality ? static_cast<int>(*quality) : -1;
-    if (model.graphicsQualityIndex != qualityIndex)
-    {
-        model.graphicsQualityIndex = qualityIndex;
-        m_RmlView.MarkDirty("graphics_quality_index");
-    }
-    const Rml::String qualityLabel = quality ? model.graphicsQualityLabels[qualityIndex]
-                                             : StringUtils::WideToNarrow(I18N::Game::GraphicsQualityCustom);
-    if (model.graphicsQualityValueLabel != qualityLabel)
-    {
-        model.graphicsQualityValueLabel = qualityLabel;
-        m_RmlView.MarkDirty("graphics_quality_value_label");
-    }
 }
 
 void mu::ui::window::COptionWindow::SyncRmlModel()
@@ -2232,7 +1976,6 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     SyncLabel(model.tabDisplayLabel, "tab_display_label", I18N::Game::Display);
     SyncLabel(model.tabGraphicsLabel, "tab_graphics_label", I18N::Game::Graphics);
     SyncLabel(model.tabInterfaceLabel, "tab_interface_label", I18N::Game::Interface);
-    SyncKeyBindingModel(model);
     SyncLabel(model.sectionQualityLabel, "section_quality_label", I18N::Game::Quality);
     SyncLabel(model.sectionEffectsLabel, "section_effects_label", I18N::Game::Effects);
     SyncLabel(model.sectionShadowsLabel, "section_shadows_label", I18N::Game::Shadows);
@@ -2248,7 +1991,6 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     SyncLabel(model.resolutionRowLabel, "resolution_row_label", I18N::Game::Resolution);
     SyncLabel(model.languageRowLabel, "language_row_label", I18N::Game::Language);
     SyncLabel(model.translateItemNamesLabel, "translate_item_names_label", I18N::Game::TranslateItemNames);
-    SyncLabel(model.buffCountdownRowLabel, "buff_countdown_row_label", I18N::Game::BuffCountdown);
     SyncLabel(model.fontRowLabel, "font_row_label", I18N::Game::Font);
     SyncLabel(model.vsyncLabel, "vsync_label", I18N::Game::VSync);
     SyncLabel(model.vsyncLockedReason, "vsync_locked_reason", I18N::Game::VSyncAlwaysOn);
@@ -2269,18 +2011,6 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     SyncLabel(model.enhancedMovementLabel, "enhanced_movement_label", I18N::Game::EnhancedMovement);
     SyncLabel(model.edgeSmoothingLabel, "edge_smoothing_label", I18N::Game::EdgeSmoothing);
     SyncLabel(model.edgeSmoothingTooltip, "edge_smoothing_tooltip", I18N::Game::EdgeSmoothingTooltip);
-    SyncLabel(model.bloomLabel, "bloom_label", I18N::Game::Bloom);
-    SyncLabel(model.bloomTooltip, "bloom_tooltip", I18N::Game::BloomTooltip);
-    SyncLabel(model.ambientOcclusionLabel, "ambient_occlusion_label", I18N::Game::AmbientOcclusion);
-    SyncLabel(model.ambientOcclusionTooltip, "ambient_occlusion_tooltip", I18N::Game::AmbientOcclusionTooltip);
-    SyncLabel(model.graphicsQualityRowLabel, "graphics_quality_row_label", I18N::Game::GraphicsQuality);
-    SyncLabel(model.graphicsQualityTooltip, "graphics_quality_tooltip", I18N::Game::GraphicsQualityTooltip);
-    SyncLabel(model.styleBrightnessRowLabel, "style_brightness_row_label", I18N::Game::StyleBrightness);
-    SyncLabel(model.styleBrightnessTooltip, "style_brightness_tooltip", I18N::Game::StyleBrightnessTooltip);
-    SyncLabel(model.styleWarmthRowLabel, "style_warmth_row_label", I18N::Game::StyleWarmth);
-    SyncLabel(model.styleWarmthTooltip, "style_warmth_tooltip", I18N::Game::StyleWarmthTooltip);
-    SyncLabel(model.styleContrastRowLabel, "style_contrast_row_label", I18N::Game::StyleContrast);
-    SyncLabel(model.styleContrastTooltip, "style_contrast_tooltip", I18N::Game::StyleContrastTooltip);
     SyncLabel(model.antialiasingRowLabel, "antialiasing_row_label", I18N::Game::AntiAliasing);
     SyncLabel(model.antialiasingTooltip, "antialiasing_tooltip", I18N::Game::AntiAliasingTooltip);
     SyncLabel(model.anisotropyRowLabel, "anisotropy_row_label", I18N::Game::AnisotropicFiltering);
@@ -2294,8 +2024,6 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     SyncLabel(model.themeRowLabel, "theme_row_label", I18N::Game::UITheme);
     SyncLabel(model.uiScaleRowLabel, "ui_scale_row_label", I18N::Game::UIScale);
     SyncLabel(model.uiScaleTooltip, "ui_scale_tooltip", I18N::Game::UIScaleTooltip);
-    SyncLabel(model.textScaleRowLabel, "text_scale_row_label", I18N::Game::TextSize);
-    SyncLabel(model.textScaleTooltip, "text_scale_tooltip", I18N::Game::TextSizeTooltip);
 
     // positioned/root_x/root_y stay at their model defaults (false/0/0, see OptionRmlModel's own
     // comment): window_shell's `.center-both` CSS places the window, a drag moves it.
@@ -2387,28 +2115,6 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     if (model.fpsCapIndex != m_iFpsCapIndex) { model.fpsCapIndex = m_iFpsCapIndex; m_RmlView.MarkDirty("fps_cap_index"); }
     syncDropdownValue(model.fpsCapValueLabel, "fps_cap_value_label", model.fpsCapLabels, model.fpsCapIndex);
 
-    // Rebuilt every sync for the same reason: "Off" and the unit follow a live language switch.
-    std::vector<Rml::String> newBuffCountdownLabels;
-    newBuffCountdownLabels.reserve(std::size(GameLogic::Buffs::BuffCountdownChoices));
-    for (const int seconds : GameLogic::Buffs::BuffCountdownChoices)
-    {
-        newBuffCountdownLabels.push_back(seconds == 0 ? StringUtils::WideToNarrow(I18N::Game::Off)
-                                                      : std::to_string(seconds) + " " +
-                                                            StringUtils::WideToNarrow(I18N::Game::TuningSecondsUnit));
-    }
-    if (newBuffCountdownLabels != model.buffCountdownLabels)
-    {
-        model.buffCountdownLabels = std::move(newBuffCountdownLabels);
-        m_RmlView.MarkDirty("buff_countdown_labels");
-    }
-    if (model.buffCountdownIndex != m_iBuffCountdownIndex)
-    {
-        model.buffCountdownIndex = m_iBuffCountdownIndex;
-        m_RmlView.MarkDirty("buff_countdown_index");
-    }
-    syncDropdownValue(model.buffCountdownValueLabel, "buff_countdown_value_label", model.buffCountdownLabels,
-                      model.buffCountdownIndex);
-
     if (model.disableEffects != m_bDisableEffects) { model.disableEffects = m_bDisableEffects; m_RmlView.MarkDirty("disable_effects"); }
     if (model.disableParticles != m_bDisableParticles) { model.disableParticles = m_bDisableParticles; m_RmlView.MarkDirty("disable_particles"); }
     SyncImpliedEffectRows(model);
@@ -2444,8 +2150,6 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
         syncFlag(model.lookDynamicLightsLocked, "look_dynamic_lights_locked", !enhancedGraphics || !lighting);
         syncFlag(model.enhancedMovement, "enhanced_movement", Engine::Characters::EnhancedMovementEnabled());
         syncFlag(model.edgeSmoothing, "edge_smoothing", GameConfig::GetInstance().GetEdgeSmoothing());
-        syncFlag(model.bloom, "bloom", GameConfig::GetInstance().GetBloom());
-        syncFlag(model.ambientOcclusion, "ambient_occlusion", GameConfig::GetInstance().GetAmbientOcclusion());
         syncFlag(model.lookSunlightLocked, "look_sunlight_locked", !enhancedGraphics || !dynamicLights);
     }
     SyncTuningModel(model);
@@ -2461,21 +2165,23 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     if (model.themeIndex != m_iThemeIndex) { model.themeIndex = m_iThemeIndex; m_RmlView.MarkDirty("theme_index"); }
     syncDropdownValue(model.themeValueLabel, "theme_value_label", model.themeLabels, model.themeIndex);
 
-    SyncPercentLabels(model.uiScaleLabels, "ui_scale_labels", UI::Options::UIScalePercentChoices());
+    // Built once -- unlike the font/fps-cap/theme lists, no entry is a localized word, so a live
+    // language switch can't change any of these labels. The space before the sign is deliberate
+    // ("100 %"), matching the "60 FPS" spacing of the FPS Limit row above.
+    if (model.uiScaleLabels.empty())
+    {
+        const auto& choices = UI::Options::UIScalePercentChoices();
+        model.uiScaleLabels.reserve(choices.size());
+        for (const int percent : choices)
+            model.uiScaleLabels.push_back(StringUtils::WideToNarrow((std::to_wstring(percent) + L" %").c_str()));
+        m_RmlView.MarkDirty("ui_scale_labels");
+    }
     if (model.uiScaleIndex != m_iUIScaleIndex)
     {
         model.uiScaleIndex = m_iUIScaleIndex;
         m_RmlView.MarkDirty("ui_scale_index");
     }
     syncDropdownValue(model.uiScaleValueLabel, "ui_scale_value_label", model.uiScaleLabels, model.uiScaleIndex);
-
-    SyncPercentLabels(model.textScaleLabels, "text_scale_labels", UI::Options::TextScalePercentChoices());
-    if (model.textScaleIndex != m_iTextScaleIndex)
-    {
-        model.textScaleIndex = m_iTextScaleIndex;
-        m_RmlView.MarkDirty("text_scale_index");
-    }
-    syncDropdownValue(model.textScaleValueLabel, "text_scale_value_label", model.textScaleLabels, model.textScaleIndex);
 
     SyncLabel(model.s6PlayerModelsLabel, "s6_player_models_label", I18N::Game::S6PlayerModels);
     SyncLabel(model.s6PlayerModelsTooltip, "s6_player_models_tooltip", I18N::Game::S6PlayerModelsTooltip);

@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Data/GameData/Common/BoneRef.h"
-#include "Data/GameData/Common/MeshRef.h"
 #include "Data/GameData/Common/LocalizedString.h"
 
 #include <array>
@@ -119,14 +117,14 @@ struct MonsterSpawnEffect
     int key = -1;
     // The eyes' bones in MoveEye's order: right, left, then up to two more
     // pairs.
-    std::vector<Data::BoneRef> bones;
+    std::vector<int> bones;
     // An object's facing beside the monster (Angle[2]); nullopt: the
     // monster's (Angela's supply box at 90).
     std::optional<float> angle;
     // A joint, effect or particle made at this bone of the monster, without
     // the monster as its owner: it waits for the monster's first frame on
     // screen, when the bone has a pose (the Dark Elf 412's crater, Q-MN38c).
-    std::optional<Data::BoneRef> bone;
+    std::optional<int> bone;
     // How many of the joint, effect or particle.
     int count = 1;
     // A joint's, effect's or particle's place beside the monster's (x, y, z),
@@ -344,10 +342,9 @@ struct MonsterSetup
     // the model's.
     std::optional<std::string> renderStyle;
     std::optional<std::string> effect;
-    // OBJECT::BlendMesh and HiddenMesh: a number (-1 none) or a part name.
-    std::optional<Data::MeshRef> glowMesh;
+    std::optional<int> glowMesh;
     std::optional<float> glowLight;
-    std::optional<Data::MeshRef> hiddenMesh;
+    std::optional<int> hiddenMesh;
     // m_bRenderShadow.
     std::optional<bool> shadow;
     // CHARACTER::HideShadow.

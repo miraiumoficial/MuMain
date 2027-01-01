@@ -1,7 +1,5 @@
 #include "UI/RmlBridge/RmlStackingOrder.h"
 
-#include "UI/Core/UiExtension.h"
-
 namespace UI::RmlBridge
 {
 namespace
@@ -22,6 +20,13 @@ constexpr float ReconnectDialogDepth = 50.0f; // after the whole scene
 constexpr DocumentScene MainScene = DocumentScene::Main;
 constexpr DocumentScene AnyScene = DocumentScene::Any;
 constexpr DocumentScene EveryScene = DocumentScene::Every;
+
+struct DocumentPlacement
+{
+    std::string_view name;
+    float depth;
+    DocumentScene scene;
+};
 
 // The original's GetLayerDepth() of each window and the scene whose windows the document belongs
 // to.
@@ -92,6 +97,9 @@ constexpr DocumentPlacement Placements[] = {
     {"duel_watch_spectators.rml", 5.0f, MainScene},
     {"character_info.rml", 5.1f, MainScene},
     {"mu_helper_skill_picker.rml", 5.2f, MainScene},
+    {"banco_joias.rml", 5.3f, MainScene},
+    {"banco_joias_botao.rml", 5.3f, MainScene},
+    {"teleporte.rml", 5.3f, MainScene},
     {"party_list.rml", 5.4f, MainScene},
     {"friend_shell.rml", 6.0f, MainScene},
     {"chat_room.rml", 6.0f, MainScene},
@@ -166,7 +174,7 @@ const DocumentPlacement* FindPlacement(std::string_view documentName)
         if (placement.name == documentName)
             return &placement;
     }
-    return mu::ui::ExtensionPlacementFor(documentName, mu::ui::UiExtensions());
+    return nullptr;
 }
 } // namespace
 

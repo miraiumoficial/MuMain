@@ -1,0 +1,274 @@
+<rml>
+<head>
+	<title>Banco de Joias</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="banco_joias.rcss"/>
+</head>
+<body data-model="banco_joias">
+<div id="janela-banco-joias">
+	<div id="titulo-barra">
+		<span id="titulo">Banco de Joias</span>
+		<button id="botao-fechar" data-event-click="jb_click('botao-fechar')">X</button>
+	</div>
+
+	<div id="conteudo">
+		<div class="pagina" id="pagina-1">
+		<div class="linha-joia" id="linha-bless">
+			<div class="coluna-joia">
+				<span class="icone-joia bless">◆</span>
+				<span class="nome-joia">Jewel of Bless</span>
+				<span class="saldo-joia">x <span id="saldo-bless">0</span></span>
+			</div>
+			<div class="grade-botoes">
+				<div class="grade-linha grade-quantidades">
+				<button class="botao-grade tirar" id="tirar-1-bless" data-event-click="jb_click('tirar-1-bless')">01</button>
+				<button class="botao-grade tirar" id="tirar-10-bless" data-event-click="jb_click('tirar-10-bless')">10</button>
+				<button class="botao-grade tirar" id="tirar-20-bless" data-event-click="jb_click('tirar-20-bless')">20</button>
+				<button class="botao-grade tirar" id="tirar-30-bless" data-event-click="jb_click('tirar-30-bless')">30</button>
+				<button class="botao-grade tirar" id="tirar-tudo-bless" data-event-click="jb_click('tirar-tudo-bless')">Tudo</button>
+				</div>
+				<div class="grade-linha grade-packs">
+				<button class="botao-grade guardar" id="guardar-bless" data-event-click="jb_click('guardar-bless')">G</button>
+				<button class="botao-grade pack" id="pack10-bless" data-event-click="jb_click('pack10-bless')">P10</button>
+				<button class="botao-grade pack" id="pack20-bless" data-event-click="jb_click('pack20-bless')">P20</button>
+				<button class="botao-grade pack" id="pack30-bless" data-event-click="jb_click('pack30-bless')">P30</button>
+				<span class="botao-grade vazio">—</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="linha-joia" id="linha-soul">
+			<div class="coluna-joia">
+				<span class="icone-joia soul">◆</span>
+				<span class="nome-joia">Jewel of Soul</span>
+				<span class="saldo-joia">x <span id="saldo-soul">0</span></span>
+			</div>
+			<div class="grade-botoes">
+				<div class="grade-linha grade-quantidades">
+				<button class="botao-grade tirar" id="tirar-1-soul" data-event-click="jb_click('tirar-1-soul')">01</button>
+				<button class="botao-grade tirar" id="tirar-10-soul" data-event-click="jb_click('tirar-10-soul')">10</button>
+				<button class="botao-grade tirar" id="tirar-20-soul" data-event-click="jb_click('tirar-20-soul')">20</button>
+				<button class="botao-grade tirar" id="tirar-30-soul" data-event-click="jb_click('tirar-30-soul')">30</button>
+				<button class="botao-grade tirar" id="tirar-tudo-soul" data-event-click="jb_click('tirar-tudo-soul')">Tudo</button>
+				</div>
+				<div class="grade-linha grade-packs">
+				<button class="botao-grade guardar" id="guardar-soul" data-event-click="jb_click('guardar-soul')">G</button>
+				<button class="botao-grade pack" id="pack10-soul" data-event-click="jb_click('pack10-soul')">P10</button>
+				<button class="botao-grade pack" id="pack20-soul" data-event-click="jb_click('pack20-soul')">P20</button>
+				<button class="botao-grade pack" id="pack30-soul" data-event-click="jb_click('pack30-soul')">P30</button>
+				<span class="botao-grade vazio">—</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="linha-joia" id="linha-life">
+			<div class="coluna-joia">
+				<span class="icone-joia life">◆</span>
+				<span class="nome-joia">Jewel of Life</span>
+				<span class="saldo-joia">x <span id="saldo-life">0</span></span>
+			</div>
+			<div class="grade-botoes">
+				<div class="grade-linha grade-quantidades">
+				<button class="botao-grade tirar" id="tirar-1-life" data-event-click="jb_click('tirar-1-life')">01</button>
+				<button class="botao-grade tirar" id="tirar-10-life" data-event-click="jb_click('tirar-10-life')">10</button>
+				<button class="botao-grade tirar" id="tirar-20-life" data-event-click="jb_click('tirar-20-life')">20</button>
+				<button class="botao-grade tirar" id="tirar-30-life" data-event-click="jb_click('tirar-30-life')">30</button>
+				<button class="botao-grade tirar" id="tirar-tudo-life" data-event-click="jb_click('tirar-tudo-life')">Tudo</button>
+				</div>
+				<div class="grade-linha grade-packs">
+				<button class="botao-grade guardar" id="guardar-life" data-event-click="jb_click('guardar-life')">G</button>
+				<button class="botao-grade pack" id="pack10-life" data-event-click="jb_click('pack10-life')">P10</button>
+				<button class="botao-grade pack" id="pack20-life" data-event-click="jb_click('pack20-life')">P20</button>
+				<button class="botao-grade pack" id="pack30-life" data-event-click="jb_click('pack30-life')">P30</button>
+				<span class="botao-grade vazio">—</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="linha-joia" id="linha-creation">
+			<div class="coluna-joia">
+				<span class="icone-joia creation">◆</span>
+				<span class="nome-joia">Jewel of Creation</span>
+				<span class="saldo-joia">x <span id="saldo-creation">0</span></span>
+			</div>
+			<div class="grade-botoes">
+				<div class="grade-linha grade-quantidades">
+				<button class="botao-grade tirar" id="tirar-1-creation" data-event-click="jb_click('tirar-1-creation')">01</button>
+				<button class="botao-grade tirar" id="tirar-10-creation" data-event-click="jb_click('tirar-10-creation')">10</button>
+				<button class="botao-grade tirar" id="tirar-20-creation" data-event-click="jb_click('tirar-20-creation')">20</button>
+				<button class="botao-grade tirar" id="tirar-30-creation" data-event-click="jb_click('tirar-30-creation')">30</button>
+				<button class="botao-grade tirar" id="tirar-tudo-creation" data-event-click="jb_click('tirar-tudo-creation')">Tudo</button>
+				</div>
+				<div class="grade-linha grade-packs">
+				<button class="botao-grade guardar" id="guardar-creation" data-event-click="jb_click('guardar-creation')">G</button>
+				<button class="botao-grade pack" id="pack10-creation" data-event-click="jb_click('pack10-creation')">P10</button>
+				<button class="botao-grade pack" id="pack20-creation" data-event-click="jb_click('pack20-creation')">P20</button>
+				<button class="botao-grade pack" id="pack30-creation" data-event-click="jb_click('pack30-creation')">P30</button>
+				<span class="botao-grade vazio">—</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="linha-joia" id="linha-guardian">
+			<div class="coluna-joia">
+				<span class="icone-joia guardian">◆</span>
+				<span class="nome-joia">Jewel of Guardian</span>
+				<span class="saldo-joia">x <span id="saldo-guardian">0</span></span>
+			</div>
+			<div class="grade-botoes">
+				<div class="grade-linha grade-quantidades">
+				<button class="botao-grade tirar" id="tirar-1-guardian" data-event-click="jb_click('tirar-1-guardian')">01</button>
+				<button class="botao-grade tirar" id="tirar-10-guardian" data-event-click="jb_click('tirar-10-guardian')">10</button>
+				<button class="botao-grade tirar" id="tirar-20-guardian" data-event-click="jb_click('tirar-20-guardian')">20</button>
+				<button class="botao-grade tirar" id="tirar-30-guardian" data-event-click="jb_click('tirar-30-guardian')">30</button>
+				<button class="botao-grade tirar" id="tirar-tudo-guardian" data-event-click="jb_click('tirar-tudo-guardian')">Tudo</button>
+				</div>
+				<div class="grade-linha grade-packs">
+				<button class="botao-grade guardar" id="guardar-guardian" data-event-click="jb_click('guardar-guardian')">G</button>
+				<button class="botao-grade pack" id="pack10-guardian" data-event-click="jb_click('pack10-guardian')">P10</button>
+				<button class="botao-grade pack" id="pack20-guardian" data-event-click="jb_click('pack20-guardian')">P20</button>
+				<button class="botao-grade pack" id="pack30-guardian" data-event-click="jb_click('pack30-guardian')">P30</button>
+				<span class="botao-grade vazio">—</span>
+				</div>
+			</div>
+		</div>
+
+		</div>
+
+		<div class="pagina oculta" id="pagina-2">
+		<div class="linha-joia" id="linha-chaos">
+			<div class="coluna-joia">
+				<span class="icone-joia chaos">◆</span>
+				<span class="nome-joia">Jewel of Chaos</span>
+				<span class="saldo-joia">x <span id="saldo-chaos">0</span></span>
+			</div>
+			<div class="grade-botoes">
+				<div class="grade-linha grade-quantidades">
+				<button class="botao-grade tirar" id="tirar-1-chaos" data-event-click="jb_click('tirar-1-chaos')">01</button>
+				<button class="botao-grade tirar" id="tirar-10-chaos" data-event-click="jb_click('tirar-10-chaos')">10</button>
+				<button class="botao-grade tirar" id="tirar-20-chaos" data-event-click="jb_click('tirar-20-chaos')">20</button>
+				<button class="botao-grade tirar" id="tirar-30-chaos" data-event-click="jb_click('tirar-30-chaos')">30</button>
+				<button class="botao-grade tirar" id="tirar-tudo-chaos" data-event-click="jb_click('tirar-tudo-chaos')">Tudo</button>
+				</div>
+				<div class="grade-linha grade-packs">
+				<button class="botao-grade guardar" id="guardar-chaos" data-event-click="jb_click('guardar-chaos')">G</button>
+				<button class="botao-grade pack" id="pack10-chaos" data-event-click="jb_click('pack10-chaos')">P10</button>
+				<button class="botao-grade pack" id="pack20-chaos" data-event-click="jb_click('pack20-chaos')">P20</button>
+				<button class="botao-grade pack" id="pack30-chaos" data-event-click="jb_click('pack30-chaos')">P30</button>
+				<span class="botao-grade vazio">—</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="linha-joia" id="linha-harmony">
+			<div class="coluna-joia">
+				<span class="icone-joia harmony">◆</span>
+				<span class="nome-joia">Jewel of Harmony</span>
+				<span class="saldo-joia">x <span id="saldo-harmony">0</span></span>
+			</div>
+			<div class="grade-botoes">
+				<div class="grade-linha grade-quantidades">
+				<button class="botao-grade tirar" id="tirar-1-harmony" data-event-click="jb_click('tirar-1-harmony')">01</button>
+				<button class="botao-grade tirar" id="tirar-10-harmony" data-event-click="jb_click('tirar-10-harmony')">10</button>
+				<button class="botao-grade tirar" id="tirar-20-harmony" data-event-click="jb_click('tirar-20-harmony')">20</button>
+				<button class="botao-grade tirar" id="tirar-30-harmony" data-event-click="jb_click('tirar-30-harmony')">30</button>
+				<button class="botao-grade tirar" id="tirar-tudo-harmony" data-event-click="jb_click('tirar-tudo-harmony')">Tudo</button>
+				</div>
+				<div class="grade-linha grade-packs">
+				<button class="botao-grade guardar" id="guardar-harmony" data-event-click="jb_click('guardar-harmony')">G</button>
+				<button class="botao-grade pack" id="pack10-harmony" data-event-click="jb_click('pack10-harmony')">P10</button>
+				<button class="botao-grade pack" id="pack20-harmony" data-event-click="jb_click('pack20-harmony')">P20</button>
+				<button class="botao-grade pack" id="pack30-harmony" data-event-click="jb_click('pack30-harmony')">P30</button>
+				<span class="botao-grade vazio">—</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="linha-joia" id="linha-gemstone">
+			<div class="coluna-joia">
+				<span class="icone-joia gemstone">◆</span>
+				<span class="nome-joia">Gemstone</span>
+				<span class="saldo-joia">x <span id="saldo-gemstone">0</span></span>
+			</div>
+			<div class="grade-botoes">
+				<div class="grade-linha grade-quantidades">
+				<button class="botao-grade tirar" id="tirar-1-gemstone" data-event-click="jb_click('tirar-1-gemstone')">01</button>
+				<button class="botao-grade tirar" id="tirar-10-gemstone" data-event-click="jb_click('tirar-10-gemstone')">10</button>
+				<button class="botao-grade tirar" id="tirar-20-gemstone" data-event-click="jb_click('tirar-20-gemstone')">20</button>
+				<button class="botao-grade tirar" id="tirar-30-gemstone" data-event-click="jb_click('tirar-30-gemstone')">30</button>
+				<button class="botao-grade tirar" id="tirar-tudo-gemstone" data-event-click="jb_click('tirar-tudo-gemstone')">Tudo</button>
+				</div>
+				<div class="grade-linha grade-packs">
+				<button class="botao-grade guardar" id="guardar-gemstone" data-event-click="jb_click('guardar-gemstone')">G</button>
+				<button class="botao-grade pack" id="pack10-gemstone" data-event-click="jb_click('pack10-gemstone')">P10</button>
+				<button class="botao-grade pack" id="pack20-gemstone" data-event-click="jb_click('pack20-gemstone')">P20</button>
+				<button class="botao-grade pack" id="pack30-gemstone" data-event-click="jb_click('pack30-gemstone')">P30</button>
+				<span class="botao-grade vazio">—</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="linha-joia" id="linha-lower">
+			<div class="coluna-joia">
+				<span class="icone-joia lower">◆</span>
+				<span class="nome-joia">Lower refine stone</span>
+				<span class="saldo-joia">x <span id="saldo-lower">0</span></span>
+			</div>
+			<div class="grade-botoes">
+				<div class="grade-linha grade-quantidades">
+				<button class="botao-grade tirar" id="tirar-1-lower" data-event-click="jb_click('tirar-1-lower')">01</button>
+				<button class="botao-grade tirar" id="tirar-10-lower" data-event-click="jb_click('tirar-10-lower')">10</button>
+				<button class="botao-grade tirar" id="tirar-20-lower" data-event-click="jb_click('tirar-20-lower')">20</button>
+				<button class="botao-grade tirar" id="tirar-30-lower" data-event-click="jb_click('tirar-30-lower')">30</button>
+				<button class="botao-grade tirar" id="tirar-tudo-lower" data-event-click="jb_click('tirar-tudo-lower')">Tudo</button>
+				</div>
+				<div class="grade-linha grade-packs">
+				<button class="botao-grade guardar" id="guardar-lower" data-event-click="jb_click('guardar-lower')">G</button>
+				<button class="botao-grade pack" id="pack10-lower" data-event-click="jb_click('pack10-lower')">P10</button>
+				<button class="botao-grade pack" id="pack20-lower" data-event-click="jb_click('pack20-lower')">P20</button>
+				<button class="botao-grade pack" id="pack30-lower" data-event-click="jb_click('pack30-lower')">P30</button>
+				<span class="botao-grade vazio">—</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="linha-joia" id="linha-higher">
+			<div class="coluna-joia">
+				<span class="icone-joia higher">◆</span>
+				<span class="nome-joia">Higher refine stone</span>
+				<span class="saldo-joia">x <span id="saldo-higher">0</span></span>
+			</div>
+			<div class="grade-botoes">
+				<div class="grade-linha grade-quantidades">
+				<button class="botao-grade tirar" id="tirar-1-higher" data-event-click="jb_click('tirar-1-higher')">01</button>
+				<button class="botao-grade tirar" id="tirar-10-higher" data-event-click="jb_click('tirar-10-higher')">10</button>
+				<button class="botao-grade tirar" id="tirar-20-higher" data-event-click="jb_click('tirar-20-higher')">20</button>
+				<button class="botao-grade tirar" id="tirar-30-higher" data-event-click="jb_click('tirar-30-higher')">30</button>
+				<button class="botao-grade tirar" id="tirar-tudo-higher" data-event-click="jb_click('tirar-tudo-higher')">Tudo</button>
+				</div>
+				<div class="grade-linha grade-packs">
+				<button class="botao-grade guardar" id="guardar-higher" data-event-click="jb_click('guardar-higher')">G</button>
+				<button class="botao-grade pack" id="pack10-higher" data-event-click="jb_click('pack10-higher')">P10</button>
+				<button class="botao-grade pack" id="pack20-higher" data-event-click="jb_click('pack20-higher')">P20</button>
+				<button class="botao-grade pack" id="pack30-higher" data-event-click="jb_click('pack30-higher')">P30</button>
+				<span class="botao-grade vazio">—</span>
+				</div>
+			</div>
+		</div>
+
+		</div>
+
+		<button id="botao-pagina-seguinte" data-event-click="jb_click('botao-pagina-seguinte')">&gt;</button>
+		<button id="botao-pagina-anterior" class="oculta" data-event-click="jb_click('botao-pagina-anterior')">&lt;</button>
+		<div id="indicador-pagina">{{page}}/2</div>
+	</div>
+
+	<div id="rodape-deposito">G guarda aquela joia · Guardar tudo guarda todas do inventário</div>
+	<div id="rodape">
+		<button id="botao-guardar-tudo" data-event-click="jb_click('botao-guardar-tudo')">Guardar tudo</button>
+		<button id="botao-atualizar" data-event-click="jb_click('botao-atualizar')">Atualizar saldo</button>
+	</div>
+	<div id="mensagem"></div>
+</div>
+</body>
+</rml>

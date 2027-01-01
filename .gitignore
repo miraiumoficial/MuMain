@@ -44,8 +44,6 @@ build-linux/
 !src/bin/Data/Interface/MapNameOrnament/**
 # RmlUi UI content (RML/RCSS documents and themes) is authored source, not build output.
 !src/bin/Data/
-# Which data tables merge their mounts' copies by key (Data/Tables.json, docs/content-access.md).
-!src/bin/Data/Tables.json
 !src/bin/Data/Interface/
 !src/bin/Data/Interface/RmlUi/
 !src/bin/Data/Interface/RmlUi/**
@@ -63,11 +61,10 @@ src/bin/Data/Items/**/*.tmp
 !src/bin/Data/Monsters/
 !src/bin/Data/Monsters/**
 src/bin/Data/Monsters/**/*.tmp
-# The skill table (Data/Skills/Skills.json) and the master skills' buff parts (Data/Skills/MasterSkills.json) are
-# source-controlled; the skill effects beside them (Data/Skill) are not.
+# The master skills' buff parts (Data/Skills/MasterSkills.json, buffs design B18) are source-controlled; the
+# skill effects beside them (Data/Skill) are not.
 !src/bin/Data/Skills/
 !src/bin/Data/Skills/**
-src/bin/Data/Skills/**/*.tmp
 # Effect data (JSON), e.g. the glow colors of the items.
 !src/bin/Data/Effects/
 !src/bin/Data/Effects/**
@@ -78,9 +75,6 @@ src/bin/Data/Skills/**/*.tmp
 !src/bin/Data/Buffs/
 !src/bin/Data/Buffs/**
 src/bin/Data/Buffs/**/*.tmp
-# The chaos-mix recipes (Data/Mix/MixRecipes.json).
-!src/bin/Data/Mix/
-!src/bin/Data/Mix/**
 # Render data (JSON), e.g. the look profile of the Enhanced features.
 !src/bin/Data/Render/
 !src/bin/Data/Render/**
@@ -140,6 +134,3 @@ __pycache__/
 # Camera data (Data/Camera/PlayerZoom.json).
 !src/bin/Data/Camera/
 !src/bin/Data/Camera/**
-# The player actions and their default keys (Data/Input/KeyActions.json).
-!src/bin/Data/Input/
-!src/bin/Data/Input/**

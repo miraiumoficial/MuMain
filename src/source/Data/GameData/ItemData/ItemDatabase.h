@@ -107,11 +107,6 @@ public:
         return IsValidItemType(itemType) ? m_ruleData[itemType].weaponKind : WeaponKind::None;
     }
 
-    BYTE GetMaximumSockets(int itemType) const
-    {
-        return IsValidItemType(itemType) ? m_ruleData[itemType].maximumSockets : BYTE{0};
-    }
-
     // Replaces the stat profiles (Data/Items/Stats/ItemStats.json) and resolves
     // every item's profile again. An item naming a profile they do not have
     // gets the default (the loader reports it as an error).
@@ -254,7 +249,6 @@ private:
         ItemSlot slot = ItemSlot::None;
         WingTier wingTier = WingTier::None;
         WeaponKind weaponKind = WeaponKind::None;
-        BYTE maximumSockets = 0;
         int statProfile = ItemStatProfiles::DefaultProfile;
     };
 

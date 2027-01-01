@@ -120,8 +120,6 @@ mu_add_test(
         test_render_scale.cpp
         test_frame_extension.cpp
         test_frame_description.cpp
-        test_ambient_occlusion.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/Render/Lighting/AmbientOcclusionPlan.cpp
         ${CMAKE_SOURCE_DIR}/src/source/Render/PostProcessing/BloomSource.cpp
         ${CMAKE_SOURCE_DIR}/src/source/Render/Renderer/FrameExtension.cpp
         ${CMAKE_SOURCE_DIR}/src/source/Render/Renderer/FrameDescription.cpp
@@ -177,7 +175,7 @@ mu_add_test(
 )
 
 # The OZT reader of CGlobalBitmap::OpenTga, without the renderer, and the holes it finds in a texture's alpha.
-# It also reads the textures shipped in src/bin/Data.
+# It also reads the OZT files shipped in src/bin/Data.
 mu_add_test(
     NAME ozt_file_tests
     SOURCES
@@ -185,8 +183,6 @@ mu_add_test(
         test_ozt_file.cpp
         ${CMAKE_SOURCE_DIR}/src/source/Render/Textures/AlphaTestHoles.cpp
         ${CMAKE_SOURCE_DIR}/src/source/Render/Textures/OztFile.cpp
-    LINK_LIBS
-        SDL3::SDL3
 )
 target_compile_definitions(ozt_file_tests PRIVATE
     MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data"
@@ -206,6 +202,7 @@ mu_add_test(
     SOURCES
         test_texture_pack.cpp
         ${CMAKE_SOURCE_DIR}/src/source/Render/Textures/TexturePack.cpp
+        ${CMAKE_SOURCE_DIR}/src/source/Render/Textures/TexturePackFiles.cpp
     LINK_LIBS
         mu_test_asset_path
         mu_test_content
@@ -226,15 +223,6 @@ mu_add_test(
         ${CMAKE_SOURCE_DIR}/src/source/Render/Renderer/GpuDevice.cpp
     LINK_LIBS
         SDL3::SDL3
-)
-
-# The device's feature sets and the vertex shaders loaded on a device without clip distances.
-mu_add_test(
-    NAME gpu_device_features_tests
-    SOURCES
-        test_gpu_device_features.cpp
-    LINK_LIBS
-        MuClient
 )
 
 mu_add_test(
@@ -299,7 +287,6 @@ mu_add_test(
         ${CMAKE_SOURCE_DIR}/src/source/Render/Lighting/WorldDynamicLights.cpp
         ${CMAKE_SOURCE_DIR}/src/source/Render/Lighting/LightShadowCasters.cpp
         ${CMAKE_SOURCE_DIR}/src/source/Render/Terrain/TerrainLightGrid.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/Render/Renderer/SceneLighting.cpp
 )
 
 mu_add_test(
@@ -360,8 +347,6 @@ mu_add_test(
         test_tuning_controls.cpp
         test_tuning_session.cpp
         test_look_layers.cpp
-        test_graphics_quality.cpp
-        test_player_style.cpp
     LINK_LIBS
         MuClient
 )

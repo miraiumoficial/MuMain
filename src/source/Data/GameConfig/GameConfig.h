@@ -5,7 +5,6 @@
 #include <vector>
 #include "Core/Platform/WinCompat.h"
 #include "Data/GameConfig/GameConfigValidation.h"
-#include "Render/PostProcessing/PlayerStyle.h"
 
 class GameConfig
 {
@@ -66,11 +65,6 @@ public:
     // Connection
     std::wstring GetServerIP() const { return m_serverIP; }
     int GetServerPort() const { return m_serverPort; }
-    // The port of the chat server the friend window's chat rooms connect to.
-    int GetChatServerPort() const
-    {
-        return m_chatServerPort;
-    }
     // The WebSocket relay every connection goes through, or empty for plain TCP.
     std::wstring GetRelay() const
     {
@@ -109,22 +103,6 @@ public:
     // until something writes the setting back.
     int GetUIScalePercent() const { return m_uiScalePercent; }
     void SetUIScalePercent(int percent);
-
-    // Under how many seconds left a buff icon shows its seconds; 0 shows none ([UI] BuffCountdownSeconds).
-    int GetBuffCountdownSeconds() const
-    {
-        return m_buffCountdownSeconds;
-    }
-    void SetBuffCountdownSeconds(int seconds);
-    // Text size as a percentage of what the display's scale gives (100 = unchanged); the windows
-    // keep their size. Clamped to [CfgDefaults::CfgMinTextScalePercent,
-    // CfgDefaults::CfgMaxTextScalePercent] on load and on set. Read when the fonts are opened; the
-    // options window reopens them after a change (RefreshScaledText()).
-    int GetTextScalePercent() const
-    {
-        return m_textScalePercent;
-    }
-    void SetTextScalePercent(int percent);
 
     // Chat commands - the favourites and the named templates of the command
     // window. They belong to the installation, not to a character.
@@ -202,28 +180,6 @@ public:
     void SetLightMood(bool enabled) { m_lightMood = enabled; }
     bool GetPostProcessing() const { return m_postProcessing; }
     void SetPostProcessing(bool enabled) { m_postProcessing = enabled; }
-    bool GetBloom() const
-    {
-        return m_bloom;
-    }
-    void SetBloom(bool enabled)
-    {
-        m_bloom = enabled;
-    }
-    bool GetAmbientOcclusion() const
-    {
-        return m_ambientOcclusion;
-    }
-    void SetAmbientOcclusion(bool enabled)
-    {
-        m_ambientOcclusion = enabled;
-    }
-    // The player's style choices, each clamped to Render::PostProcessing's style steps.
-    Render::PostProcessing::PlayerStyle GetStyle() const
-    {
-        return m_style;
-    }
-    void SetStyle(const Render::PostProcessing::PlayerStyle& style);
     bool GetEnhancedMovement() const
     {
         return m_enhancedMovement;
@@ -262,18 +218,6 @@ public:
         return m_texturePack;
     }
     void SetTexturePack(const std::wstring& pack);
-
-    // The content folders read before the game's own files (CfgKeyContentMounts), as written. Read only.
-    std::wstring GetContentMounts() const
-    {
-        return m_contentMounts;
-    }
-
-    // The mount folder the editors save content to (CfgKeyContentSaveTo), as written. Read only.
-    std::wstring GetContentSaveTo() const
-    {
-        return m_contentSaveTo;
-    }
 
     // Checked means original S6 bodies; unchecked means updated bodies. Read at startup.
     bool GetUseS6PlayerModels() const
@@ -328,7 +272,6 @@ private:
 
     std::wstring m_serverIP;
     int m_serverPort;
-    int m_chatServerPort;
     std::wstring m_relay;
 
     std::wstring m_uiLocale;
@@ -336,8 +279,6 @@ private:
     std::wstring m_fontSelection;
     std::wstring m_rmlTheme;
     int m_uiScalePercent;
-    int m_buffCountdownSeconds = 0;
-    int m_textScalePercent;
     bool m_enableAnimationTaskPool;
 
     int m_zoom;
@@ -354,9 +295,6 @@ private:
     bool m_sunlight;
     bool m_lightMood;
     bool m_postProcessing;
-    bool m_bloom;
-    bool m_ambientOcclusion;
-    Render::PostProcessing::PlayerStyle m_style;
     bool m_enhancedMovement;
     std::wstring m_renderBackend;
     bool m_disableEffects;
@@ -367,8 +305,6 @@ private:
     bool m_disableBodyShadows;
     int m_fpsCap;
     std::wstring m_texturePack;
-    std::wstring m_contentMounts;
-    std::wstring m_contentSaveTo;
     bool m_useS6PlayerModels;
 
     // Every write to config.ini: one entry (a null value removes the key, a null key the section).

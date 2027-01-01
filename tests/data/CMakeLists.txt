@@ -27,7 +27,6 @@ mu_add_test(
         test_item_stats_json.cpp
         test_item_users.cpp
         test_localized_string.cpp
-        test_table_file.cpp
     LINK_LIBS
         MuClient
 )
@@ -46,13 +45,11 @@ target_compile_definitions(light_mood_data_tests PRIVATE
 )
 
 # The buffs (Data/Buffs/Buffs.json, buffs design): reader, writer, checks, the
-# table and the game's buff info. The character window's buff bonuses read the
-# hero, which needs the client globals of Winmain.cpp.
+# table and the game's buff info.
 mu_add_test(
     NAME buff_data_tests
     SOURCES
         test_buffs.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS
         MuClient
 )
@@ -60,7 +57,7 @@ target_compile_definitions(buff_data_tests PRIVATE
     MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data"
 )
 
-# The map table (Data/Maps/Maps.json), the sounds of map objects (Data/Maps/ObjectSounds.json, maps design MP1),
+# The sounds of map objects (Data/Maps/ObjectSounds.json, maps design MP1),
 # the Map Editor's Sounds tab and the warp list (Data/Maps/Warps.json) with the
 # editor's Warp List window. The tab needs the client globals of Winmain.cpp.
 mu_add_test(
@@ -68,7 +65,6 @@ mu_add_test(
     SOURCES
         test_map_object_sounds.cpp
         test_map_sounds_tab.cpp
-        test_map_table.cpp
         test_warp_list_window.cpp
         test_warp_rules.cpp
         test_warps.cpp
@@ -78,7 +74,6 @@ mu_add_test(
 )
 target_compile_definitions(map_data_tests PRIVATE
     MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data"
-    MU_MAP_TABLE_CLASSIC_BASELINE="${CMAKE_CURRENT_SOURCE_DIR}/map_table_classic_baseline.json"
 )
 
 # The code's sounds and their files (Data/Audio/SoundFiles.json): reader,
@@ -280,44 +275,6 @@ target_compile_definitions(test_item_database_files PRIVATE
     MU_TEST_CHAIN_TEXTS_BEFORE="${CMAKE_CURRENT_SOURCE_DIR}/item_chain_texts_before.json"
 )
 
-# The chaos-mix recipes (Data/Mix/MixRecipes.json): the reader, and the shipped file against legacy/mix.bmd, the file
-# it was converted from. ClientDataScope pulls in client globals defined in Winmain.cpp.
-mu_add_test(
-    NAME mix_recipe_data_tests
-    SOURCES
-        test_mix_recipes.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
-    LINK_LIBS
-        MuClient
-)
-target_compile_definitions(mix_recipe_data_tests PRIVATE
-    MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data"
-    MU_TEST_MIX_BMD="${CMAKE_CURRENT_SOURCE_DIR}/legacy/mix.bmd"
-)
-
-# The skill table (Data/Skills/Skills.json) and the master skill tree (Data/Skills/MasterSkillTree.json,
-# MasterSkillTooltips.json): their readers and writers, and the table as the game loads it against a baseline of
-# every row.
-# The loader pulls in client globals defined in Winmain.cpp.
-mu_add_test(
-    NAME skill_data_tests
-    SOURCES
-        test_master_skill_tree_json.cpp
-        test_skill_buffs.cpp
-        test_skill_damage_types.cpp
-        test_skill_database.cpp
-        test_skill_rows.cpp
-        test_skills_json.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
-    LINK_LIBS
-        MuClient
-)
-target_compile_definitions(skill_data_tests PRIVATE
-    MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data"
-    MU_SKILL_ROWS_BASELINE="${CMAKE_CURRENT_SOURCE_DIR}/baseline/SkillRows.txt"
-    MU_SKILL_BUFFS_BASELINE="${CMAKE_CURRENT_SOURCE_DIR}/baseline/SkillBuffs.txt"
-)
-
 # Animates the shipped player model the way the character pre-pass does, and
 # reads the shipped player body parts and their textures through the game's
 # loaders.
@@ -442,7 +399,7 @@ target_compile_definitions(render_style_tests PRIVATE
 # Each case of the data tests once more, with the shipped client data read from a storage of the test's own and the
 # working directory elsewhere (ClientDataScope), so a loader that goes around the content layer (Core/Content) fails
 # here. The extra argument keeps this discovery's files apart from the first one's.
-foreach(data_test IN ITEMS mix_recipe_data_tests monster_data_tests skill_data_tests test_item_database_files)
+foreach(data_test IN ITEMS monster_data_tests test_item_database_files)
     doctest_discover_tests(${data_test}
         TEST_PREFIX "content storage: "
         EXTRA_ARGS --no-version=true
@@ -459,21 +416,6 @@ endforeach()
 add_test(NAME model_files_are_readable
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tests/check_model_files.py" "${CMAKE_SOURCE_DIR}/src/bin/Data")
 
-# Every part of a shipped model is named by its default (its texture) or a role of Data/Models/PartRoles.json, never
-# by a word the look files give a meaning (docs/glb-models.md, "Part names and roles").
-add_test(NAME model_part_names_are_roles
-    COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_SOURCE_DIR}/tools/BmdToGlb/glb_parts.py" check
-        "${CMAKE_SOURCE_DIR}/src/bin/Data")
-
-# No shipped data names a mesh or a bone by number where a part or bone name stands for it on every model that uses
-# the value; the numbers kept are listed with why (tools/BmdToGlb/name_data.py report, kept_numbers.json).
-add_test(NAME data_names_meshes_and_bones_by_name
-    COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_SOURCE_DIR}/tools/BmdToGlb/name_data.py" check)
-
-# The GLB change report reads renames, added nodes and binary changes as such (tools/BmdToGlb/README.md).
-add_test(NAME glb_diff_reads_changes
-    COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_SOURCE_DIR}/tools/BmdToGlb/glb_diff.py" self-check)
-
 # The camera zoom file (Data/Camera/PlayerZoom.json).
 mu_add_test(
     NAME player_zoom_data_tests
@@ -483,19 +425,5 @@ mu_add_test(
         MuClient
 )
 target_compile_definitions(player_zoom_data_tests PRIVATE
-    MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data"
-)
-
-# The key actions file (Data/Input/KeyActions.json).
-mu_add_test(
-    NAME key_actions_data_tests
-    SOURCES
-        test_key_actions.cpp
-        UserConfigFile.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
-    LINK_LIBS
-        MuClient
-)
-target_compile_definitions(key_actions_data_tests PRIVATE
     MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data"
 )

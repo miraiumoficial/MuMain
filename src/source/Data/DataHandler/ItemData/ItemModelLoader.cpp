@@ -79,23 +79,18 @@ void AddProblem(ItemModelProblem problem)
 
 void MarkNoneBlendMeshes(int itemType, const ItemModelDefinition& model)
 {
-    BMD& bmd = ::Models[ToModelSlot(itemType)];
-    for (const Data::MeshRef& ref : model.noneBlendMeshes)
+    BMD& bmd = Models[ToModelSlot(itemType)];
+    for (const int mesh : model.noneBlendMeshes)
     {
-        const std::vector<int> meshes = bmd.MeshesOf(std::span(&ref, 1));
-        if (meshes.empty() || meshes.front() >= bmd.NumMeshs)
+        if (mesh >= bmd.NumMeshs)
         {
             ItemModelProblem problem = MakeProblem(ItemModelProblemType::NoneBlendMeshMissing, model);
-            problem.mesh = ref.number;
-            problem.name = ref.part;
+            problem.mesh = mesh;
             problem.meshCount = bmd.NumMeshs;
             AddProblem(std::move(problem));
             continue;
         }
-        for (const int mesh : meshes)
-        {
-            bmd.Meshs[mesh].NoneBlendMesh = true;
-        }
+        bmd.Meshs[mesh].NoneBlendMesh = true;
     }
 }
 
@@ -103,17 +98,15 @@ void CheckGlowMeshes(int itemType, const ItemModelDefinition& model)
 {
     const int meshCount = Models[ToModelSlot(itemType)].NumMeshs;
     GlowJson::ForEachMesh(model.glow,
-                          [&](const std::string& field, const Data::MeshRef& mesh)
+                          [&](const std::string& field, int mesh)
                           {
-                              const BMD& bmd = ::Models[ToModelSlot(itemType)];
-                              if (mesh.IsPart() ? !bmd.MeshesOfPart(mesh.part).empty() : mesh.number < meshCount)
+                              if (mesh < meshCount)
                               {
                                   return;
                               }
                               ItemModelProblem problem = MakeProblem(ItemModelProblemType::GlowMeshMissing, model);
                               problem.field = field;
-                              problem.mesh = mesh.number;
-                              problem.name = mesh.part;
+                              problem.mesh = mesh;
                               problem.meshCount = meshCount;
                               AddProblem(std::move(problem));
                           });
@@ -144,12 +137,7 @@ void CheckModel(int itemType, const ItemModelDefinition& model, const LookNames&
 // that uses the data of a shared model.
 void ApplyMaterial(int itemType, const ItemModelDefinition& model)
 {
-    BMD& bmd = Models[ToModelSlot(itemType)];
-    bmd.SpecularStrength = static_cast<float>(model.material.specular);
-    const auto toFloat = [](const std::optional<double>& value)
-    { return value ? std::optional<float>(static_cast<float>(*value)) : std::nullopt; };
-    bmd.Roughness = toFloat(model.material.roughness);
-    bmd.Metallic = toFloat(model.material.metallic);
+    Models[ToModelSlot(itemType)].SpecularStrength = static_cast<float>(model.material.specular);
 }
 
 // Opens the .bmd file into the slot; whether it was opened.
@@ -301,8 +289,6 @@ void SwapOpenedModels(int firstItemType, int secondItemType)
     gLoadData.SwapModels(firstSlot, secondSlot);
     // The material values are the model's (ApplyMaterial), so they move with it.
     std::swap(Models[firstSlot].SpecularStrength, Models[secondSlot].SpecularStrength);
-    std::swap(Models[firstSlot].Roughness, Models[secondSlot].Roughness);
-    std::swap(Models[firstSlot].Metallic, Models[secondSlot].Metallic);
 }
 
 std::vector<ItemModelProblem> ReopenModels(std::span<const int> itemTypes, const LookNames& lookNames)
@@ -374,20 +360,17 @@ void OpenPartModel(int modelType, const LookNames& lookNames)
         Models[modelType].Release();
         return;
     }
-    BMD& bmd = ::Models[modelType];
-    for (const Data::MeshRef& ref : model.noneBlendMeshes)
+    BMD& bmd = Models[modelType];
+    for (const int mesh : model.noneBlendMeshes)
     {
-        const std::vector<int> meshes = bmd.MeshesOf(std::span(&ref, 1));
-        if (meshes.empty() || meshes.front() >= bmd.NumMeshs)
-        {
-            MU_LOG_WARN(logger,
-                        "Part model {}: noneBlendMeshes names mesh {}, the model has {} meshes and no such part",
-                        model.name, ref.IsPart() ? ref.part : std::to_string(ref.number), bmd.NumMeshs);
-            continue;
-        }
-        for (const int mesh : meshes)
+        if (mesh < bmd.NumMeshs)
         {
             bmd.Meshs[mesh].NoneBlendMesh = true;
+        }
+        else
+        {
+            MU_LOG_WARN(logger, "Part model {}: noneBlendMeshes names mesh {}, the model has {}", model.name, mesh,
+                        bmd.NumMeshs);
         }
     }
     if (!part->renderStyle.empty() && !lookNames.renderStyle(part->renderStyle))

@@ -3,7 +3,6 @@
 #ifdef _EDITOR
 
 #include "SkillDataExportAsCSV.h"
-#include "Data/GameData/SkillData/SkillDatabase.h"
 #include "Data/GameData/SkillData/SkillStructs.h"
 #include "Data/GameData/SkillData/SkillFieldDefs.h"
 #include "Core/Globals/_struct.h"
@@ -15,6 +14,7 @@
 #include <string>
 
 // External references
+extern SKILL_ATTRIBUTE* SkillAttribute;
 
 // X-Macro helpers for CSV generation
 #define CSV_HEADER_SIMPLE(name, type, arraySize, width, i18nName) "," #name
@@ -49,13 +49,13 @@ bool SkillDataExportAsCSV::ExportToCsv(wchar_t* fileName)
     fprintf(csvFp, CSV_FULL_HEADER "\n");
 
     int exportedCount = 0;
-    for (int i = 0; i < g_SkillDatabase.Count(); i++)
+    for (int i = 0; i < MAX_SKILLS; i++)
     {
         // Only export skills with names
-        if (g_SkillDatabase.Get(i).Name[0] != 0)
+        if (SkillAttribute[i].Name[0] != 0)
         {
             // Convert wide char name to UTF-8 using StringUtils
-            std::string utf8Name = StringUtils::WideToNarrow(g_SkillDatabase.Get(i).Name);
+            std::string utf8Name = StringUtils::WideToNarrow(SkillAttribute[i].Name);
 
             // Escape quotes in name
             std::string escapedName;
@@ -76,7 +76,7 @@ bool SkillDataExportAsCSV::ExportToCsv(wchar_t* fileName)
             fprintf(csvFp, "%d,\"%s\"", i, escapedName.c_str());
 
             // Print all fields using X-macros
-            const SKILL_ATTRIBUTE& skill = g_SkillDatabase.Get(i);
+            SKILL_ATTRIBUTE& skill = SkillAttribute[i];
             SKILL_FIELDS_SIMPLE(CSV_PRINT_SIMPLE)
             SKILL_FIELDS_ARRAYS(CSV_PRINT_ARRAY)
             SKILL_FIELDS_AFTER_ARRAYS(CSV_PRINT_SIMPLE)

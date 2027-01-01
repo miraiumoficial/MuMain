@@ -2,8 +2,6 @@
 
 #include "stdafx.h"
 #include "Render/Terrain/TerrainFileFormat.h"
-#include "Core/Utilities/Log/MuLogger.h"
-#include "Core/Utilities/StringUtils.h"
 #include "Core/Platform/Quit.h"
 #include "Core/Content/ContentStore.h"
 #include "Data/DataHandler/DataFileIO.h"
@@ -31,7 +29,6 @@
 #include "Engine/Object/ZzzInterface.h"
 #include "Engine/Object/ItemDropModel.h"
 #include "Engine/Object/ZzzInventory.h"
-#include "UI/Inventory/ItemMng.h"
 #include "Render/Effects/ZzzEffect.h"
 #include "Scenes/SceneCore.h"
 #include "Engine/Object/ZzzOpenData.h"
@@ -628,8 +625,7 @@ bool DrawBodyByCode(const OBJECT* o, DrawLook& look, BMD* b)
     {
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
                       look.hiddenMesh);
-        b->RenderMesh(b->FindMesh("bsh02"), RENDER_TEXTURE, look.alpha, b->FindMesh("bsh02"), 1.0f, look.blendMeshU,
-                      look.blendMeshV);
+        b->RenderMesh(2, RENDER_TEXTURE, look.alpha, 2, 1.0f, look.blendMeshU, look.blendMeshV);
     }
     else if (o->Type == MODEL_MOLT)
     {
@@ -647,10 +643,10 @@ bool DrawBodyByCode(const OBJECT* o, DrawLook& look, BMD* b)
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
                       1, -1);
         // b->RenderMesh(1,RENDER_TEXTURE|RENDER_PONG|RENDER_WAVE,1.0f,look.blendMesh,look.blendMeshLight,look.blendMeshU,look.blendMeshV,look.hiddenMesh);
-        b->RenderMesh(b->FindMesh("kuo00"), RENDER_TEXTURE | RENDER_WAVE, 0.5f, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(b->FindMesh("kuo00"), RENDER_TEXTURE | RENDER_WAVE, look.alpha, look.blendMesh,
-                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(1, RENDER_TEXTURE | RENDER_WAVE, 0.5f, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(1, RENDER_TEXTURE | RENDER_WAVE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                      look.blendMeshV, look.hiddenMesh);
     }
     else if (o->Type == MODEL_MOONHARVEST_MOON)
     {
@@ -674,7 +670,7 @@ bool DrawBodyByCode(const OBJECT* o, DrawLook& look, BMD* b)
     }
     else if (o->Type == MODEL_DARK_PHEONIX)
     {
-        b->StreamMesh = static_cast<char>(b->FindMesh("magic_BB"));
+        b->StreamMesh = 0;
         Vector(1.f, 1.0f, 1.0f, b->BodyLight);
         b->RenderBody(RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                       look.blendMeshV, look.hiddenMesh, BITMAP_CHROME);
@@ -1274,20 +1270,20 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
             }
 
             Vector(1.f, 1.f, 1.f, b->BodyLight);
-            b->RenderMesh(b->FindMesh("deasuler_body"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
-                          look.blendMeshU, look.blendMeshV);
-            b->RenderMesh(b->FindMesh("deasuler_hear2"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-            b->RenderMesh(b->FindMesh("deasuler_armor"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                          look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                          look.blendMeshV);
+            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                          look.blendMeshV);
+            b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                          look.blendMeshV);
 
             if (o->CurrentAction != MONSTER01_ATTACK2 || animationFrame < 2.5f)
             {
-                b->RenderMesh(b->FindMesh("deasuler_sword"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                              look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+                b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                              look.blendMeshV);
                 Vector(0.4f, 0.5f, 1.0f, b->BodyLight);
-                b->RenderMesh(b->FindMesh("gra"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                              look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+                b->RenderMesh(4, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+                              look.blendMeshU, look.blendMeshV);
             }
         }
         else
@@ -1296,17 +1292,16 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 float fLumi = (sinf(WorldTime * 0.0015f) + 1.f) * 0.35f;
 
                 Vector(1.f, 1.f, 1.f, b->BodyLight);
-                b->RenderMesh(b->FindMesh("AssassinLeader_body"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                              look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                b->RenderMesh(b->FindMesh("AssassinLeader_alpha"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                              look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                b->RenderMesh(b->FindMesh("AssassinLeader_weapon"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                              look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+                b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                              look.blendMeshV);
+                b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                              look.blendMeshV);
+                b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                              look.blendMeshV);
 
                 Vector(fLumi, fLumi, fLumi, b->BodyLight);
-                b->RenderMesh(b->FindMesh("AssassinLeader_body"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
-                              look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV,
-                              BITMAP_ASSASSIN_EFFECT1);
+                b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+                              look.blendMeshU, look.blendMeshV, BITMAP_ASSASSIN_EFFECT1);
             }
             else if (o->Type == MODEL_RAKLION_BOSS_CRACKEFFECT)
             {
@@ -1382,17 +1377,13 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
             {
                 if (o->Type == 32)
                 {
-                    b->RenderMesh(b->FindMesh("EBuild08"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight);
-                    b->RenderMesh(b->FindMesh("EBuild0801"), RENDER_TEXTURE | RENDER_CHROME, look.alpha, look.blendMesh,
-                                  look.blendMeshLight);
-                    b->StreamMesh = static_cast<char>(b->FindMesh("EBuild0801_R"));
-                    b->RenderMesh(b->FindMesh("EBuild0801_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
-                                  look.blendMesh, look.blendMeshLight, -(int)WorldTime % 4000 * 0.00025f,
-                                  look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("EBuild0801_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
-                                  look.blendMesh, look.blendMeshLight, -(int)WorldTime % 5000 * 0.0002f,
-                                  look.blendMeshV);
+                    b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+                    b->RenderMesh(1, RENDER_TEXTURE | RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight);
+                    b->StreamMesh = 2;
+                    b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+                                  -(int)WorldTime % 4000 * 0.00025f, look.blendMeshV);
+                    b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+                                  -(int)WorldTime % 5000 * 0.0002f, look.blendMeshV);
                     b->StreamMesh = -1;
                 }
                 else if (o->Type == 39 || o->Type == 41)
@@ -1402,22 +1393,18 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 }
                 else if (o->Type == 46)
                 {
-                    b->RenderMesh(b->FindMesh("chowall04"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight);
-                    b->RenderMesh(b->FindMesh("chowallc01"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight);
-                    b->RenderMesh(b->FindMesh("chowall04_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
-                                  look.blendMesh, look.blendMeshLight);
+                    b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+                    b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+                    b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
                 }
                 else if (o->Type == 62)
                 {
-                    b->RenderMesh(b->FindMesh("drwt"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
-                    b->RenderMesh(b->FindMesh("drwt"), RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha,
-                                  look.blendMesh, look.blendMeshLight);
-                    b->RenderMesh(b->FindMesh("glass_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                    b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight);
+                    b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh,
                                   look.blendMeshLight);
-                    b->RenderMesh(b->FindMesh("drwt_R"), RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha,
-                                  look.blendMesh, look.blendMeshLight);
+                    b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
+                    b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh,
+                                  look.blendMeshLight);
                 }
                 else if (o->Type == 67)
                 {
@@ -1710,14 +1697,13 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 {
                     if (o->CurrentAction != MONSTER01_DIE)
                     {
-                        b->RenderMesh(b->FindMesh("snowmantree"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-                        b->RenderMesh(b->FindMesh("snowman"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-                        b->RenderMesh(b->FindMesh("xmaseffitemx"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-                        b->RenderMesh(b->FindMesh("snowmanwing_R"), RENDER_TEXTURE, look.alpha,
-                                      b->FindMesh("snowmanwing_R"), 0.5f, look.blendMeshU, look.blendMeshV,
+                        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                        b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                        b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, 1, 0.5f, look.blendMeshU, look.blendMeshV,
                                       look.hiddenMesh);
                     }
                 }
@@ -1758,14 +1744,13 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 }
                 else if (o->Type == MODEL_XMAS2008_SNOWMAN_NPC)
                 {
-                    b->RenderMesh(b->FindMesh("snowmantree"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-                    b->RenderMesh(b->FindMesh("snowman"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                    b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV, look.hiddenMesh);
+                    b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV, look.hiddenMesh);
                     b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                                   look.blendMeshV, look.hiddenMesh);
-                    b->RenderMesh(b->FindMesh("snowmanwing_R"), RENDER_TEXTURE, look.alpha,
-                                  b->FindMesh("snowmanwing_R"), 0.5f, look.blendMeshU, look.blendMeshV,
+                    b->RenderMesh(1, RENDER_TEXTURE, look.alpha, 1, 0.5f, look.blendMeshU, look.blendMeshV,
                                   look.hiddenMesh);
                 }
                 else if (o->Type == MODEL_XMAS2008_SANTA_NPC)
@@ -1773,11 +1758,9 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                     vec3_t vRelativePos, vWorldPos, Light;
                     Vector(0.f, 17.f, 0.f, vRelativePos);
                     Vector(1.0f, 0.4f, 0.0f, Light);
-                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Foot")], vRelativePos, vWorldPos,
-                                         true);
+                    b->TransformPosition(o->BoneTransform[53], vRelativePos, vWorldPos, true);
                     RenderAurora(BITMAP_LIGHTMARKS, RENDER_BRIGHT, vWorldPos[0], vWorldPos[1], 2.0f, 2.0f, Light);
-                    b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Foot")], vRelativePos, vWorldPos,
-                                         true);
+                    b->TransformPosition(o->BoneTransform[58], vRelativePos, vWorldPos, true);
                     RenderAurora(BITMAP_LIGHTMARKS, RENDER_BRIGHT, vWorldPos[0], vWorldPos[1], 2.0f, 2.0f, Light);
 
                     b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
@@ -1787,34 +1770,34 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 {
                     if (o->CurrentAction == MONSTER01_DIE && animationFrame >= 13)
                     {
-                        b->RenderMesh(b->FindMesh("badsanta"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_GOOD_SANTA);
-                        b->RenderMesh(b->FindMesh("badsanta_baggage"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_GOOD_SANTA_BAGGAGE);
-                        b->RenderMesh(b->FindMesh("santa_circle"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                      look.blendMeshU, look.blendMeshV, BITMAP_GOOD_SANTA);
+                        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                      look.blendMeshU, look.blendMeshV, BITMAP_GOOD_SANTA_BAGGAGE);
+                        b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
                     }
                     else if (o->CurrentAction == MONSTER01_DIE && animationFrame >= 9)
                     {
                         float fFade = (13.0f - animationFrame) / (13.0f - 9.0f);
-                        b->RenderMesh(b->FindMesh("badsanta"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_GOOD_SANTA);
-                        b->RenderMesh(b->FindMesh("badsanta_baggage"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, BITMAP_GOOD_SANTA_BAGGAGE);
-                        b->RenderMesh(b->FindMesh("santa_circle"), RENDER_TEXTURE, 1.0f - fFade, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                      look.blendMeshU, look.blendMeshV, BITMAP_GOOD_SANTA);
+                        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                      look.blendMeshU, look.blendMeshV, BITMAP_GOOD_SANTA_BAGGAGE);
+                        b->RenderMesh(2, RENDER_TEXTURE, 1.0f - fFade, look.blendMesh, look.blendMeshLight,
+                                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
 
-                        b->RenderMesh(b->FindMesh("badsanta"), RENDER_TEXTURE, fFade, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-                        b->RenderMesh(b->FindMesh("badsanta_baggage"), RENDER_TEXTURE, fFade, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                        b->RenderMesh(0, RENDER_TEXTURE, fFade, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                      look.blendMeshV, look.hiddenMesh);
+                        b->RenderMesh(1, RENDER_TEXTURE, fFade, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                      look.blendMeshV, look.hiddenMesh);
                     }
                     else
                     {
-                        b->RenderMesh(b->FindMesh("badsanta"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-                        b->RenderMesh(b->FindMesh("badsanta_baggage"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+                        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
                     }
                 }
                 else if (o->Type >= MODEL_LITTLESANTA && o->Type <= MODEL_LITTLESANTA_END)
@@ -1835,17 +1818,16 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 }
                 else if (o->Type == MODEL_DUEL_NPC_TITUS)
                 {
-                    b->RenderMesh(b->FindMesh("doorkeeper_upper"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("doorkeeper_lower"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("doorkeeper_cane"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("doorkeeper_cloth"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("doorkeeperbody_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
-                                  b->FindMesh("doorkeeperbody_R"), look.blendMeshLight, look.blendMeshU,
-                                  WorldTime * 0.0001f);
+                    b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(4, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, look.blendMeshLight,
+                                  look.blendMeshU, WorldTime * 0.0001f);
                 }
 #ifdef ASG_ADD_TIME_LIMIT_QUEST_NPC
                 else if (o->Type == MODEL_GAMBLE_NPC_MOSS || o->Type == MODEL_TIME_LIMIT_QUEST_NPC_ZAIRO)
@@ -1858,44 +1840,42 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 }
                 else if (o->Type == MODEL_DOPPELGANGER_NPC_LUGARD)
                 {
-                    b->RenderMesh(b->FindMesh("NPC_dopleganger_cloth"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("NPC_dopleganger_head"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("NPC_dopleganger_body"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("NPC_dopleganger_sward"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("NPC_dopleganger_stone"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+                    b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(4, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
                     // 날개
                     Vector(1.0f, 1.0f, 1.0f, b->BodyLight);
-                    b->RenderMesh(b->FindMesh("NPC_dopleganger_wing"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("NPC_dopleganger_wing"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
-                                  b->FindMesh("NPC_dopleganger_wing"), 0.1f, look.blendMeshU, look.blendMeshV);
+                    b->RenderMesh(5, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(5, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 5, 0.1f, look.blendMeshU,
+                                  look.blendMeshV);
                 }
                 else if (o->Type == MODEL_DOPPELGANGER_NPC_BOX || o->Type == MODEL_DOPPELGANGER_NPC_GOLDENBOX)
                 {
                     if (o->Type == MODEL_DOPPELGANGER_NPC_BOX)
                     {
-                        b->RenderMesh(b->FindMesh("ferline"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                        b->RenderMesh(b->FindMesh("boiboit"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+                        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                      look.blendMeshU, look.blendMeshV);
+                        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                      look.blendMeshU, look.blendMeshV);
                     }
                     else if (o->Type == MODEL_DOPPELGANGER_NPC_GOLDENBOX)
                     {
-                        b->RenderMesh(b->FindMesh("ferline"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV,
-                                      BITMAP_DOPPELGANGER_GOLDENBOX2);
-                        b->RenderMesh(b->FindMesh("boiboit"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV,
-                                      BITMAP_DOPPELGANGER_GOLDENBOX1);
-                        b->RenderMesh(b->FindMesh("ferline"), RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh,
-                                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                        b->RenderMesh(b->FindMesh("boiboit"), RENDER_BRIGHT | RENDER_CHROME7, 0.5f,
-                                      b->FindMesh("boiboit"), 0.3f, look.blendMeshU, look.blendMeshV);
+                        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                      look.blendMeshU, look.blendMeshV, BITMAP_DOPPELGANGER_GOLDENBOX2);
+                        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+                                      look.blendMeshU, look.blendMeshV, BITMAP_DOPPELGANGER_GOLDENBOX1);
+                        b->RenderMesh(0, RENDER_BRIGHT | RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight,
+                                      look.blendMeshU, look.blendMeshV);
+                        b->RenderMesh(1, RENDER_BRIGHT | RENDER_CHROME7, 0.5f, 1, 0.3f, look.blendMeshU,
+                                      look.blendMeshV);
                     }
                 }
                 else if (o->Type == MODEL_DOPPELGANGER_SLIME_CHIP)
@@ -1910,7 +1890,7 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                         Vector(1.0f, 0.6f, 0.9f, b->BodyLight);
                         b->RenderBody(RENDER_TEXTURE, look.alpha, -2, look.blendMeshLight, look.blendMeshU,
                                       look.blendMeshV, look.hiddenMesh);
-                        b->RenderMesh(b->FindMesh("gra"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
                                       look.blendMeshLight, look.blendMeshU, look.blendMeshV);
                     }
                     else
@@ -1920,7 +1900,7 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                         vec3_t vOriBodyLight;
                         VectorCopy(b->BodyLight, vOriBodyLight);
                         Vector(1.0f, 0.6f, 0.5f, b->BodyLight);
-                        b->RenderMesh(b->FindMesh("gra"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
+                        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
                                       look.blendMeshLight, look.blendMeshU, look.blendMeshV);
                         VectorCopy(vOriBodyLight, b->BodyLight);
                     }
@@ -1944,36 +1924,36 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 }
                 else if (o->Type == MODEL_UNITEDMARKETPLACE_RAUL)
                 {
-                    b->RenderMesh(b->FindMesh("cigraette_pipe"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("flareRed"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("tailor_body"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("tailor_heair"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("youmuk01aeff"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
-                                  look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("tailor_glasses"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("talilor_talbe_pillar"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("tailor_chair"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("mirazu01"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("sulnalbagiteam"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("xmaseffitemx"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("puckitemz"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("sulnalbagiteampeg"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("machine_of_tailor"), RENDER_TEXTURE, look.alpha, look.blendMesh,
-                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
-                    b->RenderMesh(b->FindMesh("motion_blur_r3"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha,
-                                  look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+                    b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(4, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+                                  look.blendMeshU, look.blendMeshV);
+                    b->RenderMesh(5, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(6, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(7, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(8, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(9, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(10, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(11, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(12, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(13, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                                  look.blendMeshV);
+                    b->RenderMesh(14, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+                                  look.blendMeshU, look.blendMeshV);
                 }
                 else if (o->Type == MODEL_UNITEDMARKETPLACE_JULIA)
                 {
@@ -1984,23 +1964,23 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 {
                     b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                                   look.blendMeshV, look.hiddenMesh);
-                    b->RenderMesh(b->FindMesh("seta"), RENDER_BRIGHT | RENDER_CHROME, look.alpha * 0.4f, look.blendMesh,
+                    b->RenderMesh(0, RENDER_BRIGHT | RENDER_CHROME, look.alpha * 0.4f, look.blendMesh,
                                   look.blendMeshLight, look.blendMeshU, look.blendMeshV);
                 }
                 else if (o->Type == MODEL_LUCKYITEM_NPC)
                 {
                     b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                                   look.blendMeshV, look.hiddenMesh);
-                    b->RenderMesh(b->FindMesh("LuckyNPCcape"), RENDER_BRIGHT | RENDER_CHROME, look.alpha * 0.4f,
-                                  look.blendMesh, look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+                    b->RenderMesh(0, RENDER_BRIGHT | RENDER_CHROME, look.alpha * 0.4f, look.blendMesh,
+                                  look.blendMeshLight, look.blendMeshU, look.blendMeshV);
                 }
                 else if (o->Type == MODEL_KARUTAN_NPC_VOLVO)
                 {
                     b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
                                   look.blendMeshV, look.hiddenMesh);
                     float fLumi = (sinf(WorldTime * 0.001f) + 1.0f) * 0.45f + 0.1f;
-                    b->RenderMesh(b->FindMesh("volo"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, b->FindMesh("volo"),
-                                  fLumi, look.blendMeshU, look.blendMeshV, BITMAP_VOLO_SKIN_EFFECT);
+                    b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 0, fLumi, look.blendMeshU,
+                                  look.blendMeshV, BITMAP_VOLO_SKIN_EFFECT);
                 }
                 else if (o->Type == MODEL_WOLF_HEAD_EFFECT2)
                 {
@@ -2160,17 +2140,15 @@ void Draw_RenderObject(const OBJECT* o, bool Translate, int Select, bool cloaked
                 {
                     b->BeginRender(look.alpha);
                     float Light = sinf(WorldTime * 0.002f) * 0.3f + 0.5f;
-                    b->RenderMesh(b->FindMesh("bbbb00"), RENDER_TEXTURE, look.alpha, b->FindMesh("bbbb00"), Light,
-                                  look.blendMeshU, look.blendMeshV, b->IndexTexture[6]);
+                    b->RenderMesh(0, RENDER_TEXTURE, look.alpha, 0, Light, look.blendMeshU, look.blendMeshV,
+                                  b->IndexTexture[6]);
                     float TexCoord = (float)((int)WorldTime % 100) * 0.01f;
-                    b->RenderMesh(b->FindMesh("bbbb02"), RENDER_CHROME | RENDER_BRIGHT, look.alpha,
-                                  b->FindMesh("bbbb02"), Light, look.blendMeshU, -TexCoord);
+                    b->RenderMesh(3, RENDER_CHROME | RENDER_BRIGHT, look.alpha, 3, Light, look.blendMeshU, -TexCoord);
                     b->EndRender();
                 }
                 if (o->Type == MODEL_NPC_ARCHANGEL_MESSENGER || o->Type == MODEL_NPC_ARCHANGEL)
                 {
-                    b->RenderMesh(b->FindMesh("ng01"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                                  look.blendMeshLight);
+                    b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight);
                 }
                 if (o->Type == MODEL_ARROW_TANKER_HIT || o->Type == MODEL_ARROW_TANKER)
                 {
@@ -2321,13 +2299,13 @@ void UpdateRenderObjectEffects(OBJECT* o)
         vec3_t Position, Light, p, Angle;
         Vector(0.4f, 0.2f, 0.4f, Light);
         Vector(30.f, 40.f, 0.f, p);
-        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Pelvis")], p, Position);
+        b->TransformPosition(o->BoneTransform[3], p, Position);
 
         VectorAdd(Position, o->Position, Position);
         CreateSprite(BITMAP_LIGHT, Position, Luminosity + 3.5f, Light, o, 50.f);
 
         Vector(0.f, 0.f, 0.f, p);
-        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Thigh")], p, Position);
+        b->TransformPosition(o->BoneTransform[21], p, Position);
         VectorAdd(Position, o->Position, Position);
         CreateSprite(BITMAP_LIGHT, Position, Luminosity + 3.5f, Light, o, 50.f);
 
@@ -2394,11 +2372,11 @@ void UpdateRenderObjectEffects(OBJECT* o)
         Vector(0.f, 0.f, 0.f, vRelativePos);
         Vector(0.8f, 0.8f, 0.9f, Light);
 
-        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Head")], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[7], vRelativePos, vWorldPos, true);
         CreateSprite(BITMAP_LIGHT, vWorldPos, 6.0f, Light, o);
         CreateSprite(BITMAP_LIGHT, vWorldPos, 4.0f, Light, o);
 
-        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone20")], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[34], vRelativePos, vWorldPos, true);
         CreateParticleFpsChecked(BITMAP_SHINY, vWorldPos, o->Angle, Light, 7);
         Vector(1.0f, 0.8f, 0.2f, Light);
         CreateSprite(BITMAP_LIGHT, vWorldPos, 2.0f, Light, o);
@@ -2969,7 +2947,7 @@ void UpdateRenderObjectEffects(OBJECT* o)
             Vector(0.f, 0.f, 0.f, vRelativePos);
             vRelativePos[0] = -5 + (Random::Rand() % 1000 - 500) * 0.01f;
             vRelativePos[1] = (Random::Rand() % 300 - 150) * 0.01f;
-            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone43")], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[127], vRelativePos, vWorldPos, true);
             CreateParticle(BITMAP_LIGHT, vWorldPos, o->Angle, Light, 13, fScale, o);
             CreateParticle(BITMAP_LIGHT, vWorldPos, o->Angle, Light, 12, fScale * 0.1f, o);
         }
@@ -2977,7 +2955,7 @@ void UpdateRenderObjectEffects(OBJECT* o)
         Vector(0.f, 0.f, 0.f, vRelativePos);
         Vector(0.f, 0.f, 0.f, vWorldPos);
         Vector(1.0f, 1.0f, 1.0f, Light);
-        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone10")], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[71], vRelativePos, vWorldPos, true);
         CreateSprite(BITMAP_LIGHT, vWorldPos, 3.0f, Light, o);
 
         vec3_t vLight;
@@ -3901,8 +3879,7 @@ void CullObjects()
 
                                     MarkDrawn(o);
                                 }
-                                else if (TestFrustrum2D(o->Position[0] * 0.01f, o->Position[1] * 0.01f, -500.f) &&
-                                         fDistance < fDis && o->Type < MAX_WORLD_OBJECTS)
+                                else if (TestFrustrum2D(o->Position[0] * 0.01f, o->Position[1] * 0.01f, -500.f) && fDistance < fDis && o->Type <= MAX_WORLD_OBJECTS)
                                 {
                                     if (o->AlphaTarget < 1.0f)
                                         o->AlphaTarget += 0.03f * FPS_ANIMATION_FACTOR;
@@ -5620,25 +5597,10 @@ int OpenObjectsEnc(wchar_t* FileName)
         return (-1);
     }
 
-    // A record of a type past the map's object types would make an object of a model that is not the map's.
-    const int objectTypes = gMapManager.GetObjectTypes(gMapManager.WorldActive);
-    std::vector<int> typesPast;
-    const std::vector<std::size_t> records = Render::Terrain::FileFormat::MapObjectRecords(
-        {Data + HeaderSize, static_cast<std::size_t>(Count) * RecordSize}, RecordSize, objectTypes, typesPast);
-    if (!typesPast.empty())
+    g_iTotalObj = Count;
+    for (int i = 0; i < Count; i++)
     {
-        std::string types;
-        for (const int type : typesPast)
-            types += (types.empty() ? "" : ", ") + std::to_string(type);
-        MU_LOG_WARN(
-            mu::log::Get("data"),
-            "{}: {} objects of types {} left out: the map has {} object types (objectTypes, Data/Maps/Maps.json)",
-            StringUtils::WideToNarrow(FileName), Count - static_cast<int>(records.size()), types, objectTypes);
-    }
-    g_iTotalObj = static_cast<int>(records.size());
-    for (const std::size_t record : records)
-    {
-        CreateObjectFromRecord(Data + HeaderSize + record);
+        CreateObjectFromRecord(Data + HeaderSize + i * RecordSize);
     }
 
     return iMapNumber;
@@ -5835,8 +5797,6 @@ void CreateItemDrop(ITEM_t* ip, ItemCreationParams params, vec3_t position, bool
     n->AncientDiscriminator = params.AncientDiscriminator;
     n->AncientBonusOption = params.AncientBonusOption;
     n->option_380 = params.HasGuardianOption;
-    // The drop's slot is reused, so every field is set, the sockets too (the MU Helper filters by their count).
-    ApplySocketParameters(*n, params);
 
     if (isFreshDrop)
     {
@@ -7443,26 +7403,26 @@ void RenderPartObjectEdge(BMD* b, const OBJECT* o, int Flag, bool Translate, flo
     }
     else if (o->Type == MODEL_PERSONA)
     {
-        b->RenderMesh(b->FindMesh("prsona_02"), Flag, drawn.alpha, drawn.blendMesh, drawn.blendMeshLight,
-                      drawn.blendMeshU, drawn.blendMeshV, drawn.hiddenMesh);
-        b->RenderMesh(b->FindMesh("prsonas"), Flag, drawn.alpha, drawn.blendMesh, drawn.blendMeshLight,
-                      drawn.blendMeshU, drawn.blendMeshV, drawn.hiddenMesh);
+        b->RenderMesh(0, Flag, drawn.alpha, drawn.blendMesh, drawn.blendMeshLight, drawn.blendMeshU, drawn.blendMeshV,
+                      drawn.hiddenMesh);
+        b->RenderMesh(1, Flag, drawn.alpha, drawn.blendMesh, drawn.blendMeshLight, drawn.blendMeshU, drawn.blendMeshV,
+                      drawn.hiddenMesh);
     }
     else if (o->Type == MODEL_DREADFEAR)
     {
-        b->RenderMesh(b->FindMesh("anacondasword"), Flag, drawn.alpha, drawn.blendMesh, drawn.blendMeshLight,
-                      drawn.blendMeshU, drawn.blendMeshV, drawn.hiddenMesh);
-        b->RenderMesh(b->FindMesh("anaconda"), Flag, drawn.alpha, drawn.blendMesh, drawn.blendMeshLight,
-                      drawn.blendMeshU, drawn.blendMeshV, drawn.hiddenMesh);
+        b->RenderMesh(0, Flag, drawn.alpha, drawn.blendMesh, drawn.blendMeshLight, drawn.blendMeshU, drawn.blendMeshV,
+                      drawn.hiddenMesh);
+        b->RenderMesh(1, Flag, drawn.alpha, drawn.blendMesh, drawn.blendMeshLight, drawn.blendMeshU, drawn.blendMeshV,
+                      drawn.hiddenMesh);
     }
     else if (o->Type == MODEL_DARK_SKULL_SOLDIER_5)
     {
-        b->RenderMesh(b->FindMesh("nightmaresward"), Flag, drawn.alpha, drawn.blendMesh, drawn.blendMeshLight,
-                      drawn.blendMeshU, drawn.blendMeshV, drawn.hiddenMesh);
-        b->RenderMesh(b->FindMesh("nightmare_body01"), Flag, drawn.alpha, drawn.blendMesh, drawn.blendMeshLight,
-                      drawn.blendMeshU, drawn.blendMeshV, drawn.hiddenMesh);
-        b->RenderMesh(b->FindMesh("nightmare_body02"), Flag, drawn.alpha, drawn.blendMesh, drawn.blendMeshLight,
-                      drawn.blendMeshU, drawn.blendMeshV, drawn.hiddenMesh);
+        b->RenderMesh(0, Flag, drawn.alpha, drawn.blendMesh, drawn.blendMeshLight, drawn.blendMeshU, drawn.blendMeshV,
+                      drawn.hiddenMesh);
+        b->RenderMesh(2, Flag, drawn.alpha, drawn.blendMesh, drawn.blendMeshLight, drawn.blendMeshU, drawn.blendMeshV,
+                      drawn.hiddenMesh);
+        b->RenderMesh(3, Flag, drawn.alpha, drawn.blendMesh, drawn.blendMeshLight, drawn.blendMeshU, drawn.blendMeshV,
+                      drawn.hiddenMesh);
     }
     else
     {

@@ -2,8 +2,6 @@
 
 #include "doctest.h"
 
-#include "../render/GameModelFile.h"
-
 #include "TestModelSlots.h"
 
 #include "Engine/Object/CharacterAttachments.h"
@@ -46,7 +44,7 @@ TEST_CASE("Character bones from the pre-pass do not depend on the model's last d
     TestModelSlots slots;
     BMD& model = Models[MODEL_PLAYER];
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(OpenGameModelFile(model, folder, L"player"));
+    REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
     REQUIRE(model.NumBones > 0);
 
     static float nearBones[MAX_BONES][3][4];
@@ -81,7 +79,7 @@ TEST_CASE("The pre-pass animates characters at render's height, not one an item 
     TestModelSlots slots;
     BMD& model = Models[MODEL_PLAYER];
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(OpenGameModelFile(model, folder, L"player"));
+    REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
 
     // The root height applies only to actions that lock positions.
     int lockedAction = -1;
@@ -115,7 +113,7 @@ TEST_CASE("A character's pose stays current until its animation state changes [d
     TestModelSlots slots;
     BMD& model = Models[MODEL_PLAYER];
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(OpenGameModelFile(model, folder, L"player"));
+    REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
 
     static float bones[MAX_BONES][3][4];
     OBJECT o;
@@ -147,7 +145,7 @@ TEST_CASE("A draw reuses the pose the update built, and poses a change into bone
     TestModelSlots slots;
     BMD& model = Models[MODEL_PLAYER];
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(OpenGameModelFile(model, folder, L"player"));
+    REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
 
     static float bones[MAX_BONES][3][4];
     static float fresh[MAX_BONES][3][4];
@@ -188,9 +186,9 @@ TEST_CASE("A draw's outlines, guild mark and Christmas copies use the pose its b
     TestModelSlots slots;
     BMD& model = Models[MODEL_PLAYER];
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(OpenGameModelFile(model, folder, L"player"));
+    REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
     // The skeleton has no meshes; a body part drawn on it does.
-    REQUIRE(OpenGameModelFile(Models[MODEL_BODY_ARMOR], folder, L"ArmorClass01"));
+    REQUIRE(Models[MODEL_BODY_ARMOR].Open2(folder.c_str(), L"ArmorClass01.bmd"));
 
     static float bones[MAX_BONES][3][4];
     const auto c = std::make_unique<CHARACTER>();
@@ -236,7 +234,7 @@ TEST_CASE("The pre-pass leaves a current pose alone [data][animation]")
     TestModelSlots slots;
     BMD& model = Models[MODEL_PLAYER];
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(OpenGameModelFile(model, folder, L"player"));
+    REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
 
     static float bones[MAX_BONES][3][4];
     OBJECT o;
@@ -256,7 +254,7 @@ TEST_CASE("A map object gets its own world-space pose when its effects read it [
     TestModelSlots slots;
     BMD& model = Models[MODEL_PLAYER];
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(OpenGameModelFile(model, folder, L"player"));
+    REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
 
     static float fresh[MAX_BONES][3][4];
     OBJECT o;
@@ -312,7 +310,7 @@ TEST_CASE("A preview's update poses it before its effects read the pose, with no
     TestModelSlots slots;
     BMD& model = Models[MODEL_PLAYER];
     const std::wstring folder = PlayerFolder.wstring() + L"/";
-    REQUIRE(OpenGameModelFile(model, folder, L"player"));
+    REQUIRE(model.Open2(folder.c_str(), L"player.bmd"));
     REQUIRE(model.NumBones > 34);
 
     static float bones[MAX_BONES][3][4];
@@ -357,35 +355,4 @@ TEST_CASE("A preview's update poses it before its effects read the pose, with no
     for (int i = 0; i < MAX_SPRITES; ++i)
         Sprites[i].Live = false;
     o.BoneTransform = nullptr;
-}
-
-TEST_CASE("An Illusion Temple team skin hides wings and capes but keeps weapons and shields [data][characters]")
-{
-    for (const int skin : {static_cast<int>(MODEL_CURSEDTEMPLE_ALLIED_PLAYER),
-                           static_cast<int>(MODEL_CURSEDTEMPLE_ILLUSION_PLAYER)})
-    {
-        CAPTURE(skin);
-        const auto c = std::make_unique<CHARACTER>();
-        c->Object.SubType = skin;
-
-        CHECK_FALSE(HidesLinkedPart(c.get(), MODEL_SWORD));
-        CHECK_FALSE(HidesLinkedPart(c.get(), MODEL_BOW + 1));
-        CHECK_FALSE(HidesLinkedPart(c.get(), MODEL_STAFF));
-        CHECK_FALSE(HidesLinkedPart(c.get(), MODEL_SHIELD));
-
-        CHECK(HidesLinkedPart(c.get(), MODEL_WINGS_OF_ELF));
-        CHECK(HidesLinkedPart(c.get(), MODEL_WING_OF_STORM));
-        CHECK(HidesLinkedPart(c.get(), MODEL_CAPE_OF_FIGHTER));
-        for (int small = MODEL_SMALL_CAPE_OF_LORD; small <= MODEL_LITTLE_WARRIORS_CLOAK; ++small)
-        {
-            CHECK(HidesLinkedPart(c.get(), small));
-        }
-        CHECK_FALSE(HidesLinkedPart(c.get(), MODEL_PACKED_JEWEL_OF_LIFE));
-    }
-
-    // Outside the temple the same parts are drawn.
-    const auto c = std::make_unique<CHARACTER>();
-    c->Object.SubType = MODEL_BODY_ARMOR;
-    CHECK_FALSE(HidesLinkedPart(c.get(), MODEL_WINGS_OF_ELF));
-    CHECK_FALSE(HidesLinkedPart(c.get(), MODEL_SWORD));
 }

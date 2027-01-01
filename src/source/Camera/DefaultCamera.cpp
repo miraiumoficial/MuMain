@@ -580,7 +580,7 @@ void DefaultCamera::CalculateCameraPosition()
 
     if (SceneFlag == MAIN_SCENE)
     {
-        m_State.GetFocus(Hero->Object.Position, Position);
+        g_pCatapultWindow->GetCameraPos(Position);
     }
 
     if (g_Direction.IsDirection() && !g_Direction.m_bDownHero)
@@ -975,9 +975,8 @@ bool DefaultCamera::NeedsFrustumUpdate() const
         return true;
     }
 
-    // The cache stores the configured plane used for rendering and culling,
-    // not the temporary ViewFar used when positioning the camera.
-    if (fabs(m_Config.farPlane - m_FrustumCache.ViewFar) > EPSILON)
+    // Check ViewFar change
+    if (fabs(m_State.ViewFar - m_FrustumCache.ViewFar) > EPSILON)
     {
         return true;
     }

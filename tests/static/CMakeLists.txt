@@ -54,33 +54,8 @@ add_test(NAME content_io_goes_through_the_content_layer
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_content_io.py" "${MU_REPO_ROOT}")
 add_test(NAME content_io_check_fixtures
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_content_io.py")
-# An override in src/bin/Override is recorded against the shipped file it replaces, so a change to that file is noticed.
-add_test(NAME overrides_match_their_shipped_files
-    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_override_bases.py" "${MU_REPO_ROOT}")
-add_test(NAME override_bases_check_fixtures
-    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_override_bases.py")
-# Every effect type case and every effect spawn of the code has a ledger row; a place that leaves the code names
-# what replaced it (an effect system, a cue, a hook) or why it went.
-add_test(NAME effect_ledger_accounts_for_every_place
-    COMMAND "${Python3_EXECUTABLE}" -I "${MU_REPO_ROOT}/tools/effects/effect_ledger.py" check)
-add_test(NAME effect_ledger_check_fixtures
-    COMMAND "${Python3_EXECUTABLE}" -I "${MU_TESTS}/effects/ledger/test_effect_ledger.py")
-# Code names a model's bones and parts; the baseline holds the bone and mesh numbers still to name, and only goes down.
-add_test(NAME model_index_literals_only_go_down
-    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_model_index_literals.py" "${MU_REPO_ROOT}")
-add_test(NAME model_index_literals_check_fixtures
-    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_model_index_literals.py")
 add_test(NAME model_files_check_fixtures
     COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/test_check_model_files.py")
-# What the BMD converter writes under GLB conventions 1 and 2 (tools/BmdToGlb/FORMAT.md).
-add_test(NAME bmd_to_glb_conventions
-    COMMAND "${Python3_EXECUTABLE}" -I "${MU_TESTS}/test_bmd_to_glb_conventions.py")
-# A map's object types are its objectTypes (Data/Maps/Maps.json) under MAX_WORLD_OBJECTS, never a literal 159/160.
-add_test(NAME object_types_not_bounded_by_literals
-    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_object_type_bounds.py" "${MU_REPO_ROOT}")
-# A cell's grass texture comes from MapGrassTexture, so a tile id past the grass range draws no grass.
-add_test(NAME map_grass_texture_in_range
-    COMMAND "${Python3_EXECUTABLE}" "${MU_TESTS}/check_map_grass_bounds.py" "${MU_REPO_ROOT}")
 
 # The network library's exports are all resolved at startup, and its headers stay free of platform code.
 add_test(NAME network_bridge_exports_listed_and_headers_platform_free
@@ -138,10 +113,6 @@ add_test(
     COMMAND "${CMAKE_COMMAND}"
         "-DSOURCE_DIR=${MU_SOURCE}"
         -P "${MU_TESTS}/platform/test_ac_std3_no_raw_imm.cmake"
-)
-add_test(
-    NAME shader_variants
-    COMMAND "${CMAKE_COMMAND}" -P "${MU_TESTS}/test_shader_variants.cmake"
 )
 add_test(
     NAME copy_runtime_assets
@@ -205,20 +176,6 @@ add_test(
     COMMAND "${CMAKE_COMMAND}"
         "-DMU_RENDERER_SOURCE=${MU_SOURCE}/Render/Renderer/MuRendererSDLGpu.cpp"
         -P "${MU_TESTS}/render/test_pipeline_fail_fast.cmake"
-)
-add_test(
-    NAME noclip_shader_copies_contract
-    COMMAND "${CMAKE_COMMAND}"
-        "-DMU_SHADER_DIR=${MU_REPO_ROOT}/src/shaders"
-        "-DMU_DEVICE_SOURCE=${MU_SOURCE}/Render/Renderer/GpuDeviceFeatures.cpp"
-        "-DMU_BLOB_LIST=${MU_REPO_ROOT}/cmake/ValidateShaderBlobs.cmake"
-        -P "${MU_TESTS}/render/test_noclip_shader_copies.cmake"
-)
-add_test(
-    NAME post_shaders_explicit_level_contract
-    COMMAND "${CMAKE_COMMAND}"
-        "-DMU_SHADER_DIR=${MU_REPO_ROOT}/src/shaders"
-        -P "${MU_TESTS}/render/test_post_shaders_explicit_level.cmake"
 )
 add_test(
     NAME d3d12_culling_diagnostic_contract

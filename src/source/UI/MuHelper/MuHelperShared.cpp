@@ -4,8 +4,6 @@
 #include "Core/Globals/_enum.h"
 #include "Engine/Object/ZzzInfomation.h"
 #include "UI/HUD/Skills/SkillIconAtlas.h"
-#include "UI/HUD/Skills/SkillRowIcon.h"
-#include "Data/GameData/SkillData/SkillDatabase.h"
 
 #include <cwchar>
 
@@ -81,11 +79,13 @@ namespace UI::MuHelper
 
     std::string SkillIconDecorator(int skillType)
     {
-        if (skillType <= 0 || g_SkillDatabase.Find(skillType) == nullptr)
+        if (skillType <= 0 || SkillAttribute == nullptr)
             return "none";
 
-        const std::string sprite = UI::Skills::Icon::IconSpriteName(
-            UI::Skills::Icon::ResolveRowIcon(skillType, g_SkillDatabase.Get(skillType)));
+        const std::string sprite = UI::Skills::Icon::IconSpriteName(UI::Skills::Icon::ResolveSkillIcon(
+            { .skillType = skillType,
+              .skillUseType = SkillAttribute[skillType].SkillUseType,
+              .magicIcon = SkillAttribute[skillType].Magic_Icon }));
         return sprite.empty() ? std::string("none") : "image(" + sprite + ")";
     }
 }

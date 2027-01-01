@@ -1,0 +1,144 @@
+#janela-teleporte { font-family: "token(font-body)"; }
+/* Caixa do Teleporte do MU Antiga Forja — tema escuro (padrão, igual ao Banco de Joias) (RmlUi).
+   Mesmo padrão visual da janela do Banco de Joias: janela de 340dp,
+   título centrado com X no canto, botões grandes de cidade.
+   Na integração, trocar font-family pela fonte do tema atual do
+   cliente, igual foi feito no Banco de Joias nos três temas.
+   Os três arquivos de tema têm o layout idêntico; só as cores mudam. */
+
+body {
+	font-family: "token(font-body)";
+	font-size: 13dp;
+	color: #e8dcc0;
+}
+
+#janela-teleporte {
+	position: absolute;
+	left: 40%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	pointer-events: auto;
+	width: 340dp;
+	padding: 8dp 14dp 10dp 14dp;
+	background-color: #141210;
+	border: 3dp #3d3830;
+	border-radius: 8dp;
+}
+
+#titulo-barra {
+	display: block;
+	padding: 2dp 0dp 8dp 0dp;
+	border-bottom: 1dp #4a4234;
+	text-align: center;
+}
+
+#titulo {
+	font-size: 17dp;
+	font-weight: bold;
+	color: #d8b25c;
+}
+
+#botao-fechar {
+	float: right;
+	width: 26dp;
+	height: 24dp;
+	background-color: #6b4d12;
+	border: 1dp #d8b25c;
+	border-radius: 12dp;
+	color: #ffe9a8;
+	font-weight: bold;
+}
+
+#botao-fechar:hover {
+	background-color: #8a6418;
+}
+
+#pergunta {
+	padding: 10dp 0dp 8dp 0dp;
+	text-align: center;
+	font-weight: bold;
+	color: #b8a888;
+}
+
+#cidades {
+	display: block;
+}
+
+.botao-cidade {
+	display: block;
+	width: 100%;
+	height: 44dp;
+	margin-bottom: 6dp;
+	padding: 0dp 12dp;
+	background-color: #26221c;
+	border: 1dp #57492e;
+	border-radius: 4dp;
+	color: #e8dcc0;
+	text-align: left;
+}
+
+.botao-cidade:hover {
+	background-color: #3d3423;
+	color: #ffffff;
+}
+
+.botao-cidade:active {
+	background-color: #57492e;
+}
+
+.botao-cidade:disabled {
+	background-color: #1d1a16;
+	color: #6b5d45;
+	border: 1dp #4a4234;
+}
+
+.icone-cidade {
+	display: inline-block;
+	width: 30dp;
+	font-size: 22dp;
+	text-align: center;
+	vertical-align: middle;
+}
+
+.icone-cidade.lorencia { color: #f2d06b; }
+.icone-cidade.noria    { color: #7affd4; }
+.icone-cidade.elbeland { color: #b07fe8; }
+
+.nome-cidade {
+	display: inline-block;
+	font-size: 16dp;
+	font-weight: bold;
+	vertical-align: middle;
+}
+
+#rodape {
+	display: block;
+	padding-top: 4dp;
+	text-align: center;
+}
+
+#botao-cancelar {
+	height: 26dp;
+	padding: 0dp 18dp;
+	background-color: #26221c;
+	border: 1dp #57492e;
+	border-radius: 3dp;
+	color: #b8a888;
+	font-size: 12dp;
+}
+
+#botao-cancelar:hover {
+	background-color: #3d3423;
+	color: #ffffff;
+}
+
+#mensagem {
+	min-height: 18dp;
+	padding-top: 6dp;
+	text-align: center;
+	font-weight: bold;
+	color: #f2c94c;
+}
+
+#mensagem.erro { color: #ff7a7a; }
+#mensagem.sucesso { color: #9fe870; }

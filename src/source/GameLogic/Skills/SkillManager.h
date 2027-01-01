@@ -5,7 +5,6 @@
 #include "Core/Globals/_enum.h"
 
 #include <map>
-#include <vector>
 
 // The skill each strengthened, proficiency or mastery skill builds on.
 extern const std::map<ActionSkillType, ActionSkillType> SKILL_REPLACEMENTS;
@@ -15,11 +14,11 @@ typedef struct DemendConditionInfo
     WORD SkillType;
     wchar_t SkillName[100];
     WORD SkillLevel;
-    int SkillStrength;
-    int SkillDexterity;
-    int SkillVitality;
-    int SkillEnergy;
-    int SkillCharisma;
+    WORD SkillStrength;
+    WORD SkillDexterity;
+    WORD SkillVitality;
+    WORD SkillEnergy;
+    WORD SkillCharisma;
 
     DemendConditionInfo() : SkillType(0), SkillLevel(0), SkillStrength(0),
         SkillDexterity(0), SkillVitality(0), SkillEnergy(0), SkillCharisma(0)
@@ -64,8 +63,7 @@ private:
     void RebuildSkillAttributeRequirementsCache();
 
     bool m_bSkillAttributeRequirementsCacheDirty;
-    // By skill number, as many as the skill table has.
-    std::vector<bool> m_aSkillAttributeRequirementsMet;
+    bool m_aSkillAttributeRequirementsMet[MAX_SKILLS];
 };
 
 extern CSkillManager gSkillManager;

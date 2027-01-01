@@ -1,10 +1,8 @@
 
 #include "stdafx.h"
-#include "Core/Input/KeyBindings.h"
 #include "UI/Scaling/UITransform.h"
 #include "UI/Chat/Chat.h"
 #include "UI/Character/NameWindow.h"
-#include "UI/Core/UiExtension.h"
 #include "Render/Models/ZzzBMD.h"
 #include "Engine/Object/ZzzObject.h"
 #include "Engine/Object/ZzzCharacter.h"
@@ -128,19 +126,14 @@ bool mu::ui::window::CNameWindow::UpdateMouseEvent()
     return true;
 }
 
-void mu::ui::window::CNameWindow::ToggleItemNames()
-{
-    m_bShowItemName = !m_bShowItemName;
-}
-
 bool mu::ui::window::CNameWindow::UpdateKeyEvent()
 {
-    if (Core::Input::IsActionPressed(Core::Input::KeyAction::ItemNames))
+    if (mu::ui::window::IsPress(VK_MENU) == true)
     {
-        ToggleItemNames();
+        m_bShowItemName = !m_bShowItemName;
     }
 
-    if (Core::Input::IsActionPressed(Core::Input::KeyAction::MonsterHealthBars))
+    if (mu::ui::window::IsPress(VK_F8) == true)
     {
         m_bShowMonsterHealthBar = !m_bShowMonsterHealthBar;
     }
@@ -279,7 +272,7 @@ void mu::ui::window::CNameWindow::RenderName()
     if (SelectedNpc == -1 && SelectedCharacter != -1)
     {
         const CHARACTER* c = &CharactersClient[SelectedCharacter];
-        if (c->Object.Kind == KIND_MONSTER && mu::ui::ShowsSelectedMonsterNameFor(mu::ui::UiExtensions()))
+        if (c->Object.Kind == KIND_MONSTER)
         {
             g_pRenderText->SetTextColor(255, 230, 200, 255);
             g_pRenderText->SetBgColor(100, 0, 0, 255);
@@ -300,7 +293,7 @@ void mu::ui::window::CNameWindow::RenderName()
             RenderItemName(SelectedItem, &Items[SelectedItem].Object, &Items[SelectedItem].Item, false);
     }
 
-    if (m_bShowItemName || Core::Input::IsActionDown(Core::Input::KeyAction::ItemNames))
+    if (m_bShowItemName || mu::ui::window::IsRepeat(VK_MENU))
     {
 #ifdef _EDITOR
         bool renderLabels = DevEditor_ShouldRenderItemLabels();

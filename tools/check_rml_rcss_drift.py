@@ -10,10 +10,6 @@ callbacks are checked per view and theme (a view may own several documents).
 Fields are checked across the model's document/theme variants so alternative
 readouts remain legal. Deliberately unused offered fields need a source comment:
     // rml-contract-unused: field_name: reason
-Such an exception turns stale only when a shipped theme reads the field: a theme
-kept outside the shipped set (theme.ini [Meta] Shipped=0) may read it. Any theme's
-reading a field still counts as a use, so a field only such a theme reads needs no
-exception in a tree that holds that theme.
 Comments and string constants in expressions do not satisfy a contract.
 
 This is a source guard, not a C++ or RML interpreter. Dynamic ids, selector-based
@@ -31,7 +27,7 @@ import sys
 
 sys.dont_write_bytecode = True
 from rml_contract_sources import discover_contracts
-from rml_theme_inheritance import is_shipped, resolve_file, resolve_virtual, theme_chain
+from rml_theme_inheritance import resolve_file, resolve_virtual, theme_chain
 
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -67,19 +63,11 @@ def linked_documents(entry, resolve_dir, chain=None):
     return "\n".join(texts), paths
 
 
-def theme_directories(asset_root):
+def theme_documents(asset_root, document):
     themes = asset_root / "themes"
     directories = sorted(p for p in themes.iterdir() if p.is_dir()) if themes.is_dir() else []
-    return directories or [asset_root]
-
-
-def shipped_themes(asset_root):
-    return {directory.name for directory in theme_directories(asset_root)
-            if directory == asset_root or is_shipped(directory)}
-
-
-def theme_documents(asset_root, document):
-    directories = theme_directories(asset_root)
+    if not directories:
+        directories = [asset_root]
     variants = {}
     for directory in directories:
         chain = theme_chain(directory) if directory != asset_root else [directory]
@@ -152,7 +140,7 @@ def check_ids(theme, document, ids, markup):
     return errors
 
 
-def check_fields(group, all_symbols, shipped_symbols, exceptions, label):
+def check_fields(group, all_symbols, exceptions, label):
     errors = []
     allowed = {field: reason for contract in group["contracts"]
                for field, reason in contract_exceptions(contract, exceptions).items()}
@@ -160,23 +148,21 @@ def check_fields(group, all_symbols, shipped_symbols, exceptions, label):
         errors.append(f"({label}): field '{name}' is referenced by no theme; document intentional non-use in its source")
     for name in sorted(allowed.keys() - group["fields"]):
         errors.append(f"({label}): unused-field exception '{name}' has no discovered binding")
-    for name in sorted(allowed.keys() & shipped_symbols):
+    for name in sorted(allowed.keys() & all_symbols):
         errors.append(f"({label}): unused-field exception '{name}' is stale (markup uses it)")
     return errors
 
 
-def check_group(group, documents, exceptions, shipped):
+def check_group(group, documents, exceptions):
     errors = []
     label = ", ".join(sorted(group["ids"]))
-    all_symbols, shipped_symbols = set(), set()
+    all_symbols = set()
     themes = next(iter(documents.values())).keys()
     for theme in themes:
         theme_callbacks = set()
         for document, ids in group["ids"].items():
             markup = documents[document][theme]
             all_symbols.update(markup["symbols"])
-            if theme in shipped:
-                shipped_symbols.update(markup["symbols"])
             theme_callbacks.update(markup["callbacks"])
             errors.extend(check_ids(theme, document, ids, markup))
         optional_callbacks = {name for document in group["ids"]
@@ -185,7 +171,7 @@ def check_group(group, documents, exceptions, shipped):
             errors.append(f"{theme}/({label}): missing required callback '{name}'")
         for name in sorted(optional_callbacks - group["callbacks"] | optional_callbacks & theme_callbacks):
             errors.append(f"{theme}/({label}): stale optional-callback exception '{name}'")
-    errors.extend(check_fields(group, all_symbols, shipped_symbols, exceptions, label))
+    errors.extend(check_fields(group, all_symbols, exceptions, label))
     return errors
 
 
@@ -218,10 +204,9 @@ def check_contracts(source_root, asset_root, review=False):
             files.update(paths)
             variants += 1
     exceptions = unused_fields(source_root)
-    shipped = shipped_themes(asset_root)
     errors = []
     for group in groups:
-        errors.extend(check_group(group, documents, exceptions, shipped))
+        errors.extend(check_group(group, documents, exceptions))
         if review:
             review_group(group, exceptions)
     return errors, len(names), variants, len(files)

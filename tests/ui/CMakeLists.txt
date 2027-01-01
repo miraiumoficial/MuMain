@@ -12,7 +12,6 @@ mu_add_test(
         test_map_name.cpp
         test_map_name_ornament.cpp
         test_text_fit.cpp
-        test_text_size_fit.cpp
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS MuClient Freetype::Freetype mu_test_rml_layout_fixture
 )
@@ -24,15 +23,6 @@ target_compile_definitions(map_name_tests PRIVATE
 )
 # GCC 13 reports a -Wstringop-overflow false positive in it with the precompiled header.
 mu_allow_gcc13_stringop_overflow(map_name_tests test_map_name.cpp)
-
-# Where the potions and other carried items are looked for: the main grid, then the unlocked extension pages.
-mu_add_test(
-    NAME carried_items_tests
-    SOURCES
-        test_carried_items.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
-    LINK_LIBS MuClient
-)
 
 mu_add_test(
     NAME held_item_update_tests
@@ -84,13 +74,6 @@ mu_add_test(
 )
 
 mu_add_test(
-    NAME trade_change_warning_tests
-    SOURCES
-        test_trade_change_warning.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/GameLogic/Items/TradeChangeWarning.cpp
-)
-
-mu_add_test(
     NAME jewel_unmix_selection_tests
     SOURCES
         test_jewel_unmix_selection.cpp
@@ -130,15 +113,6 @@ mu_add_test(
     SOURCES
         test_item_grid_geometry.cpp
         ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/ItemGridGeometry.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/SplitGrid.cpp
-)
-
-mu_add_test(
-    NAME worn_item_fit_tests
-    SOURCES
-        test_worn_item_fit.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/UI/Inventory/WornItemFit.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/Render/Items/ScopedItemDrawScale.cpp
 )
 
 mu_add_test(
@@ -203,20 +177,9 @@ mu_add_test(
     SOURCES
         test_rml_stacking_order.cpp
         ${CMAKE_SOURCE_DIR}/src/source/UI/RmlBridge/RmlStackingOrder.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/UI/Core/UiExtension.cpp
 )
 target_compile_definitions(rml_stacking_order_tests PRIVATE
     MU_CLIENT_SOURCE_DIR="${CMAKE_SOURCE_DIR}/src/source"
-)
-
-mu_add_test(
-    NAME ui_extension_tests
-    SOURCES
-        test_ui_extension.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/UI/Core/UiExtension.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/UI/RmlBridge/RmlStackingOrder.cpp
-    # A real context for the hooks that take one.
-    LINK_LIBS RmlUi::Core
 )
 
 mu_add_test(
@@ -302,14 +265,6 @@ mu_add_test(
         mu_test_master_skill_tree_layout
 )
 
-# Which damage line a skill's tooltip shows (UI/HUD/Skills/SkillDamageLine.cpp).
-mu_add_test(
-    NAME skill_damage_line_tests
-    SOURCES
-        test_skill_damage_line.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/UI/HUD/Skills/SkillDamageLine.cpp
-)
-
 mu_add_test(
     NAME rml_draggable_tests
     SOURCES test_rml_draggable.cpp
@@ -385,22 +340,6 @@ mu_add_test(
     NAME item_grid_px_tests
     SOURCES
         test_item_grid_px.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
-    LINK_LIBS MuClient
-)
-
-mu_add_test(
-    NAME theme_grid_layout_tests
-    SOURCES
-        test_theme_grid_layout.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
-    LINK_LIBS MuClient
-)
-
-mu_add_test(
-    NAME item_view_box_tests
-    SOURCES
-        test_item_view_box.cpp
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS MuClient
 )
@@ -482,7 +421,6 @@ mu_add_test(
     SOURCES
         test_rml_styling_regressions.cpp
         test_rml_in_game_shop_hits.cpp
-        test_rml_pet_info_hits.cpp
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS MuClient mu_test_rml_layout_fixture
 )
@@ -505,41 +443,4 @@ mu_add_test(
         test_npc_window_handlers.cpp
         ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
     LINK_LIBS MuClient
-)
-
-# An event category of the cash shop starts on its first page (#1089).
-mu_add_test(
-    NAME shop_event_category_page_tests
-    SOURCES
-        test_shop_event_category_page.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
-    LINK_LIBS MuClient
-)
-# The inventory's drop preview decides like its release (#1158).
-mu_add_test(
-    NAME inventory_drop_rules_tests
-    SOURCES
-        test_inventory_drop_rules.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
-    LINK_LIBS MuClient
-)
-target_compile_definitions(inventory_drop_rules_tests PRIVATE MU_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/src/bin/Data")
-
-# The skill list's hotkey binding by a held press and the button that shows the other hotkey set.
-mu_add_test(
-    NAME skill_hotkey_tests
-    SOURCES
-        test_skill_hotkey_assign.cpp
-        test_hotkey_set_flip.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/UI/HUD/Skills/SkillHotkeyAssign.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/UI/HUD/Skills/HotkeySetFlip.cpp
-)
-
-# The notice ticker at the top of the screen: which line shows, where it starts and how fast it scrolls.
-mu_add_test(
-    NAME slide_ticker_tests
-    SOURCES
-        test_slide_ticker.cpp
-        ${CMAKE_SOURCE_DIR}/src/source/App/Platform/Windows/Winmain.cpp
-    LINK_LIBS MuClient mu_test_rml_layout_fixture
 )

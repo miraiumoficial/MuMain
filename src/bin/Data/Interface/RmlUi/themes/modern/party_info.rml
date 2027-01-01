@@ -25,7 +25,7 @@
 		<span id="title">{{window_title}}</span>
 
 		<div class="party-empty-msg" data-class-hidden="has_party">
-			<span class="text-fit" data-for="line : empty_state_lines">{{line.text}}</span>
+			<span data-for="line : empty_state_lines">{{line.text}}</span>
 		</div>
 
 		<div class="party-list" data-class-hidden="!has_party">
@@ -46,7 +46,7 @@
 		</div>
 
 		<div id="btn_exit" class="modern-icon-btn-px party-btn-exit" data-event-click="window_close" data-attr-data-hint="exit_tooltip">
-			<span class="modern-icon-btn-icon-px icon-close"></span>
+			<span class="modern-icon-btn-glyph-px">&#215;</span>
 		</div>
 		<div id="frame_corner_close" data-event-click="window_close"></div>
 	</div>

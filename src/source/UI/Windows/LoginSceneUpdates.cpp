@@ -45,8 +45,7 @@ void ServerListReceived()
 void ShowLoginWindow()
 {
     g_LoginWin.Show(true);
-    if (g_LoginWin.LandsOnAField())
-        g_LoginWin.FocusUsername();
+    g_LoginWin.FocusUsername();
 }
 
 void HideLoginWindow()

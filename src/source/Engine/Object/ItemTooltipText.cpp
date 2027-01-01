@@ -11,7 +11,6 @@
 #include "Engine/Object/ZzzInfomation.h"
 #include "GameLogic/Items/ItemNameParts.h"
 #include "GameLogic/Skills/SkillManager.h"
-#include "Data/GameData/SkillData/SkillDatabase.h"
 
 #include <algorithm>
 #include <array>
@@ -298,9 +297,8 @@ size_t Write(const Compiled& text, int level, const ItemTooltipValues& values, w
         case Piece::Kind::SkillName:
         case Piece::Kind::MonsterName:
         {
-            const SKILL_ATTRIBUTE* skill = g_SkillDatabase.Find(piece.number);
             const wchar_t* name = piece.kind == Piece::Kind::SkillName
-                                      ? (skill != nullptr ? skill->Name : nullptr)
+                                      ? (SkillAttribute != nullptr ? SkillAttribute[piece.number].Name : nullptr)
                                       : GameLogic::Items::NameParts::MonsterName(piece.number);
             if (name == nullptr)
             {

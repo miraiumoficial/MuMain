@@ -2,14 +2,11 @@
 #include "stdafx.h"
 #include "Core/Platform/Quit.h"
 #include "World/MapInfra/MapManager.h"
-#include "World/MapInfra/MapNameLayers.h"
 #include "World/MapInfra/MapObjectSounds.h"
-#include "Data/GameData/MapData/MapTable.h"
 #include "Audio/SoundLoads.h"
 #include "Camera/CameraMove.h"
 #include "GameLogic/Events/Cinematic/CDirection.h"
 #include "Audio/DSPlaySound.h"
-#include "Render/Effects/Systems/GameSystems.h"
 #include "Render/Items/LookDrawing.h"
 #include "Render/Sprites/GlobalBitmap.h"
 #include "Data/DataHandler/LoadData.h"
@@ -744,7 +741,7 @@ void CMapManager::LoadMapModels()
 void CMapManager::Load()
 {
     LoadMapModels();
-    LoadWorldObjects(MODEL_WORLD_OBJECT, MODEL_WORLD_OBJECT + GetObjectTypes(this->WorldActive));
+    LoadWorldObjects(MODEL_WORLD_OBJECT, MAX_WORLD_OBJECTS);
 }
 
 // The map's objects from `first` to before `last`: a map load reads them a chunk per step.
@@ -844,7 +841,7 @@ void CMapManager::LoadWorldObjects(int first, int last)
         }
 
         // The tweaks below need every object loaded.
-        if (last != MODEL_WORLD_OBJECT + GetObjectTypes(this->WorldActive))
+        if (last != MAX_WORLD_OBJECTS)
         {
             return;
         }
@@ -926,15 +923,26 @@ int CMapManager::GetLoadedWorld(int serverMap)
     return serverMap == SecondDevilSquareMapId ? WD_9DEVILSQUARE : serverMap;
 }
 
-int CMapManager::GetObjectTypes(int serverMap)
-{
-    return Data::Maps::g_MapTable.FindObjectTypes(serverMap);
-}
-
 int CMapManager::GetFilesFolder(int serverMap)
 {
-    const int dataFolder = Data::Maps::g_MapTable.FindFilesFolder(serverMap);
-    return dataFolder != 0 ? dataFolder : serverMap + 1;
+    const int world = GetLoadedWorld(serverMap);
+    if (InBloodCastle(world))
+    {
+        return WD_11BLOODCASTLE1 + 1;
+    }
+    if (InHellas(world))
+    {
+        return WD_24HELLAS + 1;
+    }
+    if (InChaosCastle(world))
+    {
+        return WD_18CHAOS_CASTLE + 1;
+    }
+    if (IsCursedTemple(world))
+    {
+        return WD_45CURSEDTEMPLE_LV1 + 2;
+    }
+    return world + 1;
 }
 
 // What a map load's steps share.
@@ -958,11 +966,10 @@ std::vector<Core::StagedLoad::Step> CMapManager::LoadWorldSteps(int Map)
     };
     // Most of a map's load is its numbered objects, so they load a chunk per step.
     static constexpr int ObjectsPerStep = 16;
-    const int objectsEnd = MODEL_WORLD_OBJECT + GetObjectTypes(Map);
-    for (int first = MODEL_WORLD_OBJECT; first < objectsEnd; first += ObjectsPerStep)
+    for (int first = MODEL_WORLD_OBJECT; first < MAX_WORLD_OBJECTS; first += ObjectsPerStep)
     {
-        steps.emplace_back([this, first, objectsEnd]
-                           { LoadWorldObjects(first, std::min<int>(first + ObjectsPerStep, objectsEnd)); });
+        steps.emplace_back([this, first]
+                           { LoadWorldObjects(first, std::min<int>(first + ObjectsPerStep, MAX_WORLD_OBJECTS)); });
     }
     steps.insert(steps.end(),
                  {
@@ -1265,25 +1272,13 @@ void CMapManager::LoadWorldTextures(WorldLoad& load)
         mu_swprintf(FileName, L"%ls\\TileRock07.jpg", WorldName);
         LoadBitmap(FileName, BITMAP_MAPTILE + 13, GL_NEAREST, GL_REPEAT, false);
 
-        static_assert(Data::Maps::ExtTileId(Data::Maps::TileLayout::AlphaTileFirst, Data::Maps::MaxExtTiles) <
-                      MAX_MAP_TILES);
-        const Data::Maps::MapTiles tiles = Data::Maps::g_MapTable.FindTiles(Map);
-        const bool alphaTileFirst = tiles.layout == Data::Maps::TileLayout::AlphaTileFirst;
-        if (alphaTileFirst)
+        for (int i = 1; i <= 16; i++)
         {
-            mu_swprintf(FileName, L"%ls\\AlphaTile01.Tga", WorldName);
-            LoadBitmap(FileName, BITMAP_MAPTILE + 14, GL_NEAREST, GL_REPEAT, false);
-        }
-        for (int i = 1; i <= tiles.extTiles; i++)
-        {
-            const int tile = Data::Maps::ExtTileId(tiles.layout, i);
-            mu_swprintf(FileName, L"%ls\\ExtTile%02d.jpg", WorldName, i);
-            LoadBitmap(FileName, BITMAP_MAPTILE + tile, GL_NEAREST, GL_REPEAT, false);
-            if (alphaTileFirst)
-            {
-                mu_swprintf(FileName, L"%ls\\ExtTile%02d.tga", WorldName, i);
-                LoadBitmap(FileName, MapGrassTexture(tile), GL_NEAREST, GL_REPEAT, false);
-            }
+            if (i >= 10)
+                mu_swprintf(FileName, L"%ls\\ExtTile%d.jpg", WorldName, i);
+            else
+                mu_swprintf(FileName, L"%ls\\ExtTile0%d.jpg", WorldName, i);
+            LoadBitmap(FileName, BITMAP_MAPTILE + 13 + i, GL_NEAREST, GL_REPEAT, false);
         }
         if (IsPKField() || IsDoppelGanger2())
         {
@@ -1413,7 +1408,6 @@ void CMapManager::DeleteObjects()
         Operates[i].Live = false;
     for (int i = 0; i < MAX_EFFECTS; i++)
         Effects[i].Live = false;
-    Render::Effects::Systems::GameSystemWorld().Clear();
 }
 
 bool CMapManager::InChaosCastle(int iMap)
@@ -1533,6 +1527,26 @@ bool CMapManager::InBattleCastle(int iMap)
     return (iMap == WD_30BATTLECASTLE) ? true : false;
 }
 
+namespace
+{
+const wchar_t* EventMapName(CMapManager& maps, int mapId)
+{
+    if (maps.InBloodCastle(mapId))
+        return I18N::Game::BloodCastle;
+    if (maps.InChaosCastle(mapId))
+        return I18N::Game::ChaosCastle;
+    if (maps.InHellas(mapId))
+        return maps.InHiddenHellas(mapId) ? I18N::Game::LostKalima : I18N::Game::Kalima;
+    if (maps.IsCursedTemple(mapId))
+        return I18N::Game::IllusionTemple;
+    if (mapId >= WD_65DOPPLEGANGER1 && mapId <= WD_68DOPPLEGANGER4)
+        return I18N::Game::Doppelganger;
+    if (mapId >= WD_69EMPIREGUARDIAN1 && mapId <= WD_72EMPIREGUARDIAN4)
+        return I18N::Game::Varka;
+    return nullptr;
+}
+} // namespace
+
 const wchar_t* CMapManager::GetMapName(int iMap)
 {
     const auto* name = FindMapName(iMap);
@@ -1541,8 +1555,89 @@ const wchar_t* CMapManager::GetMapName(int iMap)
 
 const wchar_t* CMapManager::FindMapName(int iMap)
 {
-    if (const wchar_t* name = Data::Maps::g_MapTable.FindName(iMap, I18N::GetCurrentLocale()))
-        return name;
-    // A map the table doesn't name.
-    return World::MapInfra::FindLayerMapName(iMap);
+    // The event predicates reserve -1 for WorldActive; a name lookup uses only its argument.
+    if (iMap < 0)
+        return nullptr;
+    if (const auto* eventName = EventMapName(*this, iMap))
+        return eventName;
+
+    switch (iMap)
+    {
+    case WD_0LORENCIA:
+        return I18N::Game::Lorencia;
+    case WD_1DUNGEON:
+        return I18N::Game::Dungeon;
+    case WD_2DEVIAS:
+        return I18N::Game::Devias;
+    case WD_3NORIA:
+        return I18N::Game::Noria;
+    case WD_4LOSTTOWER:
+        return I18N::Game::LostTower;
+    case WD_5UNKNOWN:
+        return I18N::Game::APlaceOfExile;
+    case WD_6STADIUM:
+        return I18N::Game::Arena;
+    case WD_7ATLANSE:
+        return I18N::Game::Atlans;
+    case WD_8TARKAN:
+        return I18N::Game::Tarkan;
+    case WD_9DEVILSQUARE:
+    case SecondDevilSquareMapId:
+        return I18N::Game::DevilSquare;
+    case WD_10HEAVEN:
+        return I18N::Game::Icarus;
+    case WD_30BATTLECASTLE:
+        return I18N::Game::ValleyOfLoren;
+    case WD_31HUNTING_GROUND:
+        return I18N::Game::LandOfTrials;
+    case WD_33AIDA:
+        return I18N::Game::Aida;
+    case WD_34CRYWOLF_1ST:
+    case WD_35CRYWOLF_2ND:
+        return I18N::Game::CrywolfFortress;
+    case WD_37KANTURU_1ST:
+        return I18N::Game::Kanturu;
+    case WD_38KANTURU_2ND:
+        return I18N::Game::Kanturu3;
+    case WD_39KANTURU_3RD:
+        return I18N::Game::RefineryTower;
+    case WD_40AREA_FOR_GM:
+        return I18N::Game::GMSummonZone;
+    case WD_41CHANGEUP3RD_1ST:
+        return I18N::Game::BalgassBarrack;
+    case WD_42CHANGEUP3RD_2ND:
+        return I18N::Game::BalgassRestingPlace;
+    case WD_51HOME_6TH_CHAR:
+        return I18N::Game::Elveland;
+    case WD_56MAP_SWAMP_OF_QUIET:
+        return I18N::Game::SwampOfPeace;
+    case WD_57ICECITY:
+        return I18N::Game::LaCleon;
+    case WD_58ICECITY_BOSS:
+        return I18N::Game::Hatchery;
+    case WD_62SANTA_TOWN:
+        return I18N::Game::SantaSVillage;
+    case WD_63PK_FIELD:
+        return I18N::Game::Vulcanus;
+    case WD_64DUELARENA:
+        return I18N::Game::Colosseum;
+    case WD_79UNITEDMARKETPLACE:
+        return I18N::Game::LorenMarket;
+    case WD_80KARUTAN1:
+    case WD_81KARUTAN2:
+        return I18N::Game::Karutan;
+    // Mapas proprios do MU Antiga Forja (servidor OpenMU).
+    case 59:
+        return L"Castelo de Cinzas";
+    case 60:
+        return L"Forja";
+    case 61:
+        return L"Vale";
+    case 75:
+        return L"Floresta de Cristal";
+    case 76:
+        return L"Ilha da Brasa";
+    default:
+        return nullptr;
+    }
 }

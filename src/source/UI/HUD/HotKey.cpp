@@ -3,7 +3,6 @@
 #include "I18N/All.h"
 
 #include "UI/HUD/HotKey.h"
-#include "Core/Input/KeyBindings.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Core/WindowCommon.h" // ShowSystemMenuDialog
 #include "UI/Dialogs/CommonMessageBox.h"
@@ -69,8 +68,10 @@ bool mu::ui::window::CHotKey::UpdateMouseEvent()
 
     if (SelectedCharacter >= 0)
     {
-        if (Core::Input::IsActionDown(Core::Input::KeyAction::ItemNames) && mu::ui::window::IsRelease(VK_RBUTTON) &&
-            gMapManager.InChaosCastle() == false && gMapManager.IsCursedTemple() == false)
+        if (mu::ui::window::IsRepeat(VK_MENU) && mu::ui::window::IsRelease(VK_RBUTTON)
+            && gMapManager.InChaosCastle() == false
+            && gMapManager.IsCursedTemple() == false
+            )
         {
             CHARACTER* pCha = &CharactersClient[SelectedCharacter];
 
@@ -139,15 +140,14 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         return false;
     }
 
-    if (Core::Input::IsActionPressed(Core::Input::KeyAction::MiniMap) == false &&
-        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MINI_MAP) == true)
+    if (mu::ui::window::IsPress(VK_TAB) == false && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MINI_MAP) == true)
     {
         return false;
     }
 
     if (g_isCharacterBuff((&Hero->Object), eBuff_DuelWatch))
     {
-        if (Core::Input::IsActionPressed(Core::Input::KeyAction::MoveMap))
+        if (mu::ui::window::IsPress('M') == true)
         {
             g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_MOVEMAP);
             PlayBuffer(SOUND_CLICK01);
@@ -162,7 +162,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
 
     if (CanUpdateKeyEventRelatedMyInventory() == true)
     {
-        if (Core::Input::IsActionPressed(Core::Input::KeyAction::Inventory))
+        if (mu::ui::window::IsPress('I') || mu::ui::window::IsPress('V'))
         {
             if (g_pNPCShop->IsSellingItem() == false)
             {
@@ -179,7 +179,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         return true;
     }
 
-    if (Core::Input::IsActionPressed(Core::Input::KeyAction::Friends))
+    if (mu::ui::window::IsPress('F'))
     {
         if (gMapManager.InChaosCastle() == true)
         {
@@ -203,7 +203,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::Inventory))
+    else if (mu::ui::window::IsPress('I') || mu::ui::window::IsPress('V'))
     {
         if (g_pNPCShop->IsSellingItem() == false)
         {
@@ -212,29 +212,29 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
             return false;
         }
     }
-    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::Character))
+    else if (mu::ui::window::IsPress('C'))
     {
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_CHARACTER);
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::Quest))
+    else if (mu::ui::window::IsPress('T'))
     {
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_MYQUEST);
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::Party))
+    else if (mu::ui::window::IsPress('P'))
     {
         TogglePartyWindow();
         return false;
     }
-    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::Guild))
+    else if (mu::ui::window::IsPress('G'))
     {
         ToggleGuildWindow();
         return false;
     }
-    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::MasterSkillTree))
+    else if (mu::ui::window::IsPress('A'))
     {
         // The Fist Master (CLASS_TEMPLENIGHT) has its master tree too (the window and its data cover it).
         if (gCharacterManager.IsMasterLevel(Hero->Class) == true)
@@ -246,25 +246,24 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
 
         return false;
     }
-    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::WindowMenu))
+    else if (mu::ui::window::IsPress('U'))
     {
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_WINDOW_MENU);
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (gMapManager.InChaosCastle() == false &&
-             Core::Input::IsActionPressed(Core::Input::KeyAction::CommandWindow))
+    else if (gMapManager.InChaosCastle() == false && mu::ui::window::IsPress('D'))
     {
         ToggleCommandWindow();
         return false;
     }
-    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::Help))
+    else if (mu::ui::window::IsPress(VK_F1) == true)
     {
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_HELP);
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::ChatCommands))
+    else if (mu::ui::window::IsPress('J') == true)
     {
         // Only servers which offer their chat commands have something to show.
         if (GameLogic::Commands::Catalog().IsAvailable())
@@ -275,20 +274,20 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
 
         return false;
     }
-    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::MoveMap))
+    else if (mu::ui::window::IsPress('M') == true)
     {
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_MOVEMAP);
         PlayBuffer(SOUND_CLICK01);
 
         return false;
     }
-    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::MiniMap) && gMapManager.InBattleCastle() == true)
+    else if (mu::ui::window::IsPress(VK_TAB) == true && gMapManager.InBattleCastle() == true)
     {
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_SIEGEWARFARE);
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::MiniMap))
+    else if (mu::ui::window::IsPress(VK_TAB) == true)
     {
         if (g_pNewUIMiniMap->m_bSuccess == false)
         {
@@ -300,7 +299,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         return false;
     }
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
-    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::InGameShop))
+    else if (mu::ui::window::IsPress('X') == true)
     {
         g_ConsoleDebug->Write(MCD_NORMAL, L"InGameShopStatue.Txt CallStack - CHotKey.UpdateKeyEvent()");
         if (g_pInGameShop->IsInGameShopOpen() == false)
@@ -341,7 +340,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         return false;
     }
 #endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
-    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::GensRanking))
+    else if (mu::ui::window::IsPress('B'))
     {
         if (!g_pNewUIGensRanking->SetGensInfo())
             return false;
@@ -350,13 +349,13 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::MuHelperToggle) && !g_pChatInputBox->HaveFocus())
+    else if (mu::ui::window::IsPress(VK_HOME) && !g_pChatInputBox->HaveFocus())
     {
         MUHelper::g_MuHelper.Toggle();
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (Core::Input::IsActionPressed(Core::Input::KeyAction::MuHelperWindow))
+    else if (mu::ui::window::IsPress('Z'))
     {
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_MUHELPER);
         PlayBuffer(SOUND_CLICK01);
@@ -503,8 +502,12 @@ bool mu::ui::window::CHotKey::IsStateGameOver()
 
 bool mu::ui::window::CHotKey::AutoGetItem()
 {
-    if (CInventoryCtrl::GetPickedItem() == NULL && Core::Input::IsActionPressed(Core::Input::KeyAction::PickUpItems) &&
-        g_pChatInputBox->HaveFocus() == false && !(g_pMainFrame != nullptr && g_pMainFrame->IsMouseOverHud()))
+    if (
+        CInventoryCtrl::GetPickedItem() == NULL
+        && mu::ui::window::IsPress(VK_SPACE)
+        && g_pChatInputBox->HaveFocus() == false
+        && !(g_pMainFrame != nullptr && g_pMainFrame->IsMouseOverHud())
+        )
     {
         for (int i = 0; i < MAX_ITEMS; ++i)
         {

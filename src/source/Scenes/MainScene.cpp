@@ -260,10 +260,6 @@ static void UpdateUIAndInput()
         g_pPartyManager->Update();
         g_pNewUISystem->Update();
     }
-    // The party list's update clears which character each member is (Party[].index) after the
-    // picking found them this frame; find them again so the HP bars over their heads and the
-    // nearby-member buff values see them.
-    g_pPartyManager->SearchPartyMember();
 
     if (MouseLButton == true &&
         false == g_pNewUISystem->CheckMouseUse() &&
@@ -547,13 +543,9 @@ bool IsBodyShadowsDisabledDebug()
 {
     return g_bDisableBodyShadowsDebug;
 }
-bool FullEffectsEnabled()
-{
-    return g_pOption == nullptr || g_pOption->GetRenderAllEffects();
-}
 bool ModelShadowsEnabled()
 {
-    return FullEffectsEnabled() && !IsBodyShadowsDisabledDebug();
+    return (g_pOption == nullptr || g_pOption->GetRenderAllEffects()) && !IsBodyShadowsDisabledDebug();
 }
 
 static bool g_bDisableJointsDebug = false;

@@ -18,8 +18,6 @@
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Event.h>
 
-#include <cstdio>
-
 using namespace SEASON3B;
 using namespace mu::ui::window;
 
@@ -62,8 +60,6 @@ bool CMuHelperBar::Create(CManager* pNewUIMng)
 void CMuHelperBar::BindRmlModel(Rml::DataModelConstructor& c, MuHelperBarRmlModel& model)
 {
     c.Bind("position_text", &model.positionText);
-    c.Bind("map_name", &model.mapName);
-    c.Bind("coords_text", &model.coordsText);
     c.Bind("mu_helper_active", &model.muHelperActive);
     c.Bind("config_hint", &model.configHint);
     c.Bind("start_hint", &model.startHint);
@@ -157,21 +153,6 @@ void CMuHelperBar::SyncRmlModel()
     {
         model.positionText = positionUtf8;
         m_RmlView.MarkDirty("position_text");
-    }
-    // Converted only when the map changes: this runs every frame.
-    if (m_MapNameWorld != gMapManager.WorldActive)
-    {
-        m_MapNameWorld = gMapManager.WorldActive;
-        model.mapName = StringUtils::WideToNarrow(gMapManager.GetMapName(gMapManager.WorldActive));
-        m_RmlView.MarkDirty("map_name");
-    }
-    char coords[32] = {};
-    std::snprintf(coords, sizeof(coords), "%d, %d", static_cast<int>(m_CurHeroPosition.x),
-                  static_cast<int>(m_CurHeroPosition.y));
-    if (model.coordsText != coords)
-    {
-        model.coordsText = coords;
-        m_RmlView.MarkDirty("coords_text");
     }
 
     const bool active = MUHelper::g_MuHelper.IsActive();

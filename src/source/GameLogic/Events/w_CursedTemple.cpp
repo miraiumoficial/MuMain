@@ -350,17 +350,15 @@ void CursedTemple::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 L Hand")], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 L Finger0Nub")], EndRelative, EndPos,
-                                     false);
+                b->TransformPosition(BoneTransform[19], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[21], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 1);
 
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Finger0Nub")], EndRelative, EndPos,
-                                     false);
+                b->TransformPosition(BoneTransform[25], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[27], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 1);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -373,9 +371,8 @@ void CursedTemple::MoveBlurEffect(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(0.f, 0.f, 0.f, StartRelative);
                 Vector(0.f, 0.f, 0.f, EndRelative);
 
-                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], StartRelative, StartPos, false);
-                b->TransformPosition(BoneTransform[b->FindBoneOrRoot("Bip01 R Finger0Nub")], EndRelative, EndPos,
-                                     false);
+                b->TransformPosition(BoneTransform[25], StartRelative, StartPos, false);
+                b->TransformPosition(BoneTransform[27], EndRelative, EndPos, false);
                 CreateBlur(c, StartPos, EndPos, Light, 1);
 
                 fAnimationFrame += fSpeedPerFrame;
@@ -621,7 +618,7 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
                        static_cast<float>(Random::Rand() % 50), vRelativePos);
             }
 
-            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 Footsteps")], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[1], vRelativePos, vWorldPos, true);
             CreateParticleFpsChecked(BITMAP_CLUD64, vWorldPos, o->Angle, Light, 0, 0.7f);
         }
     }
@@ -637,8 +634,7 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             if (o->AnimationFrame > 0.5f && o->AnimationFrame < (8.5f + fActionSpeed))
             {
                 Vector(0.f, 0.f, 0.f, vRelativePos);
-                b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Hand")], vRelativePos, vWorldPos,
-                                     true);
+                b->TransformPosition(o->BoneTransform[22], vRelativePos, vWorldPos, true);
 
                 Vector(0.8f, 0.8f, 1.0f, Light);
                 CreateParticleFpsChecked(BITMAP_LIGHT + 2, vWorldPos, o->Angle, Light, 2, 0.7f);
@@ -682,7 +678,7 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
 
         Vector(0.4f, 0.4f, 1.0f, Light);
         Vector(-2.f, 14.f, 0.f, vRelativePos);
-        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 HeadNub")], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[8], vRelativePos, vWorldPos, true);
         CreateSprite(BITMAP_SHINY + 1, vWorldPos, 0.9f, Light, o, -WorldTime * 0.08f);
         CreateSprite(BITMAP_LIGHT + 3, vWorldPos, 0.8f, Light, o, WorldTime * 0.3f);
 
@@ -692,15 +688,13 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
         {
             Vector(0.4f, 0.4f, 1.0f, Light);
             Vector(0.f, 0.f, 0.f, vRelativePos);
-            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Finger02")], vRelativePos, vWorldPos,
-                                 true);
+            b->TransformPosition(o->BoneTransform[17], vRelativePos, vWorldPos, true);
             CreateSprite(BITMAP_LIGHT, vWorldPos, 3.f, Light, o, 0.f);
             CreateParticleFpsChecked(BITMAP_CLUD64, vWorldPos, o->Angle, Light, 4, 0.8f);
             CreateParticleFpsChecked(BITMAP_SPARK + 1, vWorldPos, o->Angle, Light, 15, 0.7f + (fLuminosity * 0.05f));
 
             Vector(0.f, 0.f, 0.f, vRelativePos);
-            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Finger02")], vRelativePos, vWorldPos,
-                                 true);
+            b->TransformPosition(o->BoneTransform[41], vRelativePos, vWorldPos, true);
             CreateSprite(BITMAP_LIGHT, vWorldPos, 3.f, Light, o, 0.f);
             CreateParticleFpsChecked(BITMAP_CLUD64, vWorldPos, o->Angle, Light, 4, 0.8f);
             CreateParticleFpsChecked(BITMAP_SPARK + 1, vWorldPos, o->Angle, Light, 15, 0.7f + (fLuminosity * 0.05f));
@@ -723,7 +717,7 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
 
         Vector(0.6f, 0.0f, 0.0f, Light);
         Vector(-2.f, 14.f, 0.f, vRelativePos);
-        b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 HeadNub")], vRelativePos, vWorldPos, true);
+        b->TransformPosition(o->BoneTransform[8], vRelativePos, vWorldPos, true);
         CreateSprite(BITMAP_SHINY + 1, vWorldPos, 0.5f, Light, o, -WorldTime * 0.08f);
         CreateSprite(BITMAP_LIGHT + 3, vWorldPos, 0.6f, Light, o, WorldTime * 0.3f);
 
@@ -732,16 +726,14 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
         if (o->CurrentAction == MONSTER01_ATTACK1 || o->CurrentAction == MONSTER01_ATTACK2)
         {
             Vector(0.6f, 0.0f, 0.0f, Light);
-            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 L Finger02")], vRelativePos, vWorldPos,
-                                 true);
+            b->TransformPosition(o->BoneTransform[17], vRelativePos, vWorldPos, true);
             CreateEffectFpsChecked(MODEL_FENRIR_THUNDER, vWorldPos, o->Angle, Light, 2, o);
             CreateEffectFpsChecked(MODEL_FENRIR_THUNDER, vWorldPos, o->Angle, Light, 2, o);
             CreateEffectFpsChecked(MODEL_FENRIR_THUNDER, vWorldPos, o->Angle, Light, 2, o);
             CreateParticleFpsChecked(BITMAP_CLUD64, vWorldPos, o->Angle, Light, 4, 1.f);
             CreateSprite(BITMAP_LIGHT, vWorldPos, 3.f, Light, o, 0.f);
 
-            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bip01 R Finger02")], vRelativePos, vWorldPos,
-                                 true);
+            b->TransformPosition(o->BoneTransform[41], vRelativePos, vWorldPos, true);
             CreateEffectFpsChecked(MODEL_FENRIR_THUNDER, vWorldPos, o->Angle, Light, 2, o);
             CreateEffectFpsChecked(MODEL_FENRIR_THUNDER, vWorldPos, o->Angle, Light, 2, o);
             CreateEffectFpsChecked(MODEL_FENRIR_THUNDER, vWorldPos, o->Angle, Light, 2, o);
@@ -767,7 +759,7 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             vec3_t vRelativePos, vWorldPos, Light;
             Vector(1.0f, 1.0f, 1.0f, Light);
             Vector(0.f, 0.f, 0.f, vRelativePos);
-            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Plane10")], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[13], vRelativePos, vWorldPos, true);
             vRelativePos[0] = vWorldPos[0];
             vRelativePos[1] = vWorldPos[1];
             vRelativePos[2] = vWorldPos[2];
@@ -800,14 +792,14 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
             vec3_t vRelativePos, vWorldPos, Light;
             Vector(0.2f, 0.3f, 0.4f + (Random::Rand() % 3) * 0.1f, Light);
             Vector(0.f, 0.f, 0.f, vRelativePos);
-            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Plane10")], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[13], vRelativePos, vWorldPos, true);
             CreateParticleFpsChecked(BITMAP_FLARE + 1, vWorldPos, o->Angle, Light, 0, 0.15f);
             vWorldPos[2] += 30;
             CreateParticleFpsChecked(BITMAP_LIGHT, vWorldPos, o->Angle, Light, 1, 8.0f);
 
             vWorldPos[2] += 160;
             Vector(0.2f, 0.1f, 0.0f, Light);
-            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[14], vRelativePos, vWorldPos, true);
             CreateParticleFpsChecked(BITMAP_LIGHT, vWorldPos, o->Angle, Light, 1, 4.0f);
         }
         return true;
@@ -818,7 +810,7 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
         {
             Vector(1.0f, 1.0f, 0.5f, Light);
             Vector(0.f, 0.f, 0.f, vRelativePos);
-            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[5], vRelativePos, vWorldPos, true);
             CreateEffectFpsChecked(BITMAP_FLARE, vWorldPos, o->Angle, Light, 1);
 
             Vector(0.9f, 0.7f, 0.4f, Light);
@@ -835,7 +827,7 @@ bool CursedTemple::UpdateMonsterEffects(CHARACTER* c, OBJECT* o, BMD* b)
         {
             Vector(0.5f, 1.0f, 1.0f, Light);
             Vector(0.f, 0.f, 0.f, vRelativePos);
-            b->TransformPosition(o->BoneTransform[b->FindBoneOrRoot("Bone01")], vRelativePos, vWorldPos, true);
+            b->TransformPosition(o->BoneTransform[3], vRelativePos, vWorldPos, true);
             CreateEffectFpsChecked(BITMAP_FLARE, vWorldPos, o->Angle, Light, 2);
 
             Vector(0.7f, 0.8f, 0.9f, Light);
@@ -907,73 +899,73 @@ bool CursedTemple::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
     case MODEL_CURSEDTEMPLE_STATUE:
         if (o->CurrentAction != MONSTER01_DIE)
         {
-            b->RenderMesh(b->FindMesh("songsom2"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+            b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                          look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
                           look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(b->FindMesh("songsom2"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(b->FindMesh("songsom1"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+            b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                          look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
                           look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(b->FindMesh("songsom1"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(b->FindMesh("songko3_R"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+            b->RenderMesh(3, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                          look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
                           look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(b->FindMesh("songko3_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(b->FindMesh("songko5_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(b->FindMesh("songko4_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-            b->RenderMesh(b->FindMesh("songko6_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                          look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(4, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+            b->RenderMesh(5, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+                          look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         }
         return true;
     case MODEL_CURSEDTEMPLE_ALLIED_BASKET:
-        b->RenderMesh(b->FindMesh("songko1"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
                       look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(b->FindMesh("songko1"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(b->FindMesh("songko3_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(b->FindMesh("songlight_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(b->FindMesh("songlight_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         return true;
     case MODEL_CURSEDTEMPLE_ILLUSION__BASKET:
-        b->RenderMesh(b->FindMesh("songkoko"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
+        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                      look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
                       look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(b->FindMesh("songkoko"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(b->FindMesh("songlight2_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
-        b->RenderMesh(b->FindMesh("songlight2_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                      look.blendMeshLight, look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
+        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV, look.hiddenMesh);
         return true;
     case MODEL_CURSEDTEMPLE_ILLUSION_NPC:
     {
         float fLumi = (sinf(WorldTime * 0.002f) + 1.f) * 0.5f;
         float fLumi2 = (sinf(WorldTime * 0.002f) + 1.f);
 
-        b->RenderMesh(b->FindMesh("lumi"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 5, fLumi2, look.blendMeshU,
-                      look.blendMeshV, BITMAP_CURSEDTEMPLE_NPC_MESH_EFFECT);
-        b->RenderMesh(b->FindMesh("mantoillusion"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 2, fLumi);
+        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 5, fLumi2, look.blendMeshU, look.blendMeshV,
+                      BITMAP_CURSEDTEMPLE_NPC_MESH_EFFECT);
+        b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 2, fLumi);
     }
     break;
     case MODEL_CURSEDTEMPLE_ENTER_NPC:
     {
         Vector(1.f, 1.f, 1.f, b->BodyLight);
-        b->RenderMesh(b->FindMesh("eyeglas_R"), RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight,
+        b->RenderMesh(0, RENDER_CHROME, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                      look.blendMeshV);
+        b->RenderMesh(0, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
                       look.blendMeshU, look.blendMeshV);
-        b->RenderMesh(b->FindMesh("eyeglas_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
 
         Vector(10.f, 10.f, 10.f, b->BodyLight);
-        b->RenderMesh(b->FindMesh("eyeglas_R"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV);
-        b->RenderMesh(b->FindMesh("mirazu01"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV);
-        b->RenderMesh(b->FindMesh("mirazu022"), RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight,
-                      look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(0, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                      look.blendMeshV);
+        b->RenderMesh(1, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                      look.blendMeshV);
+        b->RenderMesh(2, RENDER_TEXTURE, look.alpha, look.blendMesh, look.blendMeshLight, look.blendMeshU,
+                      look.blendMeshV);
         b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, 3, look.blendMeshLight, look.blendMeshU,
                       (int)WorldTime % 2000 * 0.001f);
     }
@@ -989,16 +981,16 @@ bool CursedTemple::RenderObjectMesh(const OBJECT* o, DrawLook& look, BMD* b)
         fLumi = (sinf(WorldTime * 0.006f) + 1.f) * 0.9f;
         b->RenderMesh(1, RENDER_TEXTURE | RENDER_BRIGHT, WorldTime * 0.02f, 0, fLumi * 3.f, look.blendMeshU,
                       look.blendMeshV);
-        b->RenderMesh(b->FindMesh("lava"), RENDER_TEXTURE | RENDER_BRIGHT, WorldTime * 0.002f, 0,
-                      look.blendMeshLight * 2.f, -WorldTime * 0.002f, WorldTime * 0.02f);
+        b->RenderMesh(3, RENDER_TEXTURE | RENDER_BRIGHT, WorldTime * 0.002f, 0, look.blendMeshLight * 2.f,
+                      -WorldTime * 0.002f, WorldTime * 0.02f);
     }
     return true;
     case 54:
     {
         float fLumi = (sinf(WorldTime * 0.002f) + 1.f) * 0.4f;
         b->RenderBody(RENDER_TEXTURE, look.alpha, look.blendMesh, fLumi + 0.3f, look.blendMeshU, look.blendMeshV, 2);
-        b->RenderMesh(b->FindMesh("bostar3_R"), RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh,
-                      look.blendMeshLight, look.blendMeshU, look.blendMeshV);
+        b->RenderMesh(2, RENDER_TEXTURE | RENDER_BRIGHT, look.alpha, look.blendMesh, look.blendMeshLight,
+                      look.blendMeshU, look.blendMeshV);
     }
     return true;
     }

@@ -92,8 +92,7 @@
       "potionPriority": 4,
       "level": 40,
       "sellValue": 30,
-      "repairable": false,
-      "mixStackable": true
+      "repairable": false
     },
     {
       "number": 4,
@@ -1761,8 +1760,7 @@
       "potionPriority": 1,
       "level": 68,
       "sellValue": 20,
-      "repairable": false,
-      "mixStackable": true
+      "repairable": false
     },
     {
       "number": 39,
@@ -1785,8 +1783,7 @@
       "potionPriority": 2,
       "level": 96,
       "sellValue": 40,
-      "repairable": false,
-      "mixStackable": true
+      "repairable": false
     },
     {
       "number": 40,
@@ -2295,8 +2292,7 @@
       "droppable": false,
       "sellable": false,
       "personalShopSellable": false,
-      "repairable": false,
-      "mixStackable": true
+      "repairable": false
     },
     {
       "number": 54,
@@ -3511,8 +3507,7 @@
       "groundLabels": [{"style": "cherryBlossom"}],
       "width": 1,
       "height": 2,
-      "repairable": false,
-      "mixStackable": true
+      "repairable": false
     },
     {
       "number": 89,
@@ -3536,8 +3531,7 @@
       "groundLabels": [{"style": "cherryBlossom"}],
       "width": 1,
       "height": 2,
-      "repairable": false,
-      "mixStackable": true
+      "repairable": false
     },
     {
       "number": 90,
@@ -3561,8 +3555,7 @@
       "groundLabels": [{"style": "cherryBlossom"}],
       "width": 1,
       "height": 2,
-      "repairable": false,
-      "mixStackable": true
+      "repairable": false
     },
     {
       "number": 91,
@@ -3911,8 +3904,7 @@
       "groundLabels": [{"style": "eventItem"}],
       "width": 1,
       "height": 1,
-      "repairable": false,
-      "mixStackable": true
+      "repairable": false
     },
     {
       "number": 101,

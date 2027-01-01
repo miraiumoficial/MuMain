@@ -57,34 +57,17 @@ std::string& ActiveThemeNameStorage()
     return name;
 }
 
-// theme.ini [Capabilities] keys (see ThemeUsesNativeTextSize(), ThemeKeepsHelperBar() and ThemeFitsWornItems()).
-constexpr const char* NativeTextSizeCapability = "NativeTextSize";
-constexpr const char* KeepsHelperBarCapability = "KeepsHelperBar";
-constexpr const char* FitsWornItemsCapability = "FitsWornItems";
-
-bool ReadCapability(const std::string& themeName, const char* key)
+bool ComputeUsesNativeTextSize(const std::string& themeName)
 {
     const ThemeInheritance theme(std::filesystem::path("Data/Interface/RmlUi/themes") / themeName);
-    const auto setting = theme.GetSetting("Capabilities", key);
+    const auto setting = theme.GetSetting("Capabilities", "NativeTextSize");
     return setting && std::strtol(setting->value.c_str(), nullptr, 10) != 0;
 }
 
 bool& UsesNativeTextSizeStorage()
 {
-    static bool usesNativeTextSize = ReadCapability(ActiveThemeNameStorage(), NativeTextSizeCapability);
+    static bool usesNativeTextSize = ComputeUsesNativeTextSize(ActiveThemeNameStorage());
     return usesNativeTextSize;
-}
-
-bool& KeepsHelperBarStorage()
-{
-    static bool keepsHelperBar = ReadCapability(ActiveThemeNameStorage(), KeepsHelperBarCapability);
-    return keepsHelperBar;
-}
-
-bool& FitsWornItemsStorage()
-{
-    static bool fitsWornItems = ReadCapability(ActiveThemeNameStorage(), FitsWornItemsCapability);
-    return fitsWornItems;
 }
 
 // The active theme's chain, for its [Stacking] entries: read once per theme, not on every
@@ -146,22 +129,10 @@ bool ThemeUsesNativeTextSize()
     return UsesNativeTextSizeStorage();
 }
 
-bool ThemeKeepsHelperBar()
-{
-    return KeepsHelperBarStorage();
-}
-
-bool ThemeFitsWornItems()
-{
-    return FitsWornItemsStorage();
-}
-
 void SetActiveThemeName(const std::string& themeName)
 {
     ActiveThemeNameStorage() = ToLower(themeName);
-    UsesNativeTextSizeStorage() = ReadCapability(ActiveThemeNameStorage(), NativeTextSizeCapability);
-    KeepsHelperBarStorage() = ReadCapability(ActiveThemeNameStorage(), KeepsHelperBarCapability);
-    FitsWornItemsStorage() = ReadCapability(ActiveThemeNameStorage(), FitsWornItemsCapability);
+    UsesNativeTextSizeStorage() = ComputeUsesNativeTextSize(ActiveThemeNameStorage());
     ActiveThemeInheritanceStorage().reset();
 
     // Both themes deliberately reuse the same <template name="..."> for a shared concept
