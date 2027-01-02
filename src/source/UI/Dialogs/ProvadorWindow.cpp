@@ -6,6 +6,8 @@
 #include "Data/GameData/ItemData/ItemDatabase.h"
 #include "Data/GameData/ItemData/ItemModelSlots.h"
 #include "Engine/Object/ZzzCharacter.h"
+#include "Engine/Object/ZzzInventory.h"
+#include "UI/Inventory/ItemCameraTarget.h"
 #include "UI/RmlBridge/RmlDraggable.h"
 #include "UI/RmlBridge/RmlThemedView.h"
 #include "UI/Social/PhotoViewer.h"
@@ -28,7 +30,7 @@ namespace UI::Provador
 namespace
 {
 // Quantos itens a lista mostra por pagina.
-constexpr int PageSize = 8;
+constexpr int PageSize = 12;
 // Niveis de brilho do provador, na ordem dos botoes.
 constexpr std::array<int, 6> Levels = {0, 7, 9, 11, 13, 15};
 
@@ -75,6 +77,9 @@ std::string g_search;
 // 4 calca, 5 luvas, 6 botas, 7 asa (mesma ordem do ItemSlot).
 std::array<TriedItem, 8> g_tried;
 std::vector<int> g_filtered;
+std::array<int, PageSize> g_pageItems = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+std::array<std::unique_ptr<UI::Items::ItemCameraTarget>, PageSize> g_iconTargets;
+int g_selectedItem = -1;
 
 void RefreshDocument();
 void OnClick(const std::string& id);
@@ -239,6 +244,69 @@ void SetActive(Rml::ElementDocument* document, const std::string& id, bool activ
     }
 }
 
+const char* SlotLabel(Data::Items::ItemSlot slot)
+{
+    using Data::Items::ItemSlot;
+    switch (slot)
+    {
+    case ItemSlot::MainHand: return "Arma";
+    case ItemSlot::OffHand: return "Escudo / arma";
+    case ItemSlot::Helm: return "Elmo";
+    case ItemSlot::Armor: return "Armadura";
+    case ItemSlot::Pants: return "Calca";
+    case ItemSlot::Gloves: return "Luvas";
+    case ItemSlot::Boots: return "Botas";
+    case ItemSlot::Wings: return "Asa";
+    default: return "Item";
+    }
+}
+
+void EnsureIconTargets()
+{
+    for (int index = 0; index < PageSize; ++index)
+    {
+        if (g_iconTargets[static_cast<size_t>(index)] == nullptr)
+        {
+            g_iconTargets[static_cast<size_t>(index)] =
+                std::make_unique<UI::Items::ItemCameraTarget>(
+                    [index](const Rml::Vector2f& offset, const Rml::Vector2f& size)
+                    {
+                        const int itemType = g_pageItems[static_cast<size_t>(index)];
+                        if (itemType >= 0)
+                        {
+                            RenderItem3D(offset.x, offset.y, size.x, size.y, itemType, g_level,
+                                         g_excellent ? 0x3F : 0, 0, false);
+                        }
+                    });
+        }
+    }
+}
+
+void SyncIconTargets()
+{
+    EnsureIconTargets();
+    Rml::ElementDocument* document = g_view.Document(0);
+    for (int index = 0; index < PageSize; ++index)
+    {
+        Rml::Element* icon = document != nullptr
+                                 ? document->GetElementById("item-icone-" + std::to_string(index))
+                                 : nullptr;
+        g_iconTargets[static_cast<size_t>(index)]->Sync(
+            icon, g_windowOpen && g_pageItems[static_cast<size_t>(index)] >= 0);
+    }
+}
+
+void DisableIconTargets()
+{
+    for (auto& target : g_iconTargets)
+    {
+        if (target != nullptr)
+        {
+            target->Disable();
+        }
+    }
+}
+
 void RefreshDocument()
 {
     Rml::ElementDocument* document = g_view.Document(0);
@@ -249,6 +317,7 @@ void RefreshDocument()
     RebuildFilter();
     auto& database = Data::Items::ItemDatabase::GetInstance();
     std::string rows;
+    g_pageItems.fill(-1);
     const int first = g_page * PageSize;
     const int last = std::min(first + PageSize, static_cast<int>(g_filtered.size()));
     for (int index = first; index < last; ++index)
@@ -259,8 +328,18 @@ void RefreshDocument()
         {
             continue;
         }
-        rows += "<button class=\"item-linha\" data-event-click=\"pv_click('item-" + std::to_string(itemType) +
-                "')\">" + EscapeRml(Narrow(definition->name)) + "</button>";
+        const int card = index - first;
+        g_pageItems[static_cast<size_t>(card)] = itemType;
+        rows += "<button class=\"item-cartao";
+        if (itemType == g_selectedItem)
+        {
+            rows += " selecionado";
+        }
+        rows += "\" data-event-click=\"pv_click('item-" + std::to_string(itemType) + "')\">";
+        rows += "<img id=\"item-icone-" + std::to_string(card) + "\" class=\"item-icone\"/>";
+        rows += "<span class=\"item-nome\">" + EscapeRml(Narrow(definition->name)) + "</span>";
+        rows += "<span class=\"item-meta\">" + std::string(SlotLabel(definition->slot)) + " +" +
+                std::to_string(g_level) + (g_excellent ? " excelente" : "") + "</span></button>";
     }
     if (rows.empty())
     {
@@ -274,6 +353,25 @@ void RefreshDocument()
     SetText(document, "indicador-pagina",
             "Pagina " + std::to_string(g_page + 1) + " de " + std::to_string(pages) + " (" +
                 std::to_string(g_filtered.size()) + " itens)");
+    if (const Data::Items::ItemDefinition* selected = database.Find(g_selectedItem))
+    {
+        SetText(document, "detalhe-item",
+                Narrow(selected->name) + "  -  " + SlotLabel(selected->slot) + "  -  brilho +" +
+                    std::to_string(g_level) + (g_excellent ? " excelente" : ""));
+    }
+    else
+    {
+        SetText(document, "detalhe-item", "Escolha um item para provar no personagem.");
+    }
+    int triedCount = 0;
+    for (const TriedItem& tried : g_tried)
+    {
+        triedCount += tried.itemType >= 0 ? 1 : 0;
+    }
+    SetText(document, "resumo-visual",
+            triedCount == 0 ? "Visual atual do personagem"
+                            : std::to_string(triedCount) + (triedCount == 1 ? " peca provada" : " pecas provadas") +
+                                  "  -  +" + std::to_string(g_level) + (g_excellent ? " excelente" : ""));
     for (const int level : Levels)
     {
         SetActive(document, "nivel-" + std::to_string(level), g_level == level);
@@ -390,6 +488,7 @@ void ShowWindow()
 void HideWindow()
 {
     g_windowOpen = false;
+    DisableIconTargets();
     g_photoControl.Suspend();
     if (Rml::ElementDocument* document = g_view.Document(0))
     {
@@ -410,6 +509,7 @@ void TryItem(int itemType)
         return;
     }
     g_tried[static_cast<size_t>(slot)].itemType = itemType;
+    g_selectedItem = itemType;
     ApplyTriedVisual();
     RefreshDocument();
 }
@@ -448,6 +548,7 @@ void OnClick(const std::string& id)
     else if (id == "botao-restaurar")
     {
         g_tried = {};
+        g_selectedItem = -1;
         ApplyTriedVisual();
         RefreshDocument();
     }
@@ -545,6 +646,7 @@ void Update()
     {
         return;
     }
+    SyncIconTargets();
     if (g_autoRotate)
     {
         g_photo->TurnBy(0.6f);
