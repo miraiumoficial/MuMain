@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Dialogs/JewelBankWindow.h"
+#include "UI/Dialogs/ProvadorWindow.h"
 #include "UI/Dialogs/TeleporteWindow.h"
 #include "UI/Dialogs/MessageBox.h"
 #include "UI/RmlBridge/RmlTheme.h"
@@ -628,6 +629,7 @@ bool CSystem::LoadMainSceneInterface()
 
     UI::JewelBank::Initialize();
     UI::Teleporte::Initialize();
+    UI::Provador::Initialize();
 
     return true;
 }
@@ -636,6 +638,7 @@ void CSystem::UnloadMainSceneInterface()
 {
     UI::JewelBank::Release();
     UI::Teleporte::Release();
+    UI::Provador::Release();
 
     if (g_pNewUIMng)
     {
@@ -1798,6 +1801,7 @@ bool CSystem::Render()
 {
     bool bResult = false;
 
+    UI::Provador::Update();
     BeginBitmap();
     if (m_pNewUIMng)
         bResult = m_pNewUIMng->Render();

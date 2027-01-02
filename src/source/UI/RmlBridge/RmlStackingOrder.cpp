@@ -100,6 +100,8 @@ constexpr DocumentPlacement Placements[] = {
     {"banco_joias.rml", 5.3f, MainScene},
     {"banco_joias_botao.rml", 5.3f, MainScene},
     {"teleporte.rml", 5.3f, MainScene},
+    {"provador.rml", 5.3f, MainScene},
+    {"provador_botao.rml", 5.3f, MainScene},
     {"party_list.rml", 5.4f, MainScene},
     {"friend_shell.rml", 6.0f, MainScene},
     {"chat_room.rml", 6.0f, MainScene},

@@ -1,0 +1,79 @@
+<!--
+  Provador do MU Antiga Forja: personagem atual em 3D girando a esquerda
+  (#photo_image, previa nativa igual a da carta) e catalogo de itens a
+  direita para provar o visual por slot. So visual: nao entrega item, nao
+  equipa de verdade e nao muda status. O C++ (ProvadorWindow.cpp) monta a
+  lista de itens, os filtros e aplica o visual so na copia da previa.
+-->
+<rml>
+<head>
+	<title>Provador</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="provador.rcss"/>
+</head>
+<body data-model="provador" data-takes-keys="true" data-event-keydown="pv_key()">
+<div id="janela-provador">
+	<div id="titulo-barra">
+		<span id="titulo">Provador</span>
+		<button id="botao-fechar" data-event-click="pv_click('botao-fechar')">X</button>
+	</div>
+
+	<div id="corpo">
+		<div id="palco">
+			<div id="photo_slot"><img id="photo_image"/><div id="photo_help"></div></div>
+			<div id="palco-botoes">
+				<button id="botao-girar" data-event-click="pv_click('botao-girar')">Girar</button>
+				<button id="botao-zoom-menos" data-event-click="pv_click('botao-zoom-menos')">Zoom -</button>
+				<button id="botao-zoom-mais" data-event-click="pv_click('botao-zoom-mais')">Zoom +</button>
+				<button id="botao-restaurar" data-event-click="pv_click('botao-restaurar')">Restaurar visual</button>
+			</div>
+			<div id="aviso">Arraste o personagem para girar. So visual, sem item nem status.</div>
+		</div>
+
+		<div id="catalogo">
+			<div id="busca-linha">
+				<input id="campo-busca" type="text" class="text-field" data-value="busca"/>
+				<button id="botao-buscar" data-event-click="pv_click('botao-buscar')">Buscar</button>
+			</div>
+			<div id="filtros-tipo">
+				<button id="tipo-todos" data-event-click="pv_click('tipo-todos')">Todos</button>
+				<button id="tipo-armas" data-event-click="pv_click('tipo-armas')">Armas</button>
+				<button id="tipo-escudos" data-event-click="pv_click('tipo-escudos')">Escudos</button>
+				<button id="tipo-elmos" data-event-click="pv_click('tipo-elmos')">Elmos</button>
+				<button id="tipo-armaduras" data-event-click="pv_click('tipo-armaduras')">Armaduras</button>
+				<button id="tipo-calcas" data-event-click="pv_click('tipo-calcas')">Calcas</button>
+				<button id="tipo-luvas" data-event-click="pv_click('tipo-luvas')">Luvas</button>
+				<button id="tipo-botas" data-event-click="pv_click('tipo-botas')">Botas</button>
+				<button id="tipo-asas" data-event-click="pv_click('tipo-asas')">Asas</button>
+			</div>
+			<div id="filtros-classe">
+				<button id="classe-todas" data-event-click="pv_click('classe-todas')">Todas classes</button>
+				<button id="classe-0" data-event-click="pv_click('classe-0')">DW</button>
+				<button id="classe-1" data-event-click="pv_click('classe-1')">DK</button>
+				<button id="classe-2" data-event-click="pv_click('classe-2')">Elf</button>
+				<button id="classe-3" data-event-click="pv_click('classe-3')">MG</button>
+				<button id="classe-4" data-event-click="pv_click('classe-4')">DL</button>
+				<button id="classe-5" data-event-click="pv_click('classe-5')">Summoner</button>
+				<button id="classe-6" data-event-click="pv_click('classe-6')">RF</button>
+			</div>
+			<div id="lista-itens"></div>
+			<div id="paginacao">
+				<button id="botao-pagina-anterior" data-event-click="pv_click('botao-pagina-anterior')">Anterior</button>
+				<span id="indicador-pagina"></span>
+				<button id="botao-pagina-seguinte" data-event-click="pv_click('botao-pagina-seguinte')">Seguinte</button>
+			</div>
+			<div id="niveis">
+				<span id="niveis-rotulo">Brilho:</span>
+				<button id="nivel-0" data-event-click="pv_click('nivel-0')">+0</button>
+				<button id="nivel-7" data-event-click="pv_click('nivel-7')">+7</button>
+				<button id="nivel-9" data-event-click="pv_click('nivel-9')">+9</button>
+				<button id="nivel-11" data-event-click="pv_click('nivel-11')">+11</button>
+				<button id="nivel-13" data-event-click="pv_click('nivel-13')">+13</button>
+				<button id="nivel-15" data-event-click="pv_click('nivel-15')">+15</button>
+				<button id="botao-excelente" data-event-click="pv_click('botao-excelente')">Excelente</button>
+			</div>
+		</div>
+	</div>
+</div>
+</body>
+</rml>

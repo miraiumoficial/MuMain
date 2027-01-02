@@ -1,0 +1,10 @@
+<rml>
+<head>
+	<title>Provador</title>
+	<link type="text/rcss" href="base.rcss"/>
+	<link type="text/rcss" href="provador.rcss"/>
+</head>
+<body data-model="provador">
+	<button id="botao-abrir-provador" data-event-click="pv_click('abrir')">Provador</button>
+</body>
+</rml>
