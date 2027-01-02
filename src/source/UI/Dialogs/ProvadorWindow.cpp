@@ -28,7 +28,7 @@ namespace UI::Provador
 namespace
 {
 // Quantos itens a lista mostra por pagina.
-constexpr int PageSize = 12;
+constexpr int PageSize = 8;
 // Niveis de brilho do provador, na ordem dos botoes.
 constexpr std::array<int, 6> Levels = {0, 7, 9, 11, 13, 15};
 
@@ -505,9 +505,16 @@ void OnClick(const std::string& id)
 }
 } // namespace
 
+void Open()
+{
+    ShowWindow();
+}
+
 void Initialize()
 {
-    g_buttonVisible = true;
+    // Acesso so pelas Opcoes do sistema (Interface > Provador): sem
+    // botao solto na tela, para nao duplicar nem cobrir a interface.
+    g_buttonVisible = false;
     g_view.Ensure();
     RefreshDocument();
 }

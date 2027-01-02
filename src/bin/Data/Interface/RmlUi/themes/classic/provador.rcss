@@ -1,3 +1,5 @@
+/* Provador MU Antiga Forja: layout fixo, personagem recortado a esquerda
+   e catalogo a direita, sem sobreposicao em nenhuma escala. */
 #janela-provador, #botao-abrir-provador { font-family: "token(font-body)"; }
 body {
 	font-family: "token(font-body)";
@@ -10,15 +12,18 @@ body {
 	top: 50%;
 	transform: translate(-50%, -50%);
 	pointer-events: auto;
-	width: 720dp;
-	padding: 8dp 14dp 10dp 14dp;
+	width: 740dp;
+	height: 438dp;
+	padding: 8dp 12dp 10dp 12dp;
 	background-color: #141210;
 	border: 3dp #3d3830;
 	border-radius: 8dp;
+	overflow: hidden;
+	box-sizing: border-box;
 }
 #titulo-barra {
 	display: block;
-	padding: 2dp 0dp 8dp 0dp;
+	height: 30dp;
 	border-bottom: 1dp #4a4234;
 	text-align: center;
 }
@@ -37,40 +42,144 @@ body {
 	color: #ffe9a8;
 	font-weight: bold;
 }
-#corpo { display: flex; flex-direction: row; }
-#palco { width: 260dp; padding: 8dp 10dp 0dp 0dp; }
+#corpo { position: relative; height: 384dp; overflow: hidden; }
+#palco {
+	position: absolute;
+	left: 0;
+	top: 6dp;
+	width: 248dp;
+	height: 378dp;
+	overflow: hidden;
+}
 #photo_slot {
-	position: relative;
-	width: 250dp;
-	height: 320dp;
+	position: absolute;
+	left: 4dp;
+	top: 0;
+	width: 240dp;
+	height: 270dp;
 	background-color: #0d0b09;
 	border: 1dp #4a4234;
 	border-radius: 6dp;
 	pointer-events: auto;
 	cursor: move;
+	overflow: hidden;
+	box-sizing: border-box;
 }
-#photo_image { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+#photo_image {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 238dp;
+	height: 268dp;
+	pointer-events: none;
+}
 #photo_help { display: none; }
-#palco-botoes { padding-top: 8dp; text-align: center; }
-#aviso { padding-top: 6dp; font-size: 11dp; color: #b8a888; text-align: center; }
-#catalogo { flex: 1; padding-top: 8dp; }
-#busca-linha { display: flex; flex-direction: row; }
-#campo-busca { flex: 1; height: 24dp; }
-#filtros-tipo, #filtros-classe, #niveis, #paginacao { padding-top: 6dp; }
+#palco-botoes {
+	position: absolute;
+	left: 4dp;
+	top: 278dp;
+	width: 240dp;
+	height: 62dp;
+	text-align: center;
+	overflow: hidden;
+}
+#palco-botoes button { width: 74dp; }
+#botao-restaurar { width: 154dp; }
+#aviso {
+	position: absolute;
+	left: 4dp;
+	top: 344dp;
+	width: 240dp;
+	height: 30dp;
+	font-size: 10dp;
+	color: #b8a888;
+	text-align: center;
+	overflow: hidden;
+}
+#catalogo {
+	position: absolute;
+	left: 262dp;
+	top: 6dp;
+	width: 448dp;
+	height: 378dp;
+	overflow: hidden;
+}
+#busca-linha { position: absolute; left: 0; top: 0; width: 448dp; height: 26dp; }
+#campo-busca { position: absolute; left: 0; top: 0; width: 362dp; height: 24dp; }
+#botao-buscar { position: absolute; left: 368dp; top: 0; width: 78dp; height: 24dp; margin: 0; }
+#filtros-tipo {
+	position: absolute;
+	left: 0;
+	top: 32dp;
+	width: 448dp;
+	height: 54dp;
+	overflow: hidden;
+}
+#filtros-tipo button { width: 84dp; }
+#filtros-classe {
+	position: absolute;
+	left: 0;
+	top: 90dp;
+	width: 448dp;
+	height: 54dp;
+	overflow: hidden;
+}
+#filtros-classe button { width: 62dp; }
+#classe-todas { width: 106dp; }
+#classe-5 { width: 90dp; }
+#lista-itens {
+	position: absolute;
+	left: 0;
+	top: 148dp;
+	width: 448dp;
+	height: 168dp;
+	overflow: hidden;
+}
+#paginacao {
+	position: absolute;
+	left: 0;
+	top: 320dp;
+	width: 448dp;
+	height: 24dp;
+	text-align: center;
+}
+#paginacao button { width: 92dp; }
+#niveis {
+	position: absolute;
+	left: 0;
+	top: 348dp;
+	width: 448dp;
+	height: 26dp;
+	overflow: hidden;
+}
+#niveis button { width: 44dp; }
+#botao-excelente { width: 96dp; }
 button {
+	display: inline-block;
+	box-sizing: border-box;
+	height: 24dp;
 	background-color: #26221c;
 	border: 1dp #6b5a34;
 	border-radius: 5dp;
 	color: #e8dcc0;
-	padding: 4dp 8dp;
+	padding: 2dp 4dp;
 	margin: 2dp;
 	font-family: "token(font-body)";
-	font-size: 12dp;
+	font-size: 11dp;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
 }
 button:hover { background-color: #57492e; color: #ffffff; }
 button.ativo { background-color: #6b4d12; border: 1dp #d8b25c; color: #ffe9a8; font-weight: bold; }
-#lista-itens { padding-top: 6dp; min-height: 300dp; }
-.item-linha { display: block; width: 100%; text-align: left; margin: 1dp 0dp; }
+.item-linha {
+	display: block;
+	width: 444dp;
+	height: 20dp;
+	text-align: left;
+	margin: 1dp 0dp;
+	padding: 2dp 8dp;
+}
 .item-vazio { padding: 12dp; text-align: center; color: #b8a888; }
 #indicador-pagina { padding: 0dp 8dp; color: #b8a888; font-size: 11dp; }
 #niveis-rotulo { color: #b8a888; }

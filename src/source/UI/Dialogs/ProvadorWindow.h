@@ -6,11 +6,15 @@
 // nao equipa de verdade, nao muda status e nada vai para o servidor.
 namespace UI::Provador
 {
-// Prepara a janela (escondida) e mostra o botao "Provador". Chamar ao
-// carregar a interface da cena principal; chamar de novo nao duplica nada.
+// Abre a janela do provador (acesso pelas Opcoes do sistema,
+// Interface > Provador).
+void Open();
+
+// Prepara a janela (escondida). Chamar ao carregar a interface da cena
+// principal; chamar de novo nao duplica nada.
 void Initialize();
 
-// Esconde a janela e o botao ao sair da cena principal.
+// Esconde a janela ao sair da cena principal.
 void Release();
 
 // Uma vez por quadro, antes de desenhar a interface: gira o personagem,

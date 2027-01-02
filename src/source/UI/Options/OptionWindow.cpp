@@ -2,6 +2,7 @@
 #include "stdafx.h"
 #include "UI/Options/OptionWindow.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Dialogs/ProvadorWindow.h"
 #include "UI/RmlBridge/RmlPointer.h"
 #include "Render/Textures/TexturePack.h"
 #include "Render/Textures/ZzzTexture.h"
@@ -584,6 +585,13 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.BindEventCallback("option_toggle_s6_player_models",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { RmlToggleS6PlayerModels(); });
+
+    c.BindEventCallback("option_open_provador",
+        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+        {
+            RmlClickClose();
+            UI::Provador::Open();
+        });
 
     c.BindEventCallback("option_click_close",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlClickClose(); });
