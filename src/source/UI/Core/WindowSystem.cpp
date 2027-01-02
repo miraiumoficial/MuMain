@@ -1670,10 +1670,14 @@ void CSystem::SyncMainSceneHudVisibility()
         m_pNewItemEnduranceInfo->SyncDocVisibility(sceneAllowsShow);
     if (m_pNewMainFrameWindow)
         m_pNewMainFrameWindow->SyncDocVisibility(sceneAllowsShow);
+    // Com o provador aberto, chat e avisos do sistema somem da tela sem
+    // apagar as mensagens; ao fechar, esta sincronizacao os traz de volta
+    // respeitando as preferencias que o jogador ja tinha.
+    const bool messagesAllowsShow = sceneAllowsShow && !UI::Provador::IsOpen();
     if (m_pNewChatLogWindow)
-        m_pNewChatLogWindow->SyncDocVisibility(sceneAllowsShow);
+        m_pNewChatLogWindow->SyncDocVisibility(messagesAllowsShow);
     if (m_pNewSystemLogWindow)
-        m_pNewSystemLogWindow->SyncDocVisibility(sceneAllowsShow);
+        m_pNewSystemLogWindow->SyncDocVisibility(messagesAllowsShow);
 }
 
 void CSystem::UpdateMuHelperBarVisibilityForLayoutChange(DWORD dwKey)

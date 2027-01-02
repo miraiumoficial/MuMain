@@ -10,6 +10,10 @@ namespace UI::Provador
 // Interface > Provador).
 void Open();
 
+// Verdadeiro enquanto a janela esta aberta; o chat e os avisos do
+// sistema ficam ocultos nesse periodo e voltam ao fechar.
+bool IsOpen();
+
 // Prepara a janela (escondida). Chamar ao carregar a interface da cena
 // principal; chamar de novo nao duplica nada.
 void Initialize();

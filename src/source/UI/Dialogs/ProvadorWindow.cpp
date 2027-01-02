@@ -510,6 +510,11 @@ void Open()
     ShowWindow();
 }
 
+bool IsOpen()
+{
+    return g_windowOpen;
+}
+
 void Initialize()
 {
     // Acesso so pelas Opcoes do sistema (Interface > Provador): sem
