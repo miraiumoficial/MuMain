@@ -73,7 +73,7 @@ def needs_native_build(paths):
 def build_plan(event_name, ref, repository, event, paths):
     # MU Antiga Forja: manual Windows artifact build of the v1.51.0 base in our fork.
     if (event_name == "workflow_dispatch" and repository == "miraiumoficial/MuMain"
-            and ref in {"refs/heads/banco-joias-build-v151", "refs/heads/caixa-teleporte-v152"}):
+            and ref in {"refs/heads/banco-joias-build-v151", "refs/heads/caixa-teleporte-v152", "refs/heads/provador-v153"}):
         return {"linux": False, "macos": False, "windows": True, "release": True}
     if event_name in RELEASE_EVENTS and ref != MAIN_REF:
         raise ValueError("Run scheduled/manual release builds from main only")
@@ -167,7 +167,7 @@ def write_plan():
             else:
                 build_everything = True
     elif (event_name == "workflow_dispatch" and os.environ.get("GITHUB_REPOSITORY") == "miraiumoficial/MuMain"
-            and os.environ.get("GITHUB_REF") in {"refs/heads/banco-joias-build-v151", "refs/heads/caixa-teleporte-v152"}):
+            and os.environ.get("GITHUB_REF") in {"refs/heads/banco-joias-build-v151", "refs/heads/caixa-teleporte-v152", "refs/heads/provador-v153"}):
         # The branch tree is the v1.51.0 base; do not treat the rollback from main as changed C++.
         base = "HEAD"
     else:
